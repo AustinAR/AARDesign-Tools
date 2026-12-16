@@ -14,6 +14,10 @@
 <label>Available plan length (mm)<input id="limit" type="number" min="1" step="1" placeholder="Optional"></label>
 <small>Measured left to right, including landings. Check the width separately.</small>
 <label class="check"><input id="blind" type="checkbox"> Restricted end-to-end visibility</label>
+<details id="advanced"><summary>Advanced options</summary>
+<label>Background<select id="scene"><option value="landscape">Landscape · rocky bank</option><option value="building">Building · paved approach</option><option value="park">Park · trees and grass</option></select></label>
+<label class="check"><input id="dims" type="checkbox" checked> Show dimensions</label>
+</details>
 <button type="reset">Reset example</button>
 </form>
 <p id="status" role="status"></p>
@@ -21,9 +25,10 @@
 <section class="card" id="result">
 <div class="row"><h2>Ramp layout</h2><button id="print">Print layout</button></div>
 <div id="summary" aria-live="polite"></div>
+<button id="zoom" type="button" aria-pressed="false">Enlarge drawings</button>
 <div id="plan"></div>
 <div id="drawing"></div>
-<small>Arrows point uphill. Paths and landscaping are illustrative and excluded from the footprint. Rail positions are indicative.</small>
+<small>Dimensions in mm. Plan shows overall extents. Elevation dimensions follow the nearest lane. Arrows point uphill. Surroundings are illustrative and excluded from the footprint. Rail positions are indicative.</small>
 <p id="notes"></p>
 <details><summary>How was this calculated? · AD M, Table 1 &amp; Diagram 3</summary>
 <p><a href="https://assets.publishing.service.gov.uk/media/66f6c5eec71e42688b65ee11/ADM__V2_with_2024_amendments.pdf#page=21">Open the gradient table and diagram (PDF, p. 19)</a> · <a href="https://assets.publishing.service.gov.uk/media/66f6c5eec71e42688b65ee11/ADM__V2_with_2024_amendments.pdf#page=22">Landing provisions (p. 20)</a> · <a href="https://assets.publishing.service.gov.uk/media/66f6c5eec71e42688b65ee11/ADM__V2_with_2024_amendments.pdf#page=25">Handrails (p. 23)</a></p>

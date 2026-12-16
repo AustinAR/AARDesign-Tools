@@ -79,10 +79,83 @@
     }
     if(turn) rails+=line(`M${left} ${lane(0)+64}h-300M${left} ${D-64}h-300`);
     const shadow=(content,x,y,opacity)=>`<g transform="translate(${x} ${y})" opacity="${opacity}" style="filter:brightness(0)">${content}</g>`;
-    const planHeight=D+pad*1.4;
-    const plan=`<svg role="img" aria-label="Plan. Enter at the left on the lowest lane and follow the arrows uphill." viewBox="${-pad} ${-pad*.7} ${W} ${planHeight}">${defs}
-      ${rect(-pad,-pad,W,D+2*pad,'url(#lawn)')}${paving}
-      ${shadow(deck,90,125,.17)}${deck}${rect(-pad,-pad,W,D+2*pad,'url(#texture)')}
+    const scene=el('scene').value;
+    const park=scene==='park', building=scene==='building';
+    const margin=Math.max(pad, W*.095);
+    const planHeight=D+2*margin;
+    const top=height+Math.max(1650,W*.09);
+    const base=Math.max(280,W*.023);
+    const circle=(x,y,r,c)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
+    // Mirror the upper terrace when the last flight finishes on the left.
+    const orient=content=>endLeft?`<g transform="translate(${L} 0) scale(-1 1)">${content}</g>`:content;
+    let site='',sky='';
+    if(building){
+      site+=rect(-pad,-margin,W,planHeight,'#d8d5cc');
+      for(let x=-pad;x<L+pad;x+=900) site+=line(`M${x} ${-margin}v${planHeight}`,'#b3b2aa',10);
+      for(let y=-margin;y<D+margin;y+=900) site+=line(`M${-pad} ${y}h${W}`,'#b3b2aa',10);
+      site+=rect(-pad,-margin,W,margin*.44,'#737a79')+rect(-pad,-margin*.56,W,margin*.28,'#39434838');
+      sky+=rect(-pad,-top,W,top+base,'#dcd8ce');
+      for(let x=-pad;x<L+pad;x+=2150){
+        sky+=rect(x,-top,1720,top*.67,'#75888c')+rect(x+60,-top,1600,top*.67-80,'#b6cacc');
+        sky+=line(`M${x+860} ${-top}v${top*.67}`,'#77888a',40);
+      }
+    }else{
+      const edge=turn?D*.42:0;
+      site+=orient(`<path d="M${L*.45} ${-margin}L${L*.56} ${edge}L${L*.75} ${D+margin}H${L+pad}V${-margin}Z" fill="#e5e5ac" opacity=".23"/>`);
+      // Faceted stone along the bank, beyond the ramp surface.
+      let bank='',face='';
+      const count=Math.ceil(W/1150);
+      const joint=i=>-pad+W*(i+(i===0||i===count?0:.25*Math.sin(i*53)))/count;
+      for(let i=0;i<count;i++){
+        const x=joint(i), w=joint(i+1)-x;
+        const y=-margin*(.52+.14*Math.sin(i*4));
+        const stone=['#898779','#aba695','#797c73','#99998b'][i%4];
+        const h=margin+y, skew=.5+.26*Math.cos(i*14);
+        bank+=`<g transform="translate(${x} ${-margin})">
+          <path d="M0 0H${w}L${w*.94} ${h*.7}L${w*skew} ${h}L${w*.06} ${h*.86}Z" fill="${stone}"/>
+          <path d="M0 0L${w*.62} 0L${w*skew} ${h*.63}L${w*.06} ${h*.86}Z" fill="#fffbe6" opacity=".26"/>
+          <path d="M${w} 0L${w*.94} ${h*.7}L${w*skew} ${h}L${w*skew} ${h*.63}Z" fill="#292e26" opacity=".22"/></g>`;
+        face+=`<path d="M${x} ${-height}h${w}l-${w*.35} ${height}Z" fill="${stone}"/>`;
+      }
+      if(!park){
+        site+=rect(-pad,-margin,W,margin*.64,'#565e4d')+shadow(bank,70,90,.24)+bank;
+      }
+      const slope=`M${-pad} 0L${L*.25} 0L${L*.74} ${-height}H${L+pad}`;
+      sky+=orient(`<clipPath id="bank"><path d="${slope}V120H${-pad}Z"/></clipPath><g clip-path="url(#bank)">${rect(-pad,-height,W,height+120,park?'#98ae81':'#777969')}${park?'':face}</g>${line(slope,'#6d865c',60)}`);
+      if(park){
+        for(const [u,r] of [[.04,.6],[.14,.43],[.71,.51],[.8,.67],[.95,.45]]){
+          const x=W*u-pad, y=-margin*.78, size=margin*r;
+          const crown=circle(x,y,size,'#537554')+circle(x-size*.35,y,size*.71,'#698e54')+circle(x+size*.24,y-size*.3,size*.65,'#85a564');
+          site+=shadow(crown,size*.36,size*.38,.2)+crown;
+          const radius=Math.min(top*.26,1150)*r*1.55;
+          sky+=rect(x-60,-top*.68,120,top*.7,'#867862')+circle(x,-top*.71,radius,'#799668')+circle(x-radius*.4,-top*.77,radius*.7,'#97b27c');
+        }
+      }
+    }
+
+    // The plan chain spans the footprint. The elevation follows the front lane.
+    function dimensions(front){
+      if(!el('dims').checked) return '';
+      const lengths=turn?[front?1200:left,going,n===2?1200:mid]:
+        [1200,...Array.from({length:n},(_,i)=>[going,i===n-1?1200:mid]).flat()];
+      const font=Math.min(W/40, 380);
+      let x=turn&&front?left-1200:0, result='';
+      const tick=v=>line(`M${v} ${font*.3}v${font*1.8}m${-font*.23} 0l${font*.46} ${-font*.46}`,'currentColor',font*.065);
+      result+=tick(x);
+      for(const size of lengths){
+        result+=line(`M${x} ${font*1.87}h${size}`,'currentColor',font*.05);
+        if(size>=font*(String(size).length*.6+.25)){
+          result+=`<text x="${x+size/2}" y="${font*1.42}" text-anchor="middle" font-size="${font}" fill="currentColor">${size}</text>`;
+        }
+        x+=size;
+        result+=tick(x);
+      }
+      return `<svg class="chain" aria-label="${front?'Front face':'Plan'} dimensions in millimetres: ${lengths.join(', ')}" role="img" viewBox="${-pad} 0 ${W} ${font*2.55}">${result}</svg>`;
+    }
+
+    const plan=`<svg role="img" aria-label="Plan. Enter at the left on the lowest lane and follow the arrows uphill." viewBox="${-pad} ${-margin} ${W} ${planHeight}">${defs}
+      ${rect(-pad,-margin,W,planHeight,'url(#lawn)')}${site}${paving}
+      ${shadow(deck,90,125,.23)}${deck}${rect(-pad,-margin,W,planHeight,'url(#texture)')}
       ${arrows}${shadow(rails,135,205,.19)}${rails}</svg>`;
 
     // Project the actual slabs back to front so near concrete obscures far posts.
@@ -104,14 +177,19 @@
       for(let j=0;j<=posts;j++) side+=line(`M${x+going*j/posts} ${low+(high-low)*j/posts}v-950`,'#242929',34);
       for(const [px,py] of [[l,low],[r,high]]) side+=line(`M${px} ${py}v-950`,'#242929',34);
     }
-    const top=height+Math.max(1450,W*.055);
-    const base=Math.max(280,W*.02);
+
+
     const elevation=`<svg role="img" aria-label="Side elevation from the entrance lane. Total rise ${height} millimetres." viewBox="${-pad} ${-top} ${W} ${top+base}">
-      ${rect(-pad,-top,W,top+base,'#edf2f2')}${side}
-      ${rect(-pad,80,W,base,'url(#lawn)')}${line('M'+(-pad)+' 80h'+W,'#687e58',24)}
+      ${rect(-pad,-top,W,top+base,'#edf2f2')}${sky}${shadow(side,95,80,.15)}${side}
+      ${rect(-pad,80,W,base,building?'#b9b5ab':'url(#lawn)')}${line('M'+(-pad)+' 80h'+W,'#687e58',24)}
       ${rect(-pad,-top,W,top+base,'url(#texture)')}</svg>`;
-    el('plan').innerHTML=`<p>Plan <span>${fmt(L)} × ${fmt(D)} mm</span></p>${plan}`;
-    el('drawing').innerHTML=`<p>Side elevation <span>${fmt(height)} mm rise</span></p>${elevation}`;
+    function sheet(view,depth,front){
+      const normal=Math.round(480*W/depth);
+      const zoom=Math.max(880,Math.ceil(W/24));
+      return `<div class="viewport" tabindex="0" role="region" aria-label="${front?'Elevation':'Plan'} drawing"><div class="sheet" style="--normal:${normal}px;--zoom:${zoom}px">${view}${dimensions(front)}</div></div>`;
+    }
+    el('plan').innerHTML=`<p>Plan <span>${fmt(L)} × ${fmt(D)} mm</span></p>${sheet(plan,planHeight,false)}`;
+    el('drawing').innerHTML=`<p>Side elevation <span>${fmt(height)} mm rise</span></p>${sheet(elevation,top+base,true)}`;
   }
 
   function update() {
@@ -166,7 +244,17 @@
     select(best);
   }
   document.querySelector('a[href="#method"]').onclick=()=>el('method').open=true;
-  el('site').oninput=update;
+  el('zoom').onclick=()=>{
+    const zoom=el('result').classList.toggle('zoomed');
+    el('zoom').setAttribute('aria-pressed',zoom);
+    el('zoom').textContent=zoom?'Fit drawings':'Enlarge drawings';
+  };
+  el('site').oninput=e=>{
+    if(e.target.closest('#advanced')){
+      const selected=el('rows').querySelector('[aria-pressed=true]');
+      if(selected) selected.click();
+    } else update();
+  };
   el('site').onreset=()=>setTimeout(update);
   el('site').onsubmit=e=>e.preventDefault();
   el('print').onclick=()=>window.print();
