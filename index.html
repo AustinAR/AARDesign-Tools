@@ -1,25 +1,56 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AARDesigns | Tools</title><meta name="description" content="Practical construction and surveying feasibility tools by AARDesigns."><style>*{box-sizing:border-box}body{margin:0;background:#f0f4f6;color:#193747;font:16px/1.6 system-ui,Segoe UI,sans-serif}header{background:#193747;color:white;padding:28px max(24px,calc((100% - 1040px)/2))}header span{font-weight:700;letter-spacing:.06em}main{max-width:1088px;margin:auto;padding:56px 24px;min-height:70vh}h1{font-size:clamp(34px,6vw,56px);letter-spacing:-.045em;line-height:1.1;margin:0 0 12px}p{max-width:650px}h2{font-size:20px;margin:42px 0 14px}.tool{display:block;max-width:550px;background:white;border:1px solid #d1dfe5;border-radius:14px;padding:25px;color:inherit;text-decoration:none;transition:border-color .15s}.tool:hover,.tool:focus-visible{border-color:#187e83;outline:2px solid #187e83;outline-offset:3px}.tool h3{font-size:23px;line-height:1.25;margin:14px 0 8px}.tool p{color:#526b79;margin:0 0 18px}.link{font-weight:700;color:#176d76}.note{font-size:14px;color:#526b79;margin-top:30px}footer{border-top:1px solid #d1dfe5;padding:24px;text-align:center;color:#526b79;font-size:13px}header nav{font:500 15px/1.6 system-ui;color:#c4d9e3;}header nav a{display:inline-block;color:white;font-weight:700;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#8eb4c4;padding:5px 0}header nav a:hover{ text-decoration-color:white}footer a{color:inherit}@media print{header nav{display:none}footer a{text-decoration:none}}
-
-
-.title-row,.coffee-cta,.coffee-link{display:flex;align-items:center;gap:12px}
-.title-row{justify-content:space-between;gap:20px}
-.coffee-cta{flex:none;font:14px/1.4 system-ui;color:#526b79}
-header .coffee-cta{color:#c4d9e3}
-.coffee-link{gap:8px;padding:10px 17px;min-height:44px;box-sizing:border-box;border-radius:24px;background:#ffdd76;color:#193747;text-decoration:none;font-weight:700;white-space:nowrap}
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AARDesigns | Tools</title><meta name="description" content="Practical construction and surveying feasibility tools by AARDesigns."><style>*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;background:#f3f6f7;color:#193747;font:16px/1.55 system-ui,sans-serif}
+.wrap,main{width:min(1080px,90%);margin-inline:auto}
+header{background:#193747;color:white;padding:24px 0 44px}
+nav{color:#c4d9e3;font-size:15px;word-spacing:5px}
+nav a{font-weight:700;color:white;text-underline-offset:4px;text-decoration-color:#8eb4c4}
+.title-row,.coffee-cta,.coffee-link,.link{display:flex;align-items:center;gap:10px}
+.title-row{margin-top:28px;justify-content:space-between;gap:32px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(30px,3.5vw,42px);line-height:1.14;letter-spacing:-.035em;text-wrap:balance}
+header p{max-width:62ch;color:#d7e5eb;margin-top:14px}
+.coffee-cta{flex:none;color:#c4d9e3;font-size:14px;flex-direction:column;gap:7px}
+.coffee-link,.link{background:#ffdd76;color:#193747;font-weight:700;border-radius:24px;padding:11px 18px;text-decoration:none;white-space:nowrap;font-size:14px;min-height:44px}
 .coffee-link:hover{background:#ffebaa}
-.coffee-link:focus-visible{outline:3px solid #187e83;outline-offset:4px}
-header .coffee-link:focus-visible{outline-color:white}
-@media(max-width:1000px){.coffee-cta>span{display:none}}
-@media(max-width:660px){.title-row{flex-direction:column;align-items:flex-start;gap:6px;margin-bottom:14px}.title-row h1{margin-bottom:0}}
-@media print{.coffee-cta{display:none!important}.title-row{display:block}}
-</style><style>#aar-stats{position:fixed;z-index:10000;bottom:14px;left:50%;transform:translateX(-50%);box-sizing:border-box;width:min(580px,94vw);max-height:80vh;overflow:auto;padding:18px;background:#faf9f5;color:#193747;box-shadow:0 4px 26px #0003;border:1px solid #bac9ce;border-radius:12px;font:15px/1.45 system-ui;text-align:left}
+main{flex:1;padding:36px 0 54px}
+h2{font-size:20px;letter-spacing:-.02em;margin-bottom:16px}
+.tool{display:grid;grid-template-columns:180px 1fr auto;gap:30px;align-items:center;background:white;border:1px solid #d4e0e5;padding:24px 32px 24px 24px;border-radius:16px;text-decoration:none;color:inherit;box-shadow:0 4px 14px #19374706}
+.tool svg{display:block;width:100%;border-radius:10px;background:#eaf4f4}
+h3{font-size:clamp(22px,2vw,26px);letter-spacing:-.025em;line-height:1.25}
+.tool p{color:#496371;max-width:54ch;margin-top:9px}
+.link{background:#146b70;color:white}
+.tool:hover{border-color:#187e83}
+.tool:hover .link{background:#10575c}
+:focus-visible{outline:3px solid #269ba3;outline-offset:4px}
+header :focus-visible{outline-color:white}
+.note{color:#526b79;font-size:14px;margin:18px 0}
+footer{border-top:1px solid #d1dfe5;padding:22px;text-align:center;color:#526b79;font-size:13px}
+footer a{color:inherit}
+@media(max-width:900px){.tool{grid-template-columns:140px 1fr;gap:16px 24px}.tool svg{grid-row:1/3}.link{justify-self:start}.coffee-cta>span{display:none}}
+@media(max-width:660px){header{padding:18px 0 26px}.title-row{flex-direction:column;align-items:start;gap:18px;margin-top:20px}main{padding:24px 0}.tool{display:flex;flex-direction:column;align-items:start;padding:20px}.tool svg{height:120px}.link{width:100%;justify-content:center}}
+@media print{.coffee-cta,nav{display:none}header,header p{color:#193747;background:white}}</style><style>#aar-stats{position:fixed;z-index:10000;bottom:14px;left:50%;transform:translateX(-50%);box-sizing:border-box;width:min(580px,94vw);max-height:80vh;overflow:auto;padding:18px;background:#faf9f5;color:#193747;box-shadow:0 4px 26px #0003;border:1px solid #bac9ce;border-radius:12px;font:15px/1.45 system-ui;text-align:left}
 #aar-stats[hidden]{display:none}
 #aar-stats a{color:inherit;text-decoration:underline}
 #aar-stats div{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
 #aar-stats button{flex:1 1 130px;background:#193747;color:white;cursor:pointer;font:600 14px system-ui;padding:12px;border:0;border-radius:7px}
 #aar-stats button:focus-visible{outline:3px solid #b65234;outline-offset:2px}
 [data-stats-open]{color:inherit;background:none;padding:0;border:none;text-decoration:underline;cursor:pointer;font:inherit}
-@media print{#aar-stats,[data-stats-open]{display:none!important}}</style></head><body><header><nav aria-label="Breadcrumb"><a href="https://aardesigns.co.uk/">AARDesigns</a> / <span aria-current="page">Tools</span></nav></header><main><div class="title-row"><h1>Tools for architecture and construction</h1><div class="coffee-cta"><span>Found this helpful?</span><a class="coffee-link" aria-label="Buy me a coffee (opens in a new tab)" href="https://buymeacoffee.com/aardesigns?utm_source=aardesigns_tools&amp;utm_medium=referral&amp;utm_campaign=coffee&amp;utm_content=directory" target="_blank" rel="noopener noreferrer"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h14v6a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5ZM17 9h2a3 3 0 0 1 0 6h-2M2 22h17M6 2v3m4-3v3m4-3v3"/></svg><span>Buy me a coffee</span></a></div></div><p>I’m Austin, an architectural designer. I vibe-coded these free tools to speed up the checks I keep coming back to on surveys and at the drawing board. They run in your browser.</p><h2>Available tools</h2><a class="tool" href="aov/"><svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="12" fill="#e6f1f3"/><path d="M14 10h36v44H14z" fill="none" stroke="#193747" stroke-width="3"/><path d="M20 16h24v32H20z" fill="#c6dce4" stroke="#187e83" stroke-width="2"/><path d="M20 16l24 9v23L20 48z" fill="#eef7f7" stroke="#187e83" stroke-width="2"/></svg><h3>AOV Free Area Feasibility</h3><p>Check whether a smoke vent can reach your target free area. Try different opening angles and record each window as you go.</p><span class="link">Open calculator →</span></a><p class="note">For preliminary feasibility assessments only. Results do not establish regulatory compliance. Register data is stored locally by your browser, not on the website server.</p></main><footer>© 2026 <a href="https://aardesigns.co.uk/">AARDesigns</a> · <a href="https://aardesigns.co.uk/privacy/">Privacy</a> · <button type="button" data-stats-open="">Analytics settings</button></footer><section id="aar-stats" aria-label="Analytics cookies" hidden>
+@media print{#aar-stats,[data-stats-open]{display:none!important}}</style></head><body><header><div class="wrap"><nav aria-label="Breadcrumb"><a href="https://aardesigns.co.uk/">AARDesigns</a> / <span aria-current="page">Tools</span></nav>
+<div class="title-row"><div><h1>Tools for architecture and construction</h1>
+<p>I’m Austin, an architectural designer. I vibe-coded these free browser tools for the checks I do on site and at the drawing board.</p></div><div class="coffee-cta"><span>Found this helpful?</span><a class="coffee-link" aria-label="Buy me a coffee (opens in a new tab)" href="https://buymeacoffee.com/aardesigns?utm_source=aardesigns_tools&amp;utm_medium=referral&amp;utm_campaign=coffee&amp;utm_content=directory" target="_blank" rel="noopener noreferrer"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h14v6a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5ZM17 9h2a3 3 0 0 1 0 6h-2M2 22h17M6 2v3m4-3v3m4-3v3"/></svg><span>Buy me a coffee</span></a></div></div></div></header>
+<main><h2>Available tools</h2>
+<a class="tool" href="aov/"><svg viewBox="0 0 180 144" aria-hidden="true" fill="none" stroke="#193747" stroke-width="1.6" stroke-linejoin="round">
+<defs><pattern id="grid" width="12" height="12" patternUnits="userSpaceOnUse"><path d="M12 0H0V12" stroke="#d5e7e8" stroke-width=".8"/></pattern></defs>
+<rect width="180" height="144" fill="url(#grid)" stroke="none"/>
+<path d="M27 22H149M27 119H149M40 12V130M126 12V130" stroke="#7fa5ab" stroke-width=".8" stroke-dasharray="4 3"/>
+<path d="M40 22H126V119H40Z" fill="#fff"/><path d="M46 28H120V113H46Z" fill="#c2dedf"/>
+<path d="M46 28L120 43V104L46 113Z" fill="#f7fdfd" stroke="#146b70" stroke-width="2"/>
+<path d="M52 35L114 48V99L52 106Z" fill="#e1f2f4" stroke="#146b70"/>
+<path d="M69 78l22-22m-13 24 16-16" stroke="white" stroke-width="3"/>
+<path d="M138 22v97m-4-93 8-8m-8 105 8-8" stroke="#146b70" stroke-width="1.2"/></svg><div><h3>AOV free area feasibility</h3>
+<p>Check whether a smoke vent can meet your free area target. Compare opening angles and save each window to a register.</p></div>
+<span class="link">Open calculator <span aria-hidden="true">→</span></span></a>
+<p class="note">For preliminary checks only. Results do not establish regulatory compliance. Your register stays in this browser.</p></main><footer>© 2026 <a href="https://aardesigns.co.uk/">AARDesigns</a> · <a href="https://aardesigns.co.uk/privacy/">Privacy</a> · <button type="button" data-stats-open="">Analytics settings</button></footer><section id="aar-stats" aria-label="Analytics cookies" hidden>
 <strong>Allow analytics cookies?</strong><br/>
 With your permission, AARDesigns uses Google Analytics to see which pages and features people use. You can change your choice on this site at any time. <a href="https://aardesigns.co.uk/privacy/">Privacy notice</a>
 <div><button type="button" value="no">Decline</button><button type="button" value="yes">Allow analytics</button></div>
