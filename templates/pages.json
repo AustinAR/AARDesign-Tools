@@ -19,12 +19,11 @@
   },
   "ramp": {
     "path": "ramp/index.html",
-    "heading": "Accessible ramp calculator",
+    "heading": "The Shortest Ramp",
     "intro": "External approaches · England · Buildings other than dwellings",
-    "label": "Ramps",
-    "title": "Accessible ramp calculator | Part M England | AARDesigns",
-    "description": "Compare straight, quarter-turn and switchback ramp lengths, gradients and landings for a given rise. View a dimensioned plan and elevation using Approved Document M Volume 2.",
-    "version": "1.1",
+    "label": "The Shortest Ramp",
+    "title": "The Shortest Ramp | Accessible ramp calculator · Part M England | AARDesigns",
+    "description": "Compare straight and switchback ramp lengths, gradients and landings for a given rise. View a dimensioned plan and elevation using Approved Document M Volume 2.",
     "script": "/assets/ramp.js"
   }
 }

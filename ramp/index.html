@@ -5,15 +5,14 @@
 <form id="site">
 <label>Ramp type<select id="type">
 <option value="straight">Straight run</option>
-<option value="quarter">Quarter-turn (90°)</option>
 <option value="switch">Switchback (180°)</option>
 </select></label>
 <label id="gapField" hidden>Divider allowance (mm)<input id="gap" type="number" min="0" max="5000" value="200" disabled required></label>
 <label>Total rise (mm)<input id="rise" type="number" min="1" max="5000" required value="1000"></label>
 <label>Surface width (mm)<input id="width" type="number" min="1500" max="10000" required value="1500"></label>
 <small>Between walls, upstands or kerbs.</small>
-<label>Available unfolded length (mm)<input id="limit" type="number" min="1" step="1" placeholder="Optional"></label>
-<small>Include both end landings. This checks the unfolded route only.</small>
+<label>Available plan length (mm)<input id="limit" type="number" min="1" step="1" placeholder="Optional"></label>
+<small>Measured left to right, including landings. Check the width separately.</small>
 <label class="check"><input id="blind" type="checkbox"> Restricted end-to-end visibility</label>
 <button type="reset">Reset example</button>
 </form>
@@ -23,8 +22,8 @@
 <div class="row"><h2>Ramp layout</h2><button id="print">Print layout</button></div>
 <div id="summary" aria-live="polite"></div>
 <div id="plan"></div>
-<div id="drawing" tabindex="0" role="region" aria-label="Scrollable ramp drawings"></div>
-<small>Dimensions in mm · Unfolded drawing is schematic. Short segments and vertical scale enlarged · Scroll across for detail on small screens.</small>
+<div id="drawing"></div>
+<small>Arrows point uphill. Paths and landscaping are illustrative and excluded from the footprint. Rail positions are indicative.</small>
 <p id="notes"></p>
 <details><summary>How was this calculated? · AD M, Table 1 &amp; Diagram 3</summary>
 <p><a href="https://assets.publishing.service.gov.uk/media/66f6c5eec71e42688b65ee11/ADM__V2_with_2024_amendments.pdf#page=21">Open the gradient table and diagram (PDF, p. 19)</a> · <a href="https://assets.publishing.service.gov.uk/media/66f6c5eec71e42688b65ee11/ADM__V2_with_2024_amendments.pdf#page=22">Landing provisions (p. 20)</a> · <a href="https://assets.publishing.service.gov.uk/media/66f6c5eec71e42688b65ee11/ADM__V2_with_2024_amendments.pdf#page=25">Handrails (p. 23)</a></p>
@@ -38,9 +37,9 @@
 </div>
 <section class="card" id="compare">
 <h2>Compare layouts</h2>
-<p>Select a flight count to redraw the route. Shortest means least unfolded length. Compare footprints separately. Where space allows, favour a gentler gradient.</p>
+<p>Select a flight count to redraw the route. Shortest minimises the sum of flight goings and landing depths within the available length. Where space allows, favour a gentler gradient.</p>
 <div class="scroll" tabindex="0" role="region" aria-label="Ramp options">
-<table><thead><tr><th>Flights</th><th>Footprint<br>mm × mm</th><th>Rise each<br>mm</th><th>Going each<br>mm</th><th>Gradient</th><th>Mid landings<br>mm</th><th>Unfolded length<br>mm</th><th>Extra length<br>mm</th></tr></thead><tbody id="rows"></tbody></table>
+<table><thead><tr><th>Flights</th><th>Footprint<br>mm × mm</th><th>Rise each<br>mm</th><th>Going each<br>mm</th><th>Gradient</th><th>Mid landings<br>mm</th><th>Length check</th></tr></thead><tbody id="rows"></tbody></table>
 </div>
 </section>
 <section class="card">
@@ -53,10 +52,10 @@
 <p>Allow 1,200 mm at each end and 1,500 mm between flights. For three or more flights or restricted visibility, each intermediate landing provides at least 1,800 × 1,800 mm for passing. Width is maintained throughout or widened locally. Allow additional space for doors, obstructions and manoeuvring.</p>
 <p>Keep landings level (maximum longitudinal gradient 1:60 and crossfall 1:40). Use slip-resistant finishes with similar friction and visual contrast between flights and landings.</p></details>
 <details id="method"><summary>Calculation and limits</summary>
-<p>A quarter-turn has one square corner after half the flights (rounded up). Switchbacks reverse at every intermediate landing. Turn depth is modelled as the greater of 1,800 mm and surface width. A return spans both flights plus the divider. These are design assumptions. Check wheelchair manoeuvring, visibility, rail returns, kerbs and guarding separately.</p>
-<p>Plan dimensions exclude external construction and projections. Unfolded length counts each landing depth once. It is a comparison allowance, not the travel distance around a bend. The shortest option minimises this allowance, not site area.</p>
+<p>Switchbacks reverse at every intermediate landing. Turn depth is modelled as the greater of 1,800 mm and surface width. A return spans both flights plus the divider. These are design assumptions. Check wheelchair manoeuvring, visibility, rail returns, kerbs and guarding separately.</p>
+<p>Plan dimensions exclude external construction and projections. The plan length check uses the outside extents of the drawing. Each landing depth counts once when ranking layouts.</p>
 <p>Maximum flight rise 500 mm and going 10,000 mm. For rise r in mm per flight, the least horizontal going is the greater of 12r and 10,000r ÷ (1,000 − r). This follows the 1:12 limit up to 2 m and the interpolated 1:(10 + going in metres) limit to 10 m.</p>
-<p>We round each going upwards to a whole millimetre. Where the result is exactly 2,000 or 5,000 mm but rise exceeds the tabulated 166 or 333 mm respectively, we add 1 mm of going to move into the next interpolation interval. Gradients and rises are approximate for display. Total length includes all horizontal goings and landings. Turned layouts start at two flights. We compare equal flights through the first count reaching the 1:12 range, plus one further option. Additional flights only add landing space beyond that range. No construction tolerance is included.</p>
+<p>We round each going upwards to a whole millimetre. Where the result is exactly 2,000 or 5,000 mm but rise exceeds the tabulated 166 or 333 mm respectively, we add 1 mm of going to move into the next interpolation interval. Gradients and rises are approximate for display. Total length includes all horizontal goings and landings. Turned layouts start at two flights. We compare equal flights through the first count reaching the 1:12 range, plus one further option. With an available length specified, switchbacks are checked up to 32 flights to allow shorter, wider layouts. No construction tolerance is included.</p>
 <p>Input range for this tool is 1–5,000 mm rise and 1,500–10,000 mm width in whole millimetres. Switchback divider allowance is 0–5,000 mm. The upper input limits are for modelling only.</p></details>
 <p><a href="https://assets.publishing.service.gov.uk/media/66f6c5eec71e42688b65ee11/ADM__V2_with_2024_amendments.pdf#page=21">Approved Document M, Volume 2 (England), 2015 edition incorporating 2024 amendments</a> · §§1.19–1.26, Table 1, Diagram 3 and §§1.34–1.37.</p>
 </section>
