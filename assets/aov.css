@@ -129,3 +129,41 @@ main{padding:28px 0 54px}
 @media(max-width:660px){main{padding-top:18px}
 }
 
+
+.graph-shortcut,.rotate-tip{display:none}
+.graph-actions{display:flex;justify-content:flex-end}
+#graph-dialog{border:0;border-radius:16px;padding:12px;width:min(98vw,1200px);max-width:100vw;max-height:100dvh;color:var(--ink)}
+#graph-dialog::backdrop{background:#0e2435cc}
+.graph-bar{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#graph-dialog .chart{height:min(42vw,calc(100dvh - 76px))}
+body:has(#graph-dialog[open]){overflow:hidden}
+@media screen{
+  .grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,410px),1fr))}
+  .grid>.card,.widthcontrol,.metrics>div{min-width:0}
+  .metrics{grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr))}
+  .metric{font-size:clamp(22px,2.4vw,28px)}
+  .card{padding:clamp(12px,1.6vw,18px)}
+  .tabs button{min-width:0}
+}
+@media screen and (max-width:950px){
+  .graph-shortcut{display:block;width:100%;margin:0 0 16px}
+  main{padding-inline:0}
+  .grid{gap:0 16px}
+}
+@media screen and (max-width:540px){
+  .tabs button{flex:1;padding:8px;font-size:14px}
+  .widthcontrol .dim{grid-template-columns:1fr 1fr;gap:4px}
+  .widthcontrol .dim input:not([type=range]){grid-row:1;grid-column:1/-1;min-width:0}
+  .dimlayout{grid-template-columns:minmax(0,1fr) 94px;gap:8px}
+  .dimlayout h3{margin-top:4px}
+  .card input:not([type=range]),.card select{font-size:16px}
+  .actions button{max-width:100%}
+  .rotate-tip{display:block;margin-top:12px}
+}
+@media screen and (orientation:landscape) and (max-height:540px){
+  #graph-dialog{width:100vw;height:100dvh;border-radius:0;padding:4px 10px}
+  #graph-dialog .chart{height:calc(100dvh - 56px)}
+  #graph-dialog .chart text{font-size:16px}
+  .rotate-tip{display:none}
+}
+@media print{.graph-actions,#graph-dialog{display:none}}
