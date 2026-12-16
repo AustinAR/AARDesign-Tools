@@ -1,20 +1,9 @@
 # AARDesigns Tools
 
-## Cloudflare Workers Builds
+Cloudflare Workers Builds deploys main with `node build.mjs` then `npx wrangler deploy`. Only dist is published at https://tools.aardesigns.co.uk/. GitHub Pages is disabled. Preview with `python -m http.server 8080 -d dist` after building.
 
-Connect this repository to aar-designs-tools, production branch main, root /. Build with `node build.mjs` and deploy with `npx wrangler deploy`. Only dist is uploaded. Keep shared public files in assets/ and only public files in each tool directory.
+## Adding a tool
 
-GitHub Pages is disabled. Check / and /aov/ on tools.aardesigns.co.uk after deployment.
+Add a page entry to templates/pages.json. Its path points to an HTML fragment containing the main content only. Use a unique key with matching assets/KEY.css and brand/KEY.png (1200 × 630). Specify an optional script and version. Use trusted, HTML-escaped page metadata. Add a directory card in index.html. The shared template supplies navigation, SEO, consent and footer. The build generates sitemap.xml, robots.txt and versioned asset URLs for double-quoted /assets/ references. All files in brand and assets are public.
 
-## Updating the calculator
-
-Replace `aov/index.html` and preserve the `aov4-register` storage key and record format. Test all five hinge types, the drawings, graph, local register, CSV and print preview with fictional data before release.
-
-## Adding tools
-
-Create `tool-name/index.html`, link back with `../`, and add a card linking to `tool-name/` in the root `index.html`. Use relative links and a separate storage key for each tool. Keep all code on this origin trusted because tools share browser storage.
-
-
-## Shared styles and caching
-
-Use the page stylesheet followed by /assets/core.css for shared colours, header, navigation, footer and consent UI. Load /assets/consent.js once with defer. Keep calculator logic and styles local to the relevant tool. Use double-quoted absolute /assets/ URLs in HTML. The build fingerprints top-level CSS, JS and PNG files and generates immutable cache headers. Preview dist over HTTP after running node build.mjs.
+Keep the aov4-register key and record format stable. Test with fictional records, including print, graph, all hinge types and CSV. Check dark and light modes, keyboard navigation, narrow phones and desktop. All tools share the same origin and browser storage.

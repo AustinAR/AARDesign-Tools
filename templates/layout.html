@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en-GB"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{title}}</title>
+<meta name="description" content="{{description}}">
+<link rel="canonical" href="{{url}}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AARDesigns Tools">
+<meta property="og:locale" content="en_GB">
+<meta property="og:title" content="{{title}}">
+<meta property="og:description" content="{{description}}">
+<meta property="og:url" content="{{url}}">
+<meta property="og:image" content="{{image}}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{{title}}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="{{image}}">
+<link rel="icon" href="/brand/icon.png">
+<link rel="apple-touch-icon" href="/brand/icon.png">
+<script>try{const t=localStorage.getItem('aar-theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch{}</script>
+<link rel="stylesheet" href="/assets/{{key}}.css">
+<link rel="stylesheet" href="/assets/core.css">
+<script defer src="/assets/site.js"></script>
+</head><body>
+<a class="skip" href="#content">Skip to content</a>
+<header><div class="wrap">
+<nav aria-label="Breadcrumb"><a href="https://aardesigns.co.uk/">AARDesigns</a><span aria-hidden="true">›</span>{{parents}}<span aria-current="page">{{label}}</span></nav>
+<div class="title-row"><div class="title-copy"><h1>{{heading}}</h1><p>{{intro}}</p></div><div class="coffee-cta"><span>Found this helpful?</span><a class="coffee-link" aria-label="Buy me a coffee (opens in a new tab)" href="https://buymeacoffee.com/aardesigns?utm_source=aardesigns_tools&amp;utm_medium=referral&amp;utm_campaign=coffee&amp;utm_content={{campaign}}" target="_blank" rel="noopener noreferrer"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h14v6a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5ZM17 9h2a3 3 0 0 1 0 6h-2M2 22h17M6 2v3m4-3v3m4-3v3"/></svg><span>Buy me a coffee</span></a></div></div></div></header>
+<main id="content" tabindex="-1">
+{{content}}
+</main>
+<footer>
+<div class="utilities">
+<label>Theme <select id="theme"><option value="auto">Device</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
+<button type="button" id="bookmark" aria-haspopup="dialog">☆ Bookmark</button>
+<a href="mailto:tools@aardesigns.co.uk?subject={{label}}%20issue">Report an issue</a>
+</div>
+<details class="changes"><summary>What’s changed</summary><p>16 December 2026 · Interface reviewed. Shared navigation, theme settings and bookmark help added. The AOV graph can expand to fill a landscape phone screen. Calculation method unchanged.</p></details>
+<dialog id="bookmark-help" aria-labelledby="bookmark-title">
+<h2 id="bookmark-title">Bookmark this page</h2>
+<p>On Windows or Linux press <kbd>Ctrl + D</kbd>. On Mac press <kbd>⌘ + D</kbd>.</p>
+<p>On iPhone or iPad, open Share in Safari and choose Add Bookmark. On Android, open Chrome’s menu and tap the star.</p>
+<p>Bookmarks save the page address only. Window records stay in this browser.</p>
+<form method="dialog"><button autofocus>Close</button></form>
+</dialog>
+© 2026 <a href="https://aardesigns.co.uk/">AARDesigns</a> · {{version}}<a href="https://aardesigns.co.uk/privacy/">Privacy</a> · <button type="button" data-stats-open="">Analytics settings</button>
+</footer>
+{{script}}
+<section id="aar-stats" aria-label="Analytics cookies" hidden>
+<strong>Allow analytics cookies?</strong><br/>
+With your permission, AARDesigns uses Google Analytics to see which pages and features people use. You can change your choice on this site at any time. <a href="https://aardesigns.co.uk/privacy/">Privacy notice</a>
+<div><button type="button" value="no">Decline</button><button type="button" value="yes">Allow analytics</button></div>
+</section>
+<script defer src="/assets/consent.js"></script>
+</body></html>

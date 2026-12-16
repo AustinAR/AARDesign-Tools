@@ -1,0 +1,20 @@
+{
+  "tools": {
+    "path": "index.html",
+    "heading": "Tools for architecture and construction",
+    "intro": "I’m Austin, an architectural designer. I vibe-coded these free browser tools to help with everyday tasks at work. Have an idea for a tool that would make your job easier? Email <a href=\"mailto:tools@aardesigns.co.uk\">tools@aardesigns.co.uk</a>.",
+    "label": "Tools",
+    "title": "Architecture and construction tools | AARDesigns",
+    "description": "Free browser tools for architects and surveyors. Estimate automatic opening vent (AOV) free area and prepare a printable window assessment register."
+  },
+  "aov": {
+    "path": "aov/index.html",
+    "heading": "AOV free area feasibility",
+    "intro": "Window assessment &amp; remediation register",
+    "label": "AOV",
+    "title": "AOV free area calculator and window register | AARDesigns",
+    "description": "Estimate free area for automatic opening vents (AOVs), compare window openings with a target and print a feasibility register. For preliminary assessment only.",
+    "version": "1.0",
+    "script": "/assets/aov.js"
+  }
+}

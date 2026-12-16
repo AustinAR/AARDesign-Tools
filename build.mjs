@@ -1,17 +1,34 @@
-import { cpSync, existsSync, mkdirSync, readdirSync, rmSync } from 'node:fs';
+import { cpSync, mkdirSync, readdirSync, rmSync } from 'node:fs';
+import { dirname } from 'node:path';
 
 rmSync('dist', { recursive: true, force: true });
-mkdirSync('dist');
-cpSync('index.html', 'dist/index.html');
-for (const entry of readdirSync('.', { withFileTypes: true })) {
-  const name = entry.name;
-  if (!entry.isDirectory() || !/^[a-z0-9-]+$/.test(name) || name === 'dist') continue;
-  if (name === 'assets' || existsSync(name + '/index.html')) {
-    cpSync(name, 'dist/' + name, { recursive: true });
-  }
+cpSync('assets','dist/assets',{recursive:true});
+cpSync('brand','dist/brand',{recursive:true});
+const origin = 'https://tools.aardesigns.co.uk/';
+const layout = readFileSync('templates/layout.html','utf8');
+const pages = JSON.parse(readFileSync('templates/pages.json','utf8'));
+const urls = [];
+for (const [key,page] of Object.entries(pages)) {
+  const url = origin + page.path.replace(/index\.html$/, '');
+  urls.push(url);
+  const data = {
+    ...page, key, url, image: origin+'brand/'+key+'.png',
+    content: readFileSync(page.path,'utf8'),
+    campaign: key==='tools' ? 'directory' : key,
+    parents: key==='tools' ? '' : '<a href="../">Tools</a><span aria-hidden="true">›</span>',
+    version: page.version ? page.label+' v'+page.version+' · ' : '',
+    script: page.script ? '<script defer src="'+page.script+'"></script>' : ''
+  };
+  const html = layout.replace(/{{(\w+)}}/g, (_,field) => {
+    if (!(field in data)) throw Error('Missing '+field);
+    return data[field];
+  });
+  mkdirSync('dist/'+dirname(page.path),{recursive:true});
+  writeFileSync('dist/'+page.path,html);
 }
-
-
+writeFileSync('dist/robots.txt','User-agent: *\nAllow: /\nSitemap: '+origin+'sitemap.xml\n');
+writeFileSync('dist/sitemap.xml','<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+
+  urls.map(url=>'<url><loc>'+url+'</loc></url>').join('')+'</urlset>');
 // Only fingerprinted files receive long-lived caching.
 import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync, renameSync } from 'node:fs';
