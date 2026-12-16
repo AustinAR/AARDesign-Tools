@@ -1,6 +1,10 @@
 # AARDesigns Tools
 
-GitHub Pages publishes the root of `main` after each commit. Check the Pages workflow in Actions and open the published page after deployment.
+## Cloudflare Workers Builds
+
+Connect this repository to aar-designs-tools, production branch main, root /. Build with `node build.mjs` and deploy with `npx wrangler deploy`. Only dist is uploaded. Keep shared public files in assets/ and only public files in each tool directory.
+
+Check / and /aov/ on the Worker preview before attaching tools.aardesigns.co.uk as a custom domain. Replace the GitHub Pages CNAME at cutover. Keep GitHub Pages available for rollback until HTTPS and both routes are verified.
 
 ## Updating the calculator
 
