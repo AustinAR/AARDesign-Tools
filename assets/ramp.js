@@ -2,34 +2,55 @@
   const el = id => document.getElementById(id);
   const fmt = n => n.toLocaleString('en-GB', {maximumFractionDigits: 3});
 
+  const tidy = n => fmt(Math.round(n*20)/20);
+  const metres = n => fmt(n/1000)+' m';
+  const m1='https://assets.publishing.service.gov.uk/media/5a7f8a82ed915d74e622b17b/BR_PDF_AD_M1_2015_with_2016_amendments_V3.pdf';
+  const m2='https://assets.publishing.service.gov.uk/media/66f6c5eec71e42688b65ee11/ADM__V2_with_2024_amendments.pdf';
+  const k='https://assets.publishing.service.gov.uk/media/60d5bdcde90e07716f516cfd/Approved_Document_K.pdf';
+  function rules(){
+    const key=el('use').value;
+    const home=key.startsWith('m'), visit=key==='m1', chair=key.startsWith('m3');
+    const shared=key.endsWith('shared'), inside=key==='internal';
+    const reserve=chair&&el('type').value==='switch';
+    const minimum=reserve?1500:home?(chair||shared?1200:900):1500;
+    const source=inside?k:home?m1:m2;
+    const page=inside?28:visit?12:chair?33:home?20:21;
+    const section=inside?'AD K (2013) §2, Diagrams 2.1–2.2':home?'AD M Vol. 1 (2015, amended 2016) '+(visit?'§§1.6–1.7':chair?'§§3.8–3.10':'§§2.8–2.10'):'AD M Vol. 2 (2015, amended 2024) §1.26';
+    return {home,visit,chair,shared,inside,minimum,source,page,section};
+  }
+
   function options(height, width, blind) {
     const layouts = [];
-    const turned = el('type').value !== 'straight';
-    for (let n = Math.max(turned ? 2 : 1, Math.ceil(height / 500)); n <= (turned && el('limit').valueAsNumber ? 32 : Math.ceil(height * 6 / 1000) + 1); n++) {
-      const rise = height / n;
-      // Rearranged in integers so an exact millimetre never rounds up in error.
-      let going = Math.ceil(Math.max(12 * height / n, 10000 * height / (1000 * n - height)));
-      if ((going === 5000 && rise > 333) || (going === 2000 && rise > 166)) going++;
-      const passing = turned || blind || n >= 3;
-      const mid = turned ? Math.max(width,1800) : passing ? 1800 : 1500;
-      const breadth = passing && n > 1 ? Math.max(width, 1800) : width;
-      const total = 2400 + n * going + (n - 1) * mid;
-      layouts.push({n, rise, going, mid, breadth, total, ratio: fmt(going / rise)});
+    const {home,visit,chair,inside}=rules();
+    const turned = el('type').value==='switch';
+    const endDepth=Math.max(chair?1500:1200,inside||home?width:0);
+    const first=Math.max(turned?2:1, Math.ceil(visit?height*15/10000:height/500));
+    for(let n=first;n<=32;n++){
+      const rise=height/n;
+      // Table gradients are ratios. Retain fractional rise across equal flights.
+      const going=visit ? Math.ceil((12*height<=5000*n?12:15)*height/n) :
+        Math.ceil(Math.max((chair?15:12)*height/n,10000*height/(1000*n-height)));
+      const passing=!home && (turned || blind || n>=3);
+      const mid=turned?Math.max(width,1800):home?endDepth:
+        Math.max(inside?width:0,passing?1800:1500);
+      const breadth=Math.max(width,chair?1500:passing&&n>1?1800:0);
+      const total=2*endDepth+n*going+(n-1)*mid;
+      layouts.push({n,rise,going,mid,breadth,total,endDepth,ratio:tidy(going/rise)});
     }
     return layouts;
   }
 
   function footprint(o,width,type,gap) {
     return type==='straight' ? [o.total,o.breadth] :
-      [o.going+o.mid+(o.n===2?1200:o.mid),o.n*width+(o.n-1)*gap];
+      [o.going+o.mid+(o.n===2?o.endDepth:o.mid),o.n*width+(o.n-1)*gap];
   }
 
   // Draw in millimetres. View from the entrance side, looking across the lanes.
   function draw(o,width,height,type,gap) {
-    const {n,going,mid,rise} = o;
+    const {n,going,mid,rise,endDepth} = o;
     const turn = type==='switch';
     const [L,D] = footprint(o,width,type,gap);
-    const left = turn && n>2 ? mid : 1200;
+    const left = turn && n>2 ? mid : endDepth;
     const pad = Math.max(900,L*.075);
     const W = L+2*pad;
     const rect = (x,y,w,h,fill) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}"/>`;
@@ -41,31 +62,34 @@
       <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".028" numOctaves="3" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>
       <pattern id="texture" width="1400" height="1400" patternUnits="userSpaceOnUse"><rect width="1400" height="1400" filter="url(#grain)" opacity=".37"/></pattern>
       </defs>`;
-    let paving='',deck='',rails='',arrows='',side='';
+    let paving='',deck='',rails='',side='';
     const pitch=width+gap;
     const lane = i => turn ? D-width-i*pitch : (D-width)/2;
     const endLeft=turn && n%2===0;
-    paving+=rect(-pad,lane(0),pad+left-1200,width,'#cfcbc0');
-    paving+=rect(endLeft?-pad:L-(turn?mid-1200:0),lane(n-1),pad+(turn?left-1200:0),width,'#cfcbc0');
+    paving+=rect(-pad,lane(0),pad+left-endDepth,width,'#cfcbc0');
+    paving+=rect(endLeft?-pad:L-(turn?mid-endDepth:0),lane(n-1),pad+(turn?left-endDepth:0),width,'#cfcbc0');
     function slab(x,y,w,h,landing=false) {
       deck+=rect(x,y,w,h,landing?'#e4e1d8':'url(#slab)');
       deck+=line(`M${x} ${y}v${h}M${x+w} ${y}v${h}`,'#898c83',12);
     }
-    slab(left-1200,lane(0),1200,width,true);
+    const wideEnds=rules().chair && !turn;
+    slab(left-endDepth,wideEnds?0:lane(0),endDepth,wideEnds?D:width,true);
     for(let i=0;i<n;i++){
       const reverse=turn && i%2;
       const x=turn?left:left+i*(going+mid);
       const y=lane(i),last=i===n-1;
       slab(x,y,going,width);
-      const d=last?1200:mid;
-      slab(reverse?x-d:x+going,last?y:turn?y-pitch:0,d,last?width:turn?width+pitch:D,true);
-      const a=Math.min(220,going/6);
-      arrows+=`<g transform="translate(${x+going/2} ${y+width/2}) rotate(${reverse?180:0})">`+
-        line(`M${-going*.32} 0H${going*.32}l-${a} -${a*.62}m0 ${a*1.24}l${a} -${a*.62}`,'#406766',26)+'</g>';
+      const d=last?endDepth:mid;
+      slab(reverse?x-d:x+going,last?(wideEnds?0:y):turn?y-pitch:0,d,last?(wideEnds?D:width):turn?width+pitch:D,true);
       for (const edge of [y+64,y+width-64]){
         const from=turn?(reverse&&last?300:0):(i?0:300);
         const to=turn?(!reverse&&last?300:0):(last?300:mid);
-        rails+=line(`M${x-from} ${edge}H${x+going+to}`);
+        const outer=edge===y+64?64:D-64;
+        if(!turn && D>width){
+          const path=i===0 && wideEnds?`M${x-from} ${outer}H${x}V${edge}`:`M${x-from} ${edge}`;
+          const extension=last&&!wideEnds?`h${to}`:`V${outer}h${to}`+(last?'':`V${edge}`);
+          rails+=line(path+`H${x+going}`+extension);
+        } else rails+=line(`M${x-from} ${edge}H${x+going+to}`);
         for(let j=0;j<=Math.ceil(going/1500);j++){
           const px=x+going*j/Math.ceil(going/1500);
           rails+=`<circle cx="${px}" cy="${edge}" r="39" fill="#151b1b"/>`;
@@ -136,10 +160,10 @@
     // The plan chain spans the footprint. The elevation follows the front lane.
     function dimensions(front){
       if(!el('dims').checked) return '';
-      const lengths=turn?[front?1200:left,going,n===2?1200:mid]:
-        [1200,...Array.from({length:n},(_,i)=>[going,i===n-1?1200:mid]).flat()];
+      const lengths=turn?[front?endDepth:left,going,n===2?endDepth:mid]:
+        [endDepth,...Array.from({length:n},(_,i)=>[going,i===n-1?endDepth:mid]).flat()];
       const font=Math.min(W/40, 380);
-      let x=turn&&front?left-1200:0, result='';
+      let x=turn&&front?left-endDepth:0, result='';
       const tick=v=>line(`M${v} ${font*.3}v${font*1.8}m${-font*.23} 0l${font*.46} ${-font*.46}`,'currentColor',font*.065);
       result+=tick(x);
       for(const size of lengths){
@@ -153,17 +177,17 @@
       return `<svg class="chain" aria-label="${front?'Front face':'Plan'} dimensions in millimetres: ${lengths.join(', ')}" role="img" viewBox="${-pad} 0 ${W} ${font*2.55}">${result}</svg>`;
     }
 
-    const plan=`<svg role="img" aria-label="Plan. Enter at the left on the lowest lane and follow the arrows uphill." viewBox="${-pad} ${-margin} ${W} ${planHeight}">${defs}
+    const plan=`<svg role="img" aria-label="Plan. Enter at the left on the lowest lane." viewBox="${-pad} ${-margin} ${W} ${planHeight}">${defs}
       ${rect(-pad,-margin,W,planHeight,'url(#lawn)')}${site}${paving}
       ${shadow(deck,90,125,.23)}${deck}${rect(-pad,-margin,W,planHeight,'url(#texture)')}
-      ${arrows}${shadow(rails,135,205,.19)}${rails}</svg>`;
+      ${shadow(rails,135,205,.19)}${rails}</svg>`;
 
     // Project the actual slabs back to front so near concrete obscures far posts.
     for(let i=n-1;i>=0;i--){
       const reverse=turn && i%2, last=i===n-1;
       const x=turn?left:left+i*(going+mid), X=x+going;
-      const start=x-(reverse?(last?1200:mid):(i?mid:1200));
-      const end=X+(reverse?mid:(last?1200:mid));
+      const start=x-(reverse?(last?endDepth:mid):(i?mid:endDepth));
+      const end=X+(reverse?mid:(last?endDepth:mid));
       const low=-(i+Number(reverse))*rise,high=low+(reverse?rise:-rise);
       const profile=`M${start} ${low}H${x}L${X} ${high}H${end}`;
       side+=`<path d="${profile}V150H${start}Z" fill="url(#face)"/>`;
@@ -193,54 +217,74 @@
   }
 
   function update() {
-    const type = el('type').value;
-    el('gapField').hidden = el('gap').disabled = type !== 'switch';
-    const valid = el('site').checkValidity();
-    el('result').hidden = el('compare').hidden = !valid;
-    el('status').textContent = valid ? '' : 'Use whole mm. Rise 1–5,000, width 1,500–10,000 and optional length above zero. Divider 0–5,000 mm.';
-    if (!valid) return;
-    const height = el('rise').valueAsNumber, width = el('width').valueAsNumber;
-    const gap = el('gap').valueAsNumber;
-    const limit = el('limit').valueAsNumber;
-    const layouts = options(height,width,el('blind').checked);
-    const lengthOf = o => footprint(o,width,type,gap)[0];
-    const fits = layouts.filter(o=>lengthOf(o)<=limit);
-    const best = (fits.length ? fits : layouts).reduce((a,b) => a.total <= b.total ? a : b);
-    el('rows').innerHTML = layouts.map(o => '<tr><td><button type="button">'+o.n+(o===best?' · Shortest':'')+'</button></td>'+
-      [footprint(o,width,type,gap).map(fmt).join(' × '),fmt(o.rise),fmt(o.going),'1:'+o.ratio,o.n===1?'—':(o.n-1)+' × '+fmt(o.mid),limit ? (lengthOf(o)<=limit?'Fits':'Too long') : '—'].map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('');
-    let capacity = '';
-    if (limit) {
-      let low = 0, high = 5000;
-      while (low < high) {
-        const trial = Math.ceil((low + high) / 2);
-        if (options(trial,width,el('blind').checked).some(o => lengthOf(o) <= limit)) low = trial;
-        else high = trial - 1;
+    const type=el('type').value, turn=type==='switch';
+    const {home,visit,chair,shared,inside,minimum,source,page,section}=rules();
+    el('gapField').hidden=el('gap').disabled=!turn;
+    el('visibility').hidden=home||turn;
+    el('width').min=minimum;
+    el('widthHint').textContent=chair&&turn?'Model reserves 1,500 mm for turning throughout. Flight guidance minimum 1,200 mm.':(home?'Clear width':'Between walls, upstands or kerbs')+' · minimum '+fmt(minimum)+' mm.';
+    el('scope').textContent=inside?'AD K · Landings at least as long as the ramp is wide.':
+      visit?'External approach only · Up to 5 m at 1:12 or 10 m at 1:15.':
+      chair?'Internal or external approach · 1:15 steepest. Allow 1.5 m turning spaces.':
+      home?'Internal or external approach · 1.2 m minimum landings.':'AD M Volume 2 · External approach.';
+    if(turn&&!el('gap').validity.valid) el('advanced').open=true;
+    const valid=el('site').checkValidity();
+    el('result').hidden=el('compare').hidden=el('checks').hidden=!valid;
+    el('status').textContent=valid?'':'Enter whole mm. Rise 1–5,000, ramp width '+fmt(minimum)+'–10,000, optional length above zero.'+(turn?' Gap 0–5,000.':'');
+    if(!valid) return;
+    const height=el('rise').valueAsNumber,width=el('width').valueAsNumber;
+    const gap=turn?el('gap').valueAsNumber:0, limit=el('limit').valueAsNumber;
+    const step=Number(el('step').value);
+    const approx=x=>x%step?'≈ '+fmt(Math.floor(x/step)*step):fmt(x);
+    const layouts=options(height,width,el('blind').checked);
+    const lengthOf=o=>footprint(o,width,type,gap)[0];
+    const fits=layouts.filter(o=>lengthOf(o)<=limit);
+    const best=(fits.length?fits:layouts).reduce((a,b)=>a.total<=b.total?a:b);
+    const shown=layouts.filter(o=>Math.abs(o.n-best.n)<=1);
+    el('rows').innerHTML=shown.map(o=>'<tr><td><button type="button">'+o.n+(o===best?' · Shortest':'')+'</button></td>'+
+      [footprint(o,width,type,gap).map(fmt).join(' × '),tidy(o.rise),o.going<step?fmt(o.going):approx(o.going),'1:'+o.ratio,o.n===1?'—':(o.n-1)+' × '+fmt(o.mid)].map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('');
+    let capacity='';
+    if(limit){
+      let low=0,high=5000;
+      while(low<high){
+        const trial=Math.ceil((low+high)/2);
+        if(options(trial,width,el('blind').checked).some(o=>lengthOf(o)<=limit)) low=trial;
+        else high=trial-1;
       }
-      capacity = 'Maximum modelled rise within this length: ' + fmt(low) + ' mm' + (low===5000?' (tool limit)':'') + '. ';
+      capacity='Maximum modelled rise '+fmt(low)+' mm'+(low===5000?' (tool limit)':'')+'. ';
     }
-    const buttons = [...el('rows').querySelectorAll('button')];
-    function select(o) {
-      const {n,going,mid,breadth,total,ratio,rise} = o;
-      buttons.forEach((b,i)=>b.setAttribute('aria-pressed',layouts[i]===o));
-      const delta = limit-lengthOf(o);
-      const fit = !limit ? '' : delta<0 ? fmt(-delta)+' mm too long.' : fmt(delta)+' mm spare.';
-      el('summary').innerHTML = '<div class="stats"><span>Plan length<strong>'+fmt(footprint(o,width,type,gap)[0])+' mm</strong></span><span>Flights<strong>'+n+'</strong></span><span>Gradient<strong>1:'+ratio+'</strong></span></div><p><b>'+(o===best?(fits.length?'Shortest that fits':'Shortest route'):n+' flights')+' · '+fmt(height)+' mm rise. '+fit+'</b></p>';
-      el('notes').textContent = 'Each flight rises '+fmt(rise)+' mm over '+fmt(going)+' mm going. Surface width '+fmt(width)+' mm. Both end landings are 1,200 mm long.'+
-        (n>1?' Intermediate landings (L × W) '+fmt(mid)+' × '+fmt(breadth)+' mm.':'')+
-        (breadth>width?' Widen locally for passing.':'');
-      el('status').textContent = capacity + (height>2000?'Provide alternative wheelchair access such as a lift. ':'')+
-        (height>300?'Provide clearly signposted steps as well.':'');
-
-      if (type==='switch') el('notes').textContent = el('notes').textContent.split(' Intermediate')[0] +
-        ' Return landings '+fmt(mid)+' × '+fmt(2*width+gap)+' mm including the span across the divider.';
-
-      el('worked').innerHTML = `<h3>2. Selected flights</h3>
-        <p>${fmt(height)} ÷ ${n} = ${fmt(rise)} mm rise per flight. The minimum modelled going is ${fmt(going)} mm per flight, giving 1:${ratio}.</p>
+    const steps=home?shared&&height>=300:inside?height>=300:height>300;
+    el('status').textContent=capacity+(!inside&&!home&&height>2000?'Provide alternative wheelchair access, e.g. a lift. ':'')+
+      (steps?'Allow for a separate stepped route. ':'')+(turn?'Check space for kerbs, posts and guarding in the selected gap.':'');
+    el('sources').innerHTML=`<a href="${source}#page=${page}">${section} (PDF)</a> · <a href="${k}#page=30">AD K · handrails and landings</a>`+
+      (inside?` · <a href="${m2}#page=39">AD M Vol. 2 §3.53</a>`:home?'':` · <a href="${m2}#page=22">Passing places</a> · <a href="${m2}#page=25">Handrails</a>`);
+    el('limits').innerHTML=visit?'Up to 5 m at 1:12 or 10 m at 1:15. The model uses the steeper option where possible.':
+      (chair?'Use 1:15 up to 5 m, then interpolate to 1:20 at 10 m.':'Use 1:12 up to 2 m, then interpolate to 1:15 at 5 m and 1:20 at 10 m.')+
+      ' The model uses exact ratios. At 1:15 a 5 m flight rises 333⅓ mm. Published whole-mm figures such as 333 mm are treated as rounded. Check boundary cases before setting out.';
+    const points=visit?[[5,12],[10,15]]:chair?[[5,15],[10,20]]:[[2,12],[5,15],[10,20]];
+    el('points').innerHTML=points.map(([m,g])=>'<tr><td>'+m+' m</td><td>1:'+g+'</td><td>'+tidy(1000*m/g)+' mm</td></tr>').join('');
+    el('formula').textContent=visit?'For rise r in mm, use 12r if that fits in 5 m, otherwise 15r up to 10 m.':
+      'For rise r in mm, use the greater of '+(chair?'15':'12')+'r and 10,000r ÷ (1,000 − r). Maximum rise per flight 500 mm.';
+    el('landingGuide').textContent=home?'Allow at least 1,200 mm clear per landing. The model also reserves at least the ramp width for landing length. '+(chair?'The model reserves 1,500 mm square at both ends and each intermediate landing for passing and turning. Check intervals of at most 10 m along the full approach.':'Check entrance and turning space separately.') :
+      'Allow 1,200 mm at each end and 1,500 mm between flights. '+(inside?'The model also applies AD K Diagram 2.2, using the ramp width as a minimum landing length. ':'')+'Use 1,800 × 1,800 mm minimum intermediate passing places for three or more flights or restricted visibility.';
+    el('domestic').hidden=!home;
+    el('publicRails').hidden=home;
+    const buttons=[...el('rows').querySelectorAll('button')];
+    function select(o){
+      const {n,going,mid,breadth,total,ratio,rise,endDepth}=o;
+      buttons.forEach((b,i)=>b.setAttribute('aria-pressed',shown[i]===o));
+      const delta=limit-lengthOf(o);
+      const fit=!limit?'':delta<0?fmt(-delta)+' mm too long.':fmt(delta)+' mm spare.';
+      el('summary').innerHTML=`<div class="stats"><span>Plan length<strong>${fmt(lengthOf(o))} mm</strong></span><span>Flights<strong>${n}</strong></span><span>Gradient<strong>1:${ratio}</strong></span></div><p><b>${o===best?(fits.length?'Shortest that fits':'Shortest route'):'Alternative'} · ${fmt(height)} mm rise. ${fit}</b></p>`;
+      el('notes').textContent=n+(n===1?' flight':' flights')+' of '+metres(going)+' at 1:'+ratio+' · Ramp width '+metres(width)+'. End landings '+metres(endDepth)+' long.'+
+        (n>1?' '+(turn?'Return':'Intermediate')+' landings '+metres(mid)+' × '+metres(turn?2*width+gap:breadth)+'.':'');
+      el('worked').innerHTML=`<h3>2. Selected flights</h3>
+        <p>${fmt(height)} mm ÷ ${n} gives approximately ${tidy(rise)} mm rise per flight. Each flight has a going of ${metres(going)} at 1:${ratio} and a ramp width of ${metres(width)}.</p>
         <h3>3. Add the landings</h3>
-        <p>${n} × ${fmt(going)} mm of going + ${n-1} × ${fmt(mid)} mm intermediate + 2 × 1,200 mm at the ends = <strong>${fmt(total)} mm in total</strong>.</p>`;
+        <p>${n} × ${metres(going)} + ${n-1} × ${metres(mid)} intermediate + 2 × ${metres(endDepth)} at the ends = <strong>${metres(total)} in total</strong>.</p>`;
       draw(o,width,height,type,gap);
     }
-    buttons.forEach((b,i)=>b.onclick=()=>select(layouts[i]));
+    buttons.forEach((b,i)=>b.onclick=()=>select(shown[i]));
     select(best);
   }
   document.querySelector('a[href="#method"]').onclick=()=>el('method').open=true;
@@ -250,10 +294,16 @@
     el('zoom').textContent=zoom?'Fit drawings':'Enlarge drawings';
   };
   el('site').oninput=e=>{
-    if(e.target.closest('#advanced')){
+    if(e.target.id==='scene'||e.target.id==='dims'){
       const selected=el('rows').querySelector('[aria-pressed=true]');
       if(selected) selected.click();
-    } else update();
+    } else {
+      if(e.target.id==='use'||e.target.id==='type'){
+        const width=el('width'), next=rules().minimum;
+        if(width.value===width.min||width.valueAsNumber<next) width.value=next;
+      }
+      update();
+    }
   };
   el('site').onreset=()=>setTimeout(update);
   el('site').onsubmit=e=>e.preventDefault();
