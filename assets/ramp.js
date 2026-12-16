@@ -51,7 +51,7 @@
     const turn = type==='switch';
     const [L,D] = footprint(o,width,type,gap);
     const left = turn && n>2 ? mid : endDepth;
-    const pad = Math.max(900,L*.075);
+    const pad = Math.max(el('scene').value==='landscape'?1650:2750,L*.105);
     const W = L+2*pad;
     const rect = (x,y,w,h,fill) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}"/>`;
     const line = (d,stroke='#1c2324',size=42) => `<path d="${d}" fill="none" stroke="${stroke}" stroke-width="${size}" stroke-linecap="round" stroke-linejoin="round"/>`;
@@ -104,67 +104,6 @@
     if(turn) rails+=line(`M${left} ${lane(0)+64}h-300M${left} ${D-64}h-300`);
     const shadow=(content,x,y,opacity)=>`<g transform="translate(${x} ${y})" opacity="${opacity}" style="filter:brightness(0)">${content}</g>`;
     const scene=el('scene').value;
-    const park=scene==='park', building=scene==='building';
-    const margin=Math.max(pad, W*.095);
-    const planHeight=D+2*margin;
-    const top=height+Math.max(1650,W*.09);
-    const base=Math.max(280,W*.023);
-    const circle=(x,y,r,c)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
-    // Mirror the upper terrace when the last flight finishes on the left.
-    const orient=content=>endLeft?`<g transform="translate(${L} 0) scale(-1 1)">${content}</g>`:content;
-    let site='',sky='';
-    if(building){
-      site+=rect(-pad,-margin,W,planHeight,'#d8d5cc');
-      for(let x=-pad;x<L+pad;x+=900) site+=line(`M${x} ${-margin}v${planHeight}`,'#b3b2aa',10);
-      for(let y=-margin;y<D+margin;y+=900) site+=line(`M${-pad} ${y}h${W}`,'#b3b2aa',10);
-      site+=rect(-pad,-margin,W,margin*.44,'#737a79')+rect(-pad,-margin*.56,W,margin*.28,'#39434838');
-      sky+=rect(-pad,-top,W,top+base,'#dcd8ce');
-      for(let x=-pad;x<L+pad;x+=2150){
-        sky+=rect(x,-top,1720,top*.67,'#75888c')+rect(x+60,-top,1600,top*.67-80,'#b6cacc');
-        sky+=line(`M${x+860} ${-top}v${top*.67}`,'#77888a',40);
-      }
-    }else{
-      // The bank crosses beneath the deck. Even switchbacks return to the
-      // entrance side, so their upper terrace runs behind the first lane.
-      const across=endLeft;
-      const run=across?W:Math.hypot(planHeight,L*.18);
-      const rockDepth=Math.min(1250,Math.max(430,height*.8),L*.22);
-      const angle=across?0:Math.atan2(planHeight,L*.18)*180/Math.PI;
-      const transform=across?`translate(${-pad} ${D/2})`:
-        `translate(${L*.42} ${-margin}) rotate(${angle})`;
-      const count=Math.ceil(run/650);
-      const joint=i=>run*(i+(i===0||i===count?0:.24*Math.sin(i*53)))/count;
-      let rocks='';
-      for(let i=0;i<count;i++){
-        const x=joint(i), w=joint(i+1)-x;
-        const h=rockDepth*(.7+.24*Math.sin(i*4));
-        const stone=['#898779','#aba695','#797c73','#99998b'][i%4];
-        const skew=.5+.26*Math.cos(i*14);
-        rocks+=`<g transform="translate(${x} 0)">
-          <path d="M0 0H${w}L${w*.94} ${h*.7}L${w*skew} ${h}L${w*.06} ${h*.86}Z" fill="${stone}"/>
-          <path d="M0 0L${w*.62} 0L${w*skew} ${h*.63}L${w*.06} ${h*.86}Z" fill="#fffbe6" opacity=".26"/>
-          <path d="M${w} 0L${w*.94} ${h*.7}L${w*skew} ${h}L${w*skew} ${h*.63}Z" fill="#292e26" opacity=".22"/></g>`;
-      }
-      const extent=W+planHeight;
-      site+=`<g transform="${transform}">${rect(-extent,-extent,3*extent,extent,'#e5e5ac40')}
-        ${rect(-extent,0,3*extent,rockDepth*.6,'#283b2938')}
-        ${park?'':shadow(rocks,45,90,.35)+rocks}</g>`;
-      const edge=across?L*.3:L*.49;
-      const slope=`M${-pad} 0H${edge-rockDepth}L${edge} ${-height}H${L+pad}`;
-      const face=`<g transform="translate(${edge-rockDepth} ${-height}) scale(${rockDepth/run} ${height/rockDepth})">${rocks}</g>`;
-      sky+=orient(`<clipPath id="bank"><path d="${slope}V120H${-pad}Z"/></clipPath><g clip-path="url(#bank)">${rect(-pad,-height,W,height+120,park?'#98ae81':'#a6b689')}${park?'':face}</g>${line(slope,'#6d865c',46)}`);
-      if(park){
-        for(const [u,r] of [[.04,.6],[.14,.43],[.71,.51],[.8,.67],[.95,.45]]){
-          const x=W*u-pad, y=-margin*.78, size=margin*r;
-          const crown=circle(x,y,size,'#537554')+circle(x-size*.35,y,size*.71,'#698e54')+circle(x+size*.24,y-size*.3,size*.65,'#85a564');
-          site+=shadow(crown,size*.36,size*.38,.2)+crown;
-          const radius=Math.min(top*.26,1150)*r*1.55;
-          sky+=rect(x-60,-top*.68,120,top*.7,'#867862')+circle(x,-top*.71,radius,'#799668')+circle(x-radius*.4,-top*.77,radius*.7,'#97b27c');
-        }
-      }
-    }
-
-    // The plan chain spans the footprint. The elevation follows the front lane.
     function dimensions(front){
       if(!el('dims').checked) return '';
       const lengths=turn?[front?endDepth:left,going,n===2?endDepth:mid]:
@@ -182,6 +121,109 @@
         result+=tick(x);
       }
       return `<svg class="chain" aria-label="${front?'Front face':'Plan'} dimensions in millimetres: ${lengths.join(', ')}" role="img" viewBox="${-pad} 0 ${W} ${font*2.55}">${result}</svg>`;
+    }
+
+
+    const park=scene==='park', building=scene==='building';
+    const margin=Math.max(building||park?3650:1900,W*.08);
+    const planHeight=D+2*margin;
+    const top=height+Math.max(3300,W*.1);
+    const base=Math.max(280,W*.023);
+    const circle=(x,y,r,c)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
+    const group=(x,y,body,scale=1)=>`<g transform="translate(${x} ${y}) scale(${scale})">${body}</g>`;
+    const orient=content=>endLeft?`<g transform="translate(${L} 0) scale(-1 1)">${content}</g>`:content;
+    const path=(d,c)=>`<path d="${d}" fill="${c}"/>`;
+    const head=L-(turn&&n>2?mid:endDepth);
+    let site='',sky='';
+    const tree=(x,y,r)=>{
+      const crown=circle(0,0,r,'#436c4a')+circle(-r*.18,-r*.14,r*.85,'#659054')+
+        circle(-r*.33,-r*.27,r*.56,'#96b95e')+circle(r*.35,-r*.42,r*.44,'#85a954');
+      return group(x,y,shadow(crown,r*.35,r*.42,.24)+crown);
+    };
+    if(building){
+      site+=rect(-pad,-margin,W,planHeight,'#dbd7cc');
+      for(let x=-pad;x<L+pad;x+=900) site+=line(`M${x} ${-margin}v${planHeight}`,'#bab8af',10);
+      for(let y=-margin;y<D+margin;y+=900) site+=line(`M${-pad} ${y}h${W}`,'#bab8af',10);
+      sky+=rect(-pad,-top,W,top+base,'#d7c5ad');
+      for(let x=-pad;x<L+pad;x+=2100){
+        sky+=rect(x,-top,1720,top,'#465d62')+rect(x+60,-top,1600,top,'#a1bdc2')+
+          path(`M${x+60} ${-top}h1600l-1600 2300Z`,'#cbdcda')+
+          line(`M${x+860} ${-top}v${top}`,'#536d71',52);
+      }
+      // The café terrace extends behind the head, clear of the exit path.
+      const start=Math.max(-pad,head-5500);
+      let terrace=rect(start,-margin,L+pad-start,margin,'#c7b89d')+
+        rect(head,0,L+pad-head,lane(n-1)+width,'#c7b89d');
+      for(let y=-margin;y<0;y+=340) terrace+=line(`M${start} ${y}H${L+pad}`,'#ad997f',15);
+      let cafe=rect(start,-height,L+pad-start,height+100,'#b8ac99')+
+        rect(start,-height,L+pad-start,100,'#84735e');
+      for(let i=0;i<3;i++){
+        const x=L+pad-1740-i*3060;
+        if(x<start+1140) break;
+        const red=i%2?'#32777a':'#c25939';
+        let table=circle(0,0,480,'#895832');
+        for(let j=0;j<4;j++) table+=`<g transform="rotate(${90*j})">${rect(-215,660,430,420,'#654f40')}${rect(-180,670,360,320,'#eed0a4')}</g>`;
+        let canopy='';
+        for(let j=0;j<12;j++) canopy+=`<g transform="rotate(${30*j})">${path('M0 0L-225 -840H225Z',j%2?red:'#fff0d6')}</g>`;
+        terrace+=group(x,-margin*.51,shadow(table,90,90,.25)+table+shadow(canopy,330,390,.28)+canopy+circle(0,0,60,'#513e32'));
+        let furniture=rect(-30,-2150,60,2150,'#594c42')+rect(-530,-780,1060,80,'#69523e');
+        for(const dx of [-880,510]) furniture+=rect(dx,-510,380,70,'#654536')+
+          line(`M${dx} 0v-850h355v850`,'#644331',55);
+        for(let j=0;j<8;j++) furniture+=path(`M0 -2460L${j*300-1200} -1940h302Z`,j%2?red:'#fff0d6');
+        cafe+=group(x,-height,furniture);
+      }
+      site+=orient(terrace);
+      sky+=orient(cafe);
+      site+=tree(L*.28,D+margin*.54,960)+tree(L*.72,D+margin*.57,750);
+    }else if(park){
+      // Lower play area, contour bands, then the upper pavement and road.
+      for(let j=0;j<5;j++) site+=path(`M${-pad} ${D+margin-j*720}q${W*.45} -1600 ${W} -760V${-margin}H${-pad}Z`,'#dbe68925');
+      site+=rect(-pad,-margin,W,1850,'#666e70')+rect(-pad,-margin+1850,W,440,'#ddd8c8')+
+        `<path d="M${-pad} ${-margin+870}h${W}" stroke="#faf2cf" stroke-width="55" stroke-dasharray="660 500"/>`;
+      site+=orient(rect(L+250,-margin+2090,1260,margin-2090+lane(n-1)+width,'#dfd5b9'));
+      site+=line(`M${-pad+800} ${lane(0)+width/2}V${D+margin*.68}Q0 ${D+margin*.92} ${L*.48} ${D+margin*.73}T${L+pad} ${D+margin*.47}`,'#e2d4b5',860);
+      const play=rect(-1780,-1140,3560,2280,'#d08b62')+circle(-750,0,995,'#edba60')+
+        rect(-980,-280,2450,560,'#347e89')+rect(-980,-205,2450,410,'#9dd6d2')+
+        rect(-1420,-660,1320,1320,'#ae4635')+path('M-1420 -660L-100 -660L-760 0Z','#fa8651')+
+        path('M-100 -660V660L-760 0Z','#db6144');
+      site+=group(500,D+1160,shadow(play,100,155,.23)+play,.83);
+      const hill=`M${-pad} 0H0C${head/3} 0 ${head*2/3} ${-height} ${head} ${-height}H${L+pad}`;
+      sky+=orient(path(hill+'V110H-'+pad+'Z','#97b772')+line(hill,'#649353',70)+
+        rect(head,-height-70,L+pad-head,130,'#596369')+
+        group(L+pad*.23,-height,line('M0 0v-2550h-450','#47575b',56)+rect(-620,-2630,540,130,'#43575c')));
+      const slide=line('M-570 0v-1610h1100V0','#815638',95)+rect(-660,-1290,1300,120,'#ce8948')+
+        path('M-870 -1640L0 -2380L870 -1640Z','#ca563b')+
+        line('M520 -1200C1220 -1110 1080 -100 2010 -90','#287d85',160);
+      sky+=orient(group(-pad+950,0,slide));
+      for(const [u,r] of [[.32,740],[.44,540],[.68,780],[.9,610]]){
+        site+=(u*L>2850?tree(u*L,D+margin*.32,r):'')+(!endLeft||u*L>800?tree(u*L,-680,r*.75):'');
+        const t=Math.min(1,(endLeft?1-u:u)*L/head);
+        const level=-height*t*t*(3-2*t);
+        sky+=group(u*L,level,rect(-70,-1450,140,1580,'#775e43')+tree(0,-1730,r*1.28));
+      }
+    }else{
+      // A retaining bank runs beside the ramp, then turns at its head.
+      const depth=Math.min(1100,margin*.55);
+      function stoneRun(length,thickness){
+        const count=Math.max(1,Math.ceil(length/760));
+        let stones=rect(0,0,length,thickness*.64,'#575d4f');
+        for(let j=0;j<count;j++){
+          const w=length/count,h=thickness*(.79+.16*Math.cos(j*47));
+          const colour=['#999489','#817f77','#aaa292','#858778'][j%4];
+          stones+=group(j*w,0,path(`M0 0H${w}L${w*.96} ${h*.74}L${w*.52} ${h}L${w*.04} ${h*.86}Z`,colour)+
+            path(`M0 0H${w*.83}L${w*.57} ${h*.52}L${w*.04} ${h*.86}Z`,'#fffbee49')+
+            path(`M${w} 0L${w*.96} ${h*.74}L${w*.52} ${h}L${w*.57} ${h*.52}Z`,'#323a324d'));
+        }
+        return stones;
+      }
+      const bank=group(-pad,-depth-140,stoneRun(head+pad,depth))+
+        `<g transform="translate(${head} ${-depth-140}) rotate(90)">${stoneRun(D+margin+depth+140,depth)}</g>`;
+      site+=orient(rect(head,-margin,L+pad-head,planHeight,'#e1eab746')+shadow(bank,90,120,.36)+bank);
+      const wall=group(-pad,-height,stoneRun(head+pad,height+90))+
+        rect(head,-height,L+pad-head,height+90,'#829966')+
+        line(`M${-pad} ${-height}H${L+pad}`,'#6a884e',98);
+      sky+=orient(wall);
+      for(const u of [.12,.18,.34,.68,.82]) site+=tree(u*L,-margin+180,350+160*Math.cos(u*43));
     }
 
     const plan=`<svg role="img" aria-label="Plan. Enter at the left on the lowest lane." viewBox="${-pad} ${-margin} ${W} ${planHeight}">${defs}
@@ -210,6 +252,7 @@
     }
 
 
+
     // Deterministic tufts keep the elevation stable when controls change.
     let grass='';
     if(!building){
@@ -227,13 +270,18 @@
     }
     let riseDim='';
     if(el('dims').checked){
-      const f=Math.min(W/43,pad*.29,360);
+      const f=Math.min(W/48,pad*.177,(top-160)/(1.18*(n+1)));
       const x=L+pad*.31;
-      const tick=y=>line(`M${L} ${y}H${x+f*.31}M${x-f*.22} ${y+f*.22}l${f*.44} ${-f*.44}`,'#183944',f*.07);
-      const cy=-Math.max(height/2,f*1.45);
-      riseDim=`<g class="rise-dim">${rect(L+pad*.04,-top,pad*.96,top+base,'#f6f8eff0')}
-        ${line(`M${x} 0v-${height}`,'#183944',f*.065)}${tick(0)}${tick(-height)}
-        <text transform="translate(${x+f*1.46} ${cy}) rotate(-90)" text-anchor="middle" font-size="${f}" fill="#183944">${height}</text></g>`;
+      const tick=y=>line(`M${L} ${y}H${x}m${-f*.15} ${f*.15}l${f*.3} ${-f*.3}`,'#183944',f*.06);
+      let labels=tick(0);
+      for(let i=1;i<=n;i++){
+        const level=height*i/n;
+        const y=-level, baseline=-Math.max(level,i*f*1.16);
+        labels+=tick(y)+line(`M${x} ${y}L${x+f*.55} ${baseline}`,'#315464',f*.045)+
+          `<text x="${x+f*.69}" y="${baseline+f*.32}" font-size="${f}" fill="#183944">${Math.round(level)}</text>`;
+      }
+      riseDim=`<g class="rise-dim">${rect(L+pad*.025,-top,pad*.975,top+base,'#f6f8eff0')}
+        ${line(`M${x} 0v-${height}`,'#183944',f*.06)}${labels}</g>`;
     }
     const elevation=`<svg role="img" aria-label="Side elevation from the entrance lane. Total rise ${height} millimetres." viewBox="${-pad} ${-top} ${W} ${top+base}">
       ${rect(-pad,-top,W,top+base,'#edf2f2')}${sky}${shadow(side,95,80,.15)}${side}
@@ -245,7 +293,7 @@
       return `<div class="viewport" tabindex="0" role="region" aria-label="${front?'Elevation':'Plan'} drawing"><div class="sheet" style="--normal:${normal}px;--zoom:${zoom}px">${view}${dimensions(front)}</div></div>`;
     }
     el('plan').innerHTML=`<p>Plan <span>${fmt(L)} × ${fmt(D)} mm</span></p>${sheet(plan,planHeight,false)}`;
-    el('drawing').innerHTML=`<p>Side elevation <span>${fmt(height)} mm rise</span></p>${sheet(elevation,top+base,true)}`;
+    el('drawing').innerHTML=`<p>Side elevation <span>${fmt(height)} mm rise</span></p>${sheet(elevation,top+base,true)}${el("dims").checked&&n>1?`<small>Landing levels (mm) · ${Array.from({length:n},(_,i)=>Math.round(height*(i+1)/n)).join(" · ")}</small>`:""}`;
   }
 
   function update() {
@@ -267,10 +315,11 @@
     if(!valid) return;
     const height=el('rise').valueAsNumber,width=el('width').value===''?minimum:el('width').valueAsNumber;
     const gap=turn?el('gap').valueAsNumber:0, limit=el('limit').valueAsNumber;
-    // Pick the highest 10 or 25 mm mark that does not exceed the going.
+    // Nearest 10 or 25 mm mark. Break ties upwards.
     const approx=x=>{
-      const mark=Math.max(x-x%10,x-x%25);
-      return mark && mark<x?'≈ '+fmt(mark):fmt(x);
+      const a=Math.round(x/10)*10,b=Math.round(x/25)*25;
+      const mark=Math.abs(a-x)===Math.abs(b-x)?Math.max(a,b):Math.abs(a-x)<Math.abs(b-x)?a:b;
+      return mark && mark!==x?'≈ '+fmt(mark):fmt(x);
     };
     const layouts=options(height,width,el('blind').checked);
     const lengthOf=o=>footprint(o,width,type,gap)[0];

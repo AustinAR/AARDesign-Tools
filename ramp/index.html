@@ -40,7 +40,7 @@
 </div>
 <details id="advanced"><summary>Advanced options</summary>
 <label id="gapField" hidden>Gap between ramps (mm)<input form="site" id="gap" type="number" min="0" max="5000" value="50" disabled required></label>
-<label>Background<select form="site" id="scene"><option value="landscape">Landscape · rocky bank</option><option value="building">Building · paved approach</option><option value="park">Park · trees and grass</option></select></label>
+<label>Background<select form="site" id="scene"><option value="landscape">Landscape · rocky bank</option><option value="building">Urban · café terrace</option><option value="park">Park · play area and hillside</option></select></label>
 <label class="check"><input form="site" id="dims" type="checkbox" checked> Show dimensions</label>
 </details>
 <div id="explanation"><p id="notes"></p>
@@ -53,7 +53,7 @@
 </div>
 <section class="card" id="compare">
 <h2>Compare layouts</h2>
-<p>Select a flight count to redraw the route. ≈ marks rounded-down comparison values only. Footprints and maximum length checks use the full required going. Shortest minimises the sum of flight goings and landing depths within the available length. Where space allows, favour a gentler gradient.</p>
+<p>Select a flight count to redraw the route. ≈ marks rounded comparison values only. Footprints and maximum length checks use the full required going. Shortest minimises the sum of flight goings and landing depths within the available length. Where space allows, favour a gentler gradient.</p>
 <div class="scroll" tabindex="0" role="region" aria-label="Ramp options">
 <table><thead><tr><th>Flights</th><th>Footprint<br>mm × mm</th><th>Rise each<br>mm</th><th>Going each<br>mm</th><th>Gradient</th><th>Mid landings<br>mm</th></tr></thead><tbody id="rows"></tbody></table>
 </div>
@@ -73,6 +73,6 @@
 <p>Plan dimensions exclude external construction and projections. The plan length check uses the outside extents of the drawing. Each landing depth counts once when ranking layouts.</p>
 <p id="formula"></p>
 <p>We compare up to 32 equal flights and show the best option with one flight count either side where available. The shortest option minimises total going plus landing depths. The maximum length input checks the footprint along the ramp axis only.</p>
-<p>Flight goings round up to whole mm. Rise per flight and gradient denominators display to the nearest 0.05. Comparison goings marked ≈ round down for quick estimates only. No construction tolerance is included.</p>
+<p>Flight goings round up to whole mm. Rise per flight and gradient denominators display to the nearest 0.05. Comparison goings marked ≈ round to the nearest 10 or 25 mm mark for quick estimates only. No construction tolerance is included.</p>
 </details>
 </section>
