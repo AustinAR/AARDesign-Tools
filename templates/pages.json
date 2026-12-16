@@ -20,11 +20,11 @@
   "ramp": {
     "path": "ramp/index.html",
     "heading": "Accessible ramp calculator",
-    "intro": "Straight external approaches · England · Buildings other than dwellings",
+    "intro": "External approaches · England · Buildings other than dwellings",
     "label": "Ramps",
     "title": "Accessible ramp calculator | Part M England | AARDesigns",
-    "description": "Compare straight ramp lengths, gradients and landings for a given rise. View a dimensioned plan and elevation using Approved Document M Volume 2.",
-    "version": "1.0",
+    "description": "Compare straight, quarter-turn and switchback ramp lengths, gradients and landings for a given rise. View a dimensioned plan and elevation using Approved Document M Volume 2.",
+    "version": "1.1",
     "script": "/assets/ramp.js"
   }
 }

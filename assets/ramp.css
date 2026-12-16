@@ -25,3 +25,10 @@ td:first-child,th:first-child{text-align:left}
 tr:has([aria-pressed=true]){background:#269ba31c}
 @media(max-width:820px){.layout{display:block}}
 @media print{.layout{display:block}main{width:100%}form,main button,#compare,#drawing+small{display:none}.card{break-inside:avoid;padding:8px}.stats{color:black;border:1px solid}.scroll,#drawing{overflow:visible}#drawing svg{min-width:0!important}}
+#type{display:block;width:100%;margin-top:5px;padding:10px 6px;font:inherit;color:inherit;background:var(--paper);border:1px solid #849da8;border-radius:8px}
+#plan svg{display:block;margin:auto;width:100%;max-height:360px}
+#plan p{margin:10px 0;font-weight:650}
+#result details{margin-top:16px}
+#result h3{font-size:16px}
+#result td,#result th{padding:5px}
+@media print{#plan svg{max-height:220px}}
