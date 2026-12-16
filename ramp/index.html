@@ -21,34 +21,34 @@
 <option value="switch">Switchback (180°)</option>
 </select></label>
 <label>Total rise (mm)<input id="rise" type="number" min="1" max="5000" required value="1000"></label>
-<label>Ramp width (mm)<input id="width" type="number" min="1500" max="10000" required value="1500"></label>
+<label>Ramp width (mm)<input id="width" type="number" min="1500" max="10000" placeholder="Min. 1500 mm" aria-describedby="widthHint"></label>
 <small id="widthHint"></small>
-<label>Maximum plan length (mm)<input id="limit" type="number" min="1" step="1" placeholder="Optional"></label>
+<label>Maximum length (mm)<input id="limit" type="number" min="1" step="1" placeholder="Optional"></label>
 <small>Measured left to right, including landings. Check the width separately.</small>
 <div id="visibility"><label class="check"><input id="blind" type="checkbox"> Restricted end-to-end visibility</label>
 <small>Tick if a wheelchair user cannot see the opposite end. Two flights then need a passing place at least 1,800 mm square. Three or more flights already include these.</small></div>
-<details id="advanced"><summary>Advanced options</summary>
-<label id="gapField" hidden>Gap between ramps (mm)<input id="gap" type="number" min="0" max="5000" value="50" disabled required></label>
-<label>Going display (mm)<select id="step"><option value="10">Round down to 10</option><option value="25">Round down to 25</option><option value="1">Whole millimetres</option></select></label>
-<label>Background<select id="scene"><option value="landscape">Landscape · rocky bank</option><option value="building">Building · paved approach</option><option value="park">Park · trees and grass</option></select></label>
-<label class="check"><input id="dims" type="checkbox" checked> Show dimensions</label>
-</details>
 <button type="reset">Reset example</button>
 </form>
 <p id="status" role="status"></p>
 </section>
-<section class="card" id="result">
+<section class="card" id="output"><div id="result">
 <div class="row"><h2>Ramp layout</h2><button id="print">Print layout</button></div>
 <div id="summary" aria-live="polite"></div>
 <button id="zoom" type="button" aria-pressed="false">Enlarge drawings</button>
 <div id="plan"></div>
 <div id="drawing"></div>
-<p id="notes"></p>
+</div>
+<details id="advanced"><summary>Advanced options</summary>
+<label id="gapField" hidden>Gap between ramps (mm)<input form="site" id="gap" type="number" min="0" max="5000" value="50" disabled required></label>
+<label>Background<select form="site" id="scene"><option value="landscape">Landscape · rocky bank</option><option value="building">Building · paved approach</option><option value="park">Park · trees and grass</option></select></label>
+<label class="check"><input form="site" id="dims" type="checkbox" checked> Show dimensions</label>
+</details>
+<div id="explanation"><p id="notes"></p>
 <details><summary>How was this calculated?</summary>
 <p id="sources"></p>
 <h3>1. Flight limits</h3><table><thead><tr><th>Going</th><th>Gradient</th><th>Rise ≈</th></tr></thead><tbody id="points"></tbody></table><p id="limits"></p>
 <div id="worked"></div>
-<p><a href="#method">See interpolation, rounding and layout assumptions</a></p></details>
+<p><a href="#method">See interpolation, rounding and layout assumptions</a></p></details></div>
 </section>
 </div>
 <section class="card" id="compare">

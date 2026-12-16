@@ -124,28 +124,35 @@
         sky+=line(`M${x+860} ${-top}v${top*.67}`,'#77888a',40);
       }
     }else{
-      const edge=turn?D*.42:0;
-      site+=orient(`<path d="M${L*.45} ${-margin}L${L*.56} ${edge}L${L*.75} ${D+margin}H${L+pad}V${-margin}Z" fill="#e5e5ac" opacity=".23"/>`);
-      // Faceted stone along the bank, beyond the ramp surface.
-      let bank='',face='';
-      const count=Math.ceil(W/1150);
-      const joint=i=>-pad+W*(i+(i===0||i===count?0:.25*Math.sin(i*53)))/count;
+      // The bank crosses beneath the deck. Even switchbacks return to the
+      // entrance side, so their upper terrace runs behind the first lane.
+      const across=endLeft;
+      const run=across?W:Math.hypot(planHeight,L*.18);
+      const rockDepth=Math.min(1250,Math.max(430,height*.8),L*.22);
+      const angle=across?0:Math.atan2(planHeight,L*.18)*180/Math.PI;
+      const transform=across?`translate(${-pad} ${D/2})`:
+        `translate(${L*.42} ${-margin}) rotate(${angle})`;
+      const count=Math.ceil(run/650);
+      const joint=i=>run*(i+(i===0||i===count?0:.24*Math.sin(i*53)))/count;
+      let rocks='';
       for(let i=0;i<count;i++){
         const x=joint(i), w=joint(i+1)-x;
-        const y=-margin*(.52+.14*Math.sin(i*4));
+        const h=rockDepth*(.7+.24*Math.sin(i*4));
         const stone=['#898779','#aba695','#797c73','#99998b'][i%4];
-        const h=margin+y, skew=.5+.26*Math.cos(i*14);
-        bank+=`<g transform="translate(${x} ${-margin})">
+        const skew=.5+.26*Math.cos(i*14);
+        rocks+=`<g transform="translate(${x} 0)">
           <path d="M0 0H${w}L${w*.94} ${h*.7}L${w*skew} ${h}L${w*.06} ${h*.86}Z" fill="${stone}"/>
           <path d="M0 0L${w*.62} 0L${w*skew} ${h*.63}L${w*.06} ${h*.86}Z" fill="#fffbe6" opacity=".26"/>
           <path d="M${w} 0L${w*.94} ${h*.7}L${w*skew} ${h}L${w*skew} ${h*.63}Z" fill="#292e26" opacity=".22"/></g>`;
-        face+=`<path d="M${x} ${-height}h${w}l-${w*.35} ${height}Z" fill="${stone}"/>`;
       }
-      if(!park){
-        site+=rect(-pad,-margin,W,margin*.64,'#565e4d')+shadow(bank,70,90,.24)+bank;
-      }
-      const slope=`M${-pad} 0L${L*.25} 0L${L*.74} ${-height}H${L+pad}`;
-      sky+=orient(`<clipPath id="bank"><path d="${slope}V120H${-pad}Z"/></clipPath><g clip-path="url(#bank)">${rect(-pad,-height,W,height+120,park?'#98ae81':'#777969')}${park?'':face}</g>${line(slope,'#6d865c',60)}`);
+      const extent=W+planHeight;
+      site+=`<g transform="${transform}">${rect(-extent,-extent,3*extent,extent,'#e5e5ac40')}
+        ${rect(-extent,0,3*extent,rockDepth*.6,'#283b2938')}
+        ${park?'':shadow(rocks,45,90,.35)+rocks}</g>`;
+      const edge=across?L*.3:L*.49;
+      const slope=`M${-pad} 0H${edge-rockDepth}L${edge} ${-height}H${L+pad}`;
+      const face=`<g transform="translate(${edge-rockDepth} ${-height}) scale(${rockDepth/run} ${height/rockDepth})">${rocks}</g>`;
+      sky+=orient(`<clipPath id="bank"><path d="${slope}V120H${-pad}Z"/></clipPath><g clip-path="url(#bank)">${rect(-pad,-height,W,height+120,park?'#98ae81':'#a6b689')}${park?'':face}</g>${line(slope,'#6d865c',46)}`);
       if(park){
         for(const [u,r] of [[.04,.6],[.14,.43],[.71,.51],[.8,.67],[.95,.45]]){
           const x=W*u-pad, y=-margin*.78, size=margin*r;
@@ -203,10 +210,35 @@
     }
 
 
+    // Deterministic tufts keep the elevation stable when controls change.
+    let grass='';
+    if(!building){
+      const clusters=Math.min(130,Math.ceil(W/235));
+      const colours=['#45653d','#72924e','#a7bb68','#5c7d45'];
+      for(let i=0;i<clusters;i++){
+        const root=-pad+W*(i+.5+.34*Math.sin(i*19))/clusters;
+        const size=Math.min(210,W*.014)*(1+.46*Math.cos(i*27));
+        for(let j=0;j<8;j++){
+          const x=root+size*Math.sin(i+j*7)*.45;
+          const bend=size*(j-3.5)*.16,h=size*(.63+.35*Math.cos(i*4+j));
+          grass+=`<path d="M${x} 102q${bend*.12} ${-h*.67} ${bend} ${-h}q${-bend*.8} ${h*.51} ${-bend+size*.095} ${h}Z" fill="${colours[(i+j)%4]}"/>`;
+        }
+      }
+    }
+    let riseDim='';
+    if(el('dims').checked){
+      const f=Math.min(W/43,pad*.29,360);
+      const x=L+pad*.31;
+      const tick=y=>line(`M${L} ${y}H${x+f*.31}M${x-f*.22} ${y+f*.22}l${f*.44} ${-f*.44}`,'#183944',f*.07);
+      const cy=-Math.max(height/2,f*1.45);
+      riseDim=`<g class="rise-dim">${rect(L+pad*.04,-top,pad*.96,top+base,'#f6f8eff0')}
+        ${line(`M${x} 0v-${height}`,'#183944',f*.065)}${tick(0)}${tick(-height)}
+        <text transform="translate(${x+f*1.46} ${cy}) rotate(-90)" text-anchor="middle" font-size="${f}" fill="#183944">${height}</text></g>`;
+    }
     const elevation=`<svg role="img" aria-label="Side elevation from the entrance lane. Total rise ${height} millimetres." viewBox="${-pad} ${-top} ${W} ${top+base}">
       ${rect(-pad,-top,W,top+base,'#edf2f2')}${sky}${shadow(side,95,80,.15)}${side}
       ${rect(-pad,80,W,base,building?'#b9b5ab':'url(#lawn)')}${line('M'+(-pad)+' 80h'+W,'#687e58',24)}
-      ${rect(-pad,-top,W,top+base,'url(#texture)')}</svg>`;
+      ${rect(-pad,-top,W,top+base,'url(#texture)')}${grass}${riseDim}</svg>`;
     function sheet(view,depth,front){
       const normal=Math.round(480*W/depth);
       const zoom=Math.max(880,Math.ceil(W/24));
@@ -222,27 +254,31 @@
     el('gapField').hidden=el('gap').disabled=!turn;
     el('visibility').hidden=home||turn;
     el('width').min=minimum;
-    el('widthHint').textContent=chair&&turn?'Model reserves 1,500 mm for turning throughout. Flight guidance minimum 1,200 mm.':(home?'Clear width':'Between walls, upstands or kerbs')+' · minimum '+fmt(minimum)+' mm.';
+    el('width').placeholder='Min. '+minimum+' mm';
+    el('widthHint').textContent=chair&&turn?'Model reserves 1,500 mm for turning throughout. Flight guidance minimum 1,200 mm.':(home?'Clear width':'Between walls, upstands or kerbs')+'.';
     el('scope').textContent=inside?'AD K · Landings at least as long as the ramp is wide.':
       visit?'External approach only · Up to 5 m at 1:12 or 10 m at 1:15.':
       chair?'Internal or external approach · 1:15 steepest. Allow 1.5 m turning spaces.':
       home?'Internal or external approach · 1.2 m minimum landings.':'AD M Volume 2 · External approach.';
     if(turn&&!el('gap').validity.valid) el('advanced').open=true;
     const valid=el('site').checkValidity();
-    el('result').hidden=el('compare').hidden=el('checks').hidden=!valid;
+    el('explanation').hidden=el('result').hidden=el('compare').hidden=el('checks').hidden=!valid;
     el('status').textContent=valid?'':'Enter whole mm. Rise 1–5,000, ramp width '+fmt(minimum)+'–10,000, optional length above zero.'+(turn?' Gap 0–5,000.':'');
     if(!valid) return;
-    const height=el('rise').valueAsNumber,width=el('width').valueAsNumber;
+    const height=el('rise').valueAsNumber,width=el('width').value===''?minimum:el('width').valueAsNumber;
     const gap=turn?el('gap').valueAsNumber:0, limit=el('limit').valueAsNumber;
-    const step=Number(el('step').value);
-    const approx=x=>x%step?'≈ '+fmt(Math.floor(x/step)*step):fmt(x);
+    // Pick the highest 10 or 25 mm mark that does not exceed the going.
+    const approx=x=>{
+      const mark=Math.max(x-x%10,x-x%25);
+      return mark && mark<x?'≈ '+fmt(mark):fmt(x);
+    };
     const layouts=options(height,width,el('blind').checked);
     const lengthOf=o=>footprint(o,width,type,gap)[0];
     const fits=layouts.filter(o=>lengthOf(o)<=limit);
     const best=(fits.length?fits:layouts).reduce((a,b)=>a.total<=b.total?a:b);
     const shown=layouts.filter(o=>Math.abs(o.n-best.n)<=1);
     el('rows').innerHTML=shown.map(o=>'<tr><td><button type="button">'+o.n+(o===best?' · Shortest':'')+'</button></td>'+
-      [footprint(o,width,type,gap).map(fmt).join(' × '),tidy(o.rise),o.going<step?fmt(o.going):approx(o.going),'1:'+o.ratio,o.n===1?'—':(o.n-1)+' × '+fmt(o.mid)].map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('');
+      [footprint(o,width,type,gap).map(fmt).join(' × '),tidy(o.rise),approx(o.going),'1:'+o.ratio,o.n===1?'—':(o.n-1)+' × '+fmt(o.mid)].map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('');
     let capacity='';
     if(limit){
       let low=0,high=5000;
@@ -298,13 +334,10 @@
       const selected=el('rows').querySelector('[aria-pressed=true]');
       if(selected) selected.click();
     } else {
-      if(e.target.id==='use'||e.target.id==='type'){
-        const width=el('width'), next=rules().minimum;
-        if(width.value===width.min||width.valueAsNumber<next) width.value=next;
-      }
       update();
     }
   };
+  el('advanced').oninput=el('site').oninput;
   el('site').onreset=()=>setTimeout(update);
   el('site').onsubmit=e=>e.preventDefault();
   el('print').onclick=()=>window.print();
