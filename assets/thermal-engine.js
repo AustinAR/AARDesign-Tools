@@ -137,3 +137,36 @@ function dwellingLimit(type,context){
   return table[type]??null
 }
 if(typeof module!=='undefined')Object.assign(module.exports,{saturationPa,diffusion,diffusionRates,moistureYear,dwellingLimit})
+
+// Product-stage GWP-total per square metre of the assembly.
+function embodiedCarbon(p){
+ const rows=[]
+ function add(label,c,d,share){
+  let issue='',qty=null
+  if(!(d>0&&share>0&&share<=1))issue='Check geometry'
+  else if(!Number.isFinite(c?.factor))issue='Missing factor'
+  else if(!c.source?.trim())issue='Add source'
+  else if(c.unit==='kg'&&!(c.density>0))issue='Add density'
+  else if(c.unit==='area'&&c.depth!==d)issue='Recheck depth'
+  else if(c.unit==='kg')qty=share*d/1000*c.density
+  else if(c.unit==='volume')qty=share*d/1000
+  else if(c.unit==='area')qty=share
+  else issue='Check unit'
+  const result=qty===null?null:qty*c.factor
+  if(!issue&&!Number.isFinite(result))issue='Check input'
+  rows.push({label,c,qty,share,issue,result:issue?null:result})
+ }
+ p.layers.forEach((l,i)=>{
+  const framed=l.frame!==undefined,f=framed?l.frame/100:0
+  if(l.k!==5)add((i+1)+'. '+l.name,l.carbon,l.d,1-f)
+  if(framed)add((i+1)+'. Timber',l.woodCarbon,l.d,f)
+ })
+ if(p.extrasEnabled)add('Ancillaries',p.extras,1,1)
+ const known=rows.filter(r=>r.result!==null)
+ const subtotal=known.reduce((sum,r)=>sum+r.result,0)
+ const complete=known.length>0&&known.length===rows.length&&Number.isFinite(subtotal)
+ const intensity=complete?subtotal:null
+ const total=complete&&p.netArea>0&&Number.isFinite(p.netArea*subtotal)?p.netArea*subtotal:null
+ return {rows,count:known.length,subtotal,intensity,total}
+}
+if(typeof module!=='undefined')module.exports.embodiedCarbon=embodiedCarbon

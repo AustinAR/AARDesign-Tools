@@ -26,7 +26,7 @@ function make(type){
 }
 let projects=[make(0),make(0)],active=0,idx=1,mode='3D',angle=34,tilt=24,gap=25,compare=false
 projects[1].layers[1].d=200
-const current=()=>projects[active],sig=p=>JSON.stringify([p.type,p.layers.map(({vapourMode,vapour,woodMu,...l})=>l),...(p.fixings?[p.chi,p.density]:[])])
+const current=()=>projects[active],sig=p=>JSON.stringify([p.type,p.layers.map(({vapourMode,vapour,woodMu,carbon,woodCarbon,...l})=>l),...(p.fixings?[p.chi,p.density]:[])])
 const btn=(name,id,on=false)=>`<button data-action="${id}" aria-pressed="${on}">${name}</button>`
 const field=(label,key,obj,kind='number')=>`<label>${label}<input type="${kind}" step="any" data-key="${key}" value="${esc(obj[key]??'')}"></label>`
 const fields=(o,arr)=>'<div class="fields">'+arr.map(a=>field(a[0],a[1],o,a[2])).join('')+'</div>'
@@ -54,10 +54,10 @@ function render(){
   $('editor').querySelector('[data-key="value"]').disabled=true
  }
  $('material').onchange=e=>{p.layers[idx]=layer(+e.target.value);render()}
- $('property').onchange=e=>{l.fixed=!!e.target.selectedIndex;delete l.frame;delete l.timber;l.value=null;render()}
+ $('property').onchange=e=>{l.fixed=!!e.target.selectedIndex;delete l.woodCarbon;delete l.frame;delete l.timber;l.value=null;render()}
  $('climate').innerHTML=fields(p,[['Inside °C','inside'],['Other side °C','outside'],['Inside RH %','rh'],['Rsi m²K/W','si'],['Rse m²K/W','se']])
  $('sound').innerHTML=fields(p,[['System ID / source','source','text'],['Rw dB','rw']])+btn('Record for this build-up','record')+'<p id="evidence"></p>'
- renderChecks(p);controls();update()
+ renderChecks(p);carbonForm(p);controls();update()
 }
 const advanced=document.createElement('details')
 advanced.innerHTML='<summary>Advanced view controls</summary>'
@@ -117,9 +117,103 @@ function extraPanel(anchor,key,title){
  anchor.after(box)
  return box
 }
+function releaseDeclaration(c){
+ if(c?.source&&Object.values(declarations).some(([,url])=>c.source.endsWith(url))){
+  c.source=''
+  return true
+ }
+ return false
+}
+const carbonUnits={area:'m²',volume:'m³',kg:'kg'}
+const declarations={
+ 12.5:[1.16,'https://www.british-gypsum.com/documents/environmental-product-declaration-epd/british-gypsum-epd-gyproc-wallboard-12.5mm.pdf'],
+ 15:[1.26,'https://www.british-gypsum.com/download-documents/environmental-product-declaration-epd/british-gypsum-epd-gyproc-wallboard-15mm.pdf']
+}
+const fmtC=n=>n===0?'0':Math.abs(n)<.01?n.toPrecision(3):n.toLocaleString('en-GB',{maximumFractionDigits:3})
+const hasCarbon=p=>p.netArea!=null||p.extrasEnabled||p.layers.some(l=>l.carbon||l.woodCarbon)
+function carbonFields(label,c,key,d,board){
+ const unit=c?.unit||'area'
+ const input=(title,prop,type='number')=>`<label>${title}<input data-carbon="${key}" data-value="${prop}" type="${type}" ${type==='number'?'step="any"':'maxlength="300"'} value="${esc(c?.[prop]??'')}"></label>`
+ return `<fieldset><legend>${esc(label)}</legend><div class="fields">
+ ${key==='extras'?'':`<label>Declared unit<select data-carbon="${key}" data-value="unit">${options([['area','m² at this depth'],['volume','m³ of product'],['kg','kg of product']],unit)}</select></label>`}
+ ${input('kg CO₂e / '+carbonUnits[unit],'factor')}
+ ${unit==='kg'?input('Density kg/m³','density'):''}
+ </div>${input('EPD or estimate reference','source','text')}
+ ${board?`<p>${link(board[1],'Gyproc WallBoard '+d+' mm EPD')} · ${board[0]} kg CO₂e/m²</p><button type="button" data-carbon="${key}" data-command="epd">Use this EPD</button>`:''}
+ ${unit==='area'&&c?.factor!=null&&c.depth!==d?`<button type="button" data-carbon="${key}" data-command="depth">Confirm factor at ${d} mm</button>`:''}
+ </fieldset>`
+}
+function carbonForm(p){
+ $('carbon').innerHTML=`<p>Enter each product’s A1–A3 <strong>GWP-total</strong> from comparable EN 15804+A2 environmental product declarations (EPDs). Cite each source and label estimates.</p>
+ ${fields(p,[['Net area excluding openings · m² (optional)','netArea']])}
+ <div id="carbon-result" aria-live="polite"></div>
+ ${p.layers.map((l,i)=>{
+ const board=l.k===8&&l.name===library[8][0]?declarations[l.d]:null
+ return (l.k===5?'':carbonFields((i+1)+' · '+l.name,l.carbon,i+'-carbon',l.d,board))+
+ (l.frame!==undefined?carbonFields((i+1)+' · Timber framing',l.woodCarbon,i+'-woodCarbon',l.d):'')
+ }).join('')}
+ ${btn(p.extrasEnabled?'Exclude ancillaries':'Add mortar, fixings or other items','extras',!!p.extrasEnabled)}
+ ${p.extrasEnabled?carbonFields('Combined allowance per m²',p.extras,'extras',1):''}
+ <p>For kg, quantity = depth in metres × density. For m³, use depth in metres. For m², use one layer at its declared depth. Quantities are multiplied by the occupied area fraction, including timber. Air spaces have no product quantity.</p>
+ <small>Product stage only. Excludes transport to site, installation, waste, use, end of life and module D. Check product scope, expiry and equivalent performance before comparing.</small>`
+}
+function carbonSummary(p,full=false){
+ const r=embodiedCarbon(p)
+ if(!r.rows.length)return '<p>No material layers.</p>'
+ const stat=r.intensity===null?`Incomplete · ${r.count}/${r.rows.length} entries${r.count?' · subtotal '+fmtC(r.subtotal)+' kg CO₂e/m²':''}`:
+ `${fmtC(r.intensity)} kg CO₂e/m²${r.total===null?'':' · '+fmtC(r.total)+' kg CO₂e for '+p.netArea+' m²'}`
+ let out=`<p><strong>A1–A3 · ${stat}</strong></p>`
+ if(!full)return out+'<small>'+(p.extrasEnabled?'Includes ancillary allowance':'No separate ancillary allowance')+'</small><br>'
+ if(p.netArea!=null&&!(p.netArea>0))out+='<p>Enter a positive net area or leave it blank.</p>'
+ const peak=Math.max(0,...r.rows.map(q=>Math.abs(q.result||0)))
+ out+=sheet('Embodied carbon',['Component','Qty / m²','Factor','kg CO₂e/m²'],r.rows.map(q=>{
+  const u=carbonUnits[q.c?.unit]||''
+  const bar=peak&&q.result?`<i class="carbon-bar" style="width:${Math.abs(q.result)/peak*100}%"></i>`:''
+  return line(esc(q.label)+bar,[q.qty===null?'—':fmtC(q.qty)+' '+u,q.c?.factor==null?'—':q.c.factor+' / '+u,q.issue||fmtC(q.result)])
+ }).join(''))
+ return out+`<small>${p.extrasEnabled?'Includes the entered ancillary allowance.':'Mortar, ties, fixings and other ancillaries excluded unless in the declared product.'} Negative factors can include temporary biogenic storage. A1–A3 excludes later life stages.</small>`
+}
+function carbonReport(p){
+ if(!hasCarbon(p))return ''
+ return `<div class="carbon-print"><h2>${esc(p.name)} · Embodied carbon</h2><p>Product stage GWP-total · A1–A3 · user-selected factors</p>
+ ${carbonSummary(p,true)}<h3>Sources and assumptions</h3>
+ ${embodiedCarbon(p).rows.map(q=>`<p><b>${esc(q.label)}</b> · ${esc(q.c?.source||'No reference')}${q.c?.unit==='kg'?' · '+(q.c.density??'—')+' kg/m³':''}${q.share<1?' · '+fmtC(q.share*100)+'% area':''}</p>`).join('')}</div>`
+}
+function carbonInput(t){
+ const key=t.dataset.carbon,p=current(),[n,prop]=key.split('-'),l=key==='extras'?p:p.layers[+n]
+ const field=prop||'extras',depth=prop?l.d:1
+ const c=l[field]??={unit:'area'}
+ const name=t.dataset.value
+ if(t.dataset.command==='epd'){
+  const board=declarations[depth]
+  l[field]={unit:'area',factor:board[0],depth,source:'British Gypsum · Gyproc WallBoard '+depth+' mm · '+board[1]}
+ }else if(t.dataset.command==='depth'){releaseDeclaration(c);c.depth=depth}
+ else if(name==='unit')l[field]={unit:t.value}
+ else if(name==='source')c.source=t.value
+ else if(name==='factor'||name==='density'){
+  c[name]=t.value===''?null:Number(t.value)
+  if(name==='factor'){
+   if(releaseDeclaration(c))t.closest('fieldset').querySelector('[data-value=source]').value=''
+   c.depth=depth
+  }
+ }
+ if(t.dataset.command||name==='unit'){
+  carbonForm(p)
+  $('carbon').querySelector('[data-carbon="'+key+'"][data-value="'+(name==='unit'?'unit':'factor')+'"]')?.focus({preventScroll:true})
+ }
+ update()
+}
+function validCarbon(c){
+ if(c===undefined)return true
+ return !!c&&typeof c.unit==='string'&&Object.hasOwn(carbonUnits,c.unit)&&
+ [c.factor,c.depth,c.density].every(v=>v==null||Number.isFinite(v))&&
+ (c.source===undefined||typeof c.source==='string'&&c.source.length<=1000)
+}
+
 function installChecks(){
  const limit=extraPanel(breakdown,'limits','Design target & England Part L')
- const fix=extraPanel(limit,'fix','Mechanical fixings')
+ const carbon=extraPanel(limit,'carbon','Embodied carbon · A1–A3')
+ const fix=extraPanel(carbon,'fix','Mechanical fixings')
  const humidity=extraPanel(fix,'humidity','Vapour pressure & condensation')
  extraPanel(humidity,'annual','Monthly condensation & drying')
  $('sound').insertAdjacentHTML('beforebegin',`<div class="assessment"><h3>GypWall Single Frame</h3>
@@ -224,6 +318,9 @@ function moistureOutput(p,annual=false,printing=false){
  }).join('')
 }
 function refreshChecks(p,r){
+ $('carbon-result').innerHTML=carbonSummary(p,true)
+ const {intensity}=embodiedCarbon(p)
+ $('carbon').parentElement.querySelector('summary').textContent='Embodied carbon · A1–A3'+(intensity===null?'':' · '+fmtC(intensity)+' kg CO₂e/m²')
  if($('benchmark'))$('benchmark').innerHTML=comparisonText(p,r)+(p.regime?btn('Use as design target','useLimit'):'')
  $('adjustment').innerHTML=adjustmentText(p,r)
  $('profile').innerHTML=moistureOutput(p)
@@ -285,7 +382,7 @@ window.addEventListener('beforeprint',()=>{
  <h2>${esc(p.name)||types[p.type]}</h2>
  ${p.layers.every(l=>l.d>0)?`<div class="print-pair"><figure>${model(p,'axon'+i)}<figcaption>Exploded 3D · illustrative</figcaption></figure><figure>${section(p,'detail'+i)}<figcaption>Assembled section · mm · NTS</figcaption></figure></div>`:''}${schedule(p,r)}${adjustmentText(p,r)}${comparisonText(p,r)}<p>${rating(p)}</p>
  ${warnings(p,r).map(n=>'<p>'+n+'</p>').join('')}
- <p><strong>Preliminary estimates only.</strong> Verify material data and build-up with manufacturers. No formal condensation or compliance assessment.</p>${moisturePrint(p)}</article>`
+ <p><strong>Preliminary estimates only.</strong> Verify material data and build-up with manufacturers. No formal condensation or compliance assessment.</p>${carbonReport(p)}${moisturePrint(p)}</article>`
  }).join('')
 })
 
@@ -310,7 +407,7 @@ function update(){
  $('compare').setAttribute('aria-pressed',compare)
  $('comparison').innerHTML=compare?projects.map((o,i)=>{
  const v=envelopeResult(o)
- return `<article><strong>${i?'B':'A'} · ${esc(o.name)}</strong>${model(o,i?'b':'a')}${v.u?`<b>${v.u.toFixed(3)} W/m²K · ${+v.thickness.toFixed(2)} mm</b><br>R ${v.R.toFixed(3)} · Target ${o.target}<br>${v.timberFace===null?"Inside":"Coldest internal"} face ${Math.min(v.temperatures[0],v.timberFace??Infinity).toFixed(1)} °C`:v.steel?'Acoustic reference':'Incomplete'}<br>${rating(o)}<br>${o.layers.map(b=>esc(b.name)+(b.frame!=null?' ('+b.frame+'% timber)':'')+' '+(b.d??'—')+' mm').join(' / ')}</article>`
+ return `<article><strong>${i?'B':'A'} · ${esc(o.name)}</strong>${model(o,i?'b':'a')}${v.u?`<b>${v.u.toFixed(3)} W/m²K · ${+v.thickness.toFixed(2)} mm</b><br>R ${v.R.toFixed(3)} · Target ${o.target}<br>${v.timberFace===null?"Inside":"Coldest internal"} face ${Math.min(v.temperatures[0],v.timberFace??Infinity).toFixed(1)} °C`:v.steel?'Acoustic reference':'Incomplete'}<br>${rating(o)}${projects.some(hasCarbon)?carbonSummary(o):'<br>'}${o.layers.map(b=>esc(b.name)+(b.frame!=null?' ('+b.frame+'% timber)':'')+' '+(b.d??'—')+' mm').join(' / ')}</article>`
  }).join(''):''
  paint()
 }
@@ -523,6 +620,7 @@ function section(p,id){
 }
 $('te').oninput=e=>{
  const t=e.target,k=t.dataset.key,p=current()
+ if(t.dataset.carbon)return carbonInput(t)
  if(t.type==='range'){
   const sliders=$('controls').querySelectorAll('input')
   angle=+sliders[0].value
@@ -542,10 +640,15 @@ $('te').oninput=e=>{
  if(!k)return
  const obj=t.closest('#editor')?p.layers[idx]:p
  obj[k]=t.type==='number'?(t.value===''?null:+t.value):t.value
+ if(obj!==p&&['d','name'].includes(k)){
+  if(k==='name')releaseDeclaration(obj.carbon)
+  carbonForm(p)
+ }
  if(obj===p&&(k==='rw'||k==='source'))p.signature=''
  update()
 }
 $('te').addEventListener('click',e=>{
+ if(e.target.dataset.command&&e.target.dataset.carbon)return carbonInput(e.target)
  const b=e.target.closest('[data-action]'),a=b?.dataset.action
  if(!a)return
  const p=current(),ls=p.layers
@@ -557,14 +660,15 @@ $('te').addEventListener('click',e=>{
  else if(a==='year')p.months=months.map(()=>[p.inside,p.rh,null,null])
  else if(a==='clearYear'){if(confirm('Remove the twelve monthly inputs?'))delete p.months}
  else if(a==='useLimit')p.target=dwellingLimit(p.type,p.regime)??p.target
+ else if(a==='extras')p.extrasEnabled=!p.extrasEnabled
  else if(a==='fixings')p.fixings=!p.fixings
  else if(a==='copy'){if(confirm('Replace the other option with this build-up?'))projects[1-active]=structuredClone(p)}
  else if(a.startsWith('layer'))idx=+a.slice(5)
  else if(a==='remove'&&ls.length>1){ls.splice(idx,1);idx=Math.min(idx,ls.length-1)}
- else if(a==='dup'&&ls.length<50){const copy=structuredClone(ls[idx]);delete copy.frame;delete copy.timber;ls.splice(idx+1,0,copy);idx++}
+ else if(a==='dup'&&ls.length<50){const copy=structuredClone(ls[idx]);delete copy.woodCarbon;delete copy.frame;delete copy.timber;ls.splice(idx+1,0,copy);idx++}
  else if(a==='up'||a==='down'){const j=idx+(a==='up'?-1:1);if(ls[j]){[ls[idx],ls[j]]=[ls[j],ls[idx]];idx=j}}
  else if(a==='frame'){ls[idx].frame=15;ls[idx].timber=.13}
- else if(a==='unframe'){delete ls[idx].frame;delete ls[idx].timber;delete ls[idx].woodMu}
+ else if(a==='unframe'){delete ls[idx].frame;delete ls[idx].timber;delete ls[idx].woodMu;delete ls[idx].woodCarbon}
  else if(a==='record'){if(p.rw>0&&p.source.trim()&&confirm('Have you checked that the exact system and all installation details match the evidence?'))p.signature=sig(p)}
  else if(a==='reset'){angle=34;tilt=24;gap=25}
  else if(a==='Temperature')mode=mode==='3D'?'Temperature':'3D'
@@ -592,7 +696,7 @@ canvas.onpointerup=e=>{
 canvas.onpointercancel=()=>drag=null
 $('save').onclick=()=>{
  const a=document.createElement('a')
- a.href=URL.createObjectURL(new Blob([JSON.stringify({version:2,projects},null,2)],{type:'application/json'}))
+ a.href=URL.createObjectURL(new Blob([JSON.stringify({version:3,projects},null,2)],{type:'application/json'}))
  a.download='Thermal-Envelope.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
 }
 $('open').onclick=()=>$('file').click()
@@ -604,16 +708,16 @@ $('file').onchange=async e=>{
  try{
  if(file.size>1000000)throw Error()
  const data=JSON.parse(await file.text())
- if(![1,2].includes(data.version)||!Array.isArray(data.projects)||data.projects.length!==2||!data.projects.every(p=>
- [p.externalRH,p.chi,p.density].every(x=>x===undefined||num(x))&&
+ if(![1,2,3].includes(data.version)||!Array.isArray(data.projects)||data.projects.length!==2||!data.projects.every(p=>
+ validCarbon(p.extras)&&(!p.extras||p.extras.unit==='area')&&[p.netArea,p.externalRH,p.chi,p.density].every(x=>x===undefined||num(x))&&
  [p.climateSource,p.fixSource].every(x=>x===undefined||str(x))&&
- [p.example,p.fixings].every(x=>x===undefined||typeof x==='boolean')&&
+ [p.extrasEnabled,p.example,p.fixings].every(x=>x===undefined||typeof x==='boolean')&&
  [undefined,'','new','addition'].includes(p.regime)&&
  (p.months===undefined||Array.isArray(p.months)&&p.months.length===12&&p.months.every(row=>Array.isArray(row)&&row.length===4&&row.every(num)))&&
- Number.isInteger(p.type)&&types[p.type]&&[p.name,p.source,p.signature].every(str)&&[p.si,p.se,p.inside,p.outside,p.target,p.rh,p.rw].every(num)&&Array.isArray(p.layers)&&p.layers.length&&p.layers.length<=50&&p.layers.every(l=>[l.vapour,l.woodMu].every(x=>x===undefined||num(x))&&[undefined,'mu','sd'].includes(l.vapourMode)&&Number.isInteger(l.k)&&library[l.k]&&str(l.name)&&num(l.d)&&num(l.value)&&typeof l.fixed==='boolean'&&(l.frame===undefined||(num(l.frame)&&num(l.timber))))))throw Error()
+ Number.isInteger(p.type)&&types[p.type]&&[p.name,p.source,p.signature].every(str)&&[p.si,p.se,p.inside,p.outside,p.target,p.rh,p.rw].every(num)&&Array.isArray(p.layers)&&p.layers.length&&p.layers.length<=50&&p.layers.every(l=>validCarbon(l.carbon)&&validCarbon(l.woodCarbon)&&[l.vapour,l.woodMu].every(x=>x===undefined||num(x))&&[undefined,'mu','sd'].includes(l.vapourMode)&&Number.isInteger(l.k)&&library[l.k]&&str(l.name)&&num(l.d)&&num(l.value)&&typeof l.fixed==='boolean'&&(l.frame===undefined||(num(l.frame)&&num(l.timber))))))throw Error()
  if(!confirm('Replace both current options with this file?'))return
  projects=data.projects;active=idx=0;render();$('message').textContent='Opened both options. Check imported values and references.'
- }catch{$('message').textContent='Unable to open this file. Choose a Thermal Envelope v1 or v2 JSON project under 1 MB.'}
+ }catch{$('message').textContent='Unable to open this file. Choose a Thermal Envelope v1, v2 or v3 JSON project under 1 MB.'}
 }
 render()
 })()

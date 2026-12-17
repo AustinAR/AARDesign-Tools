@@ -117,3 +117,9 @@ header .title-copy{width:auto}
  #te .moisture-print .sheet{break-inside:avoid}
  #te #thermal-report .moisture-print :is(th,td){font-size:8.5pt;padding:3px}
 }
+#te #carbon fieldset{min-inline-size:0;margin:14px 0;border:1px solid var(--line);border-radius:10px;padding:0 12px 12px}
+#te #carbon legend{font-weight:650;max-width:100%;padding-inline:5px}
+#te #carbon .fields{grid-template-columns:repeat(auto-fit,minmax(min(140px,100%),1fr))}
+#te .carbon-bar{height:4px;display:block;background:#198e89;border-radius:3px;margin-top:4px}
+#te #carbon-result>p:first-child{padding:10px;border-radius:8px;background:var(--highlight)}
+@media print{#te .carbon-print{break-before:page;overflow-wrap:anywhere}}
