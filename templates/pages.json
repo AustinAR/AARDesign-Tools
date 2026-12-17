@@ -27,6 +27,17 @@
     "version": "1.0",
     "script": "/assets/ramp.js"
   },
+  "ramp-alpha": {
+    "path": "ramp-alpha/index.html",
+    "assetKey": "ramp",
+    "heading": "The Shortest Ramp",
+    "intro": "Alpha v1.1 · Interactive 3D preview · England",
+    "label": "The Shortest Ramp · Alpha",
+    "title": "The Shortest Ramp v1.1 Alpha | 3D ramp calculator | AARDesigns",
+    "description": "Explore straight and switchback ramps in plan, elevation and interactive 3D with five architectural settings.",
+    "version": "1.1",
+    "script": "/assets/ramp.js"
+  },
   "thermal": {
     "path": "thermal-envelope/index.html",
     "heading": "Thermal Envelope",

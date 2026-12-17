@@ -11,8 +11,9 @@ const urls = [];
 for (const [key,page] of Object.entries(pages)) {
   const url = origin + page.path.replace(/index\.html$/, '');
   urls.push(url);
+  const assetKey = page.assetKey || key;
   const data = {
-    ...page, key, url, image: origin+'brand/'+key+'.png',
+    ...page, key: assetKey, url, image: origin+'brand/'+assetKey+'.png',
     content: readFileSync(page.path,'utf8'),
     campaign: key==='tools' ? 'directory' : key,
     parents: key==='tools' ? '' : '<a href="../">Tools</a><span aria-hidden="true">›</span>',

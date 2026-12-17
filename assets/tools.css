@@ -47,3 +47,7 @@ header :focus-visible{outline-color:white}
 .link{max-width:100%;align-self:center}
 }
 
+
+.alpha-tools{margin:28px 0 18px;border-top:1px solid #819ca65c}
+.alpha-tools summary{cursor:pointer;font-weight:700;font-size:20px;padding:16px 0}
+.alpha-tools summary::marker{color:var(--accent)}

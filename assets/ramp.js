@@ -75,7 +75,11 @@
     paving+=rect(footX,lane(0),left-endDepth-footX,width,'url(#paving)');
     paving+=rect(headX,lane(n-1),pad+(turn?left-endDepth:0)-pavement,width,'url(#paving)');
     if(indoor||building) paving='';
+    const pieces=[];
     function slab(x,y,w,h,landing=false) {
+      const i=Math.floor(pieces.length/2);
+      const low=i*rise, high=(i+1)*rise, back=turn && i%2;
+      pieces.push({x,y,w,h,landing,z:landing?low:back?high:low,end:landing?low:back?low:high});
       deck+=rect(x,y,w,h,landing?'#e4e1d8':'url(#slab)');
       deck+=line(`M${x} ${y}v${h}M${x+w} ${y}v${h}`,'#898c83',12);
     }
@@ -408,6 +412,11 @@
       const zoom=Math.max(880,Math.ceil(W/24));
       return `<div class="viewport" tabindex="0" role="region" aria-label="${front?'Elevation':'Plan'} drawing"><div class="sheet" style="--normal:${normal}px;--zoom:${zoom}px">${view}${dimensions(front)}</div></div>`;
     }
+    const canvas=el('orbit');
+    if(canvas){
+      canvas.layout={L,D,height,width,mid,turn,n,scene,endLeft,pieces};
+      canvas.dispatchEvent(new Event('layoutchange'));
+    }
     el('plan').innerHTML=`<p>Plan <span>${fmt(L)} × ${fmt(D)} mm</span></p>${sheet(plan,planHeight,false)}`;
     el('drawing').innerHTML=`<p>Side elevation <span>${fmt(height)} mm rise</span></p>${sheet(elevation,top+base,true)}${el("dims").checked&&n>1?`<small>Landing levels (mm) · ${Array.from({length:n},(_,i)=>Math.round(height*(i+1)/n)).join(" · ")}</small>`:""}`;
   }
@@ -498,10 +507,18 @@
     select(best);
   }
   document.querySelector('a[href="#method"]').onclick=()=>el('method').open=true;
+  const views=document.querySelectorAll('.viewbar [aria-controls]');
+  for(const button of views) button.onclick=()=>{
+    for(const item of views){
+      item.setAttribute('aria-pressed',item===button);
+      el(item.getAttribute('aria-controls')).classList.toggle('inactive',item!==button);
+    }
+    el('zoom').hidden=!el('model').classList.contains('inactive');
+  };
   el('zoom').onclick=()=>{
     const zoom=el('result').classList.toggle('zoomed');
     el('zoom').setAttribute('aria-pressed',zoom);
-    el('zoom').textContent=zoom?'Fit drawings':'Enlarge drawings';
+    el('zoom').textContent=(zoom?'Fit':'Enlarge')+(views.length?'':' drawings');
   };
   el('site').oninput=e=>{
     if(e.target.id==='scene'||e.target.id==='dims'){

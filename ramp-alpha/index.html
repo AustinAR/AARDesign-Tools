@@ -1,0 +1,107 @@
+<noscript>Enable JavaScript to compare ramp layouts.</noscript>
+<div class="layout">
+<section class="card">
+<h2>Site dimensions</h2>
+<form id="site">
+<label>Ramp use<select id="use">
+<optgroup label="Buildings other than dwellings">
+<option value="external">Non-domestic · external</option>
+<option value="internal">Non-domestic · internal</option>
+</optgroup>
+<optgroup label="Dwelling approaches">
+<option value="m1">M4(1) · visitable</option>
+<option value="m2">M4(2) · private</option>
+<option value="m2shared">M4(2) · communal</option>
+<option value="m3">M4(3) · private</option>
+<option value="m3shared">M4(3) · communal</option>
+</optgroup></select></label>
+<small id="scope"></small>
+<details id="useGuide">
+<summary>Which ramp use should I choose?</summary>
+<p><b>Non-domestic</b> covers places such as shops, schools and offices. Choose external for the approach outside or internal for a change of level inside.</p>
+<p><b>M4(1) · Visitable</b> is the usual starting point for new homes in England. This calculator covers the external approach to the entrance.</p>
+<p><b>M4(2) · Accessible and adaptable</b> means a home designed to meet a wider range of needs and allow adaptations as residents’ needs change.</p>
+<p><b>M4(3) · Wheelchair user</b> means a home suitable for a wheelchair user or designed for easy adaptation for one.</p>
+<p>Check the planning conditions for M4(2) or M4(3). Choose <b>private</b> for an approach serving one home or <b>communal</b> for a shared route, such as the entrance to a block of flats.</p>
+<a href="https://www.gov.uk/government/publications/access-to-and-use-of-buildings-approved-document-m">Approved Document M on GOV.UK</a>
+</details>
+<label>Ramp type<select id="type">
+<option value="straight">Straight run</option>
+<option value="switch">Switchback (180°)</option>
+</select></label>
+<label>Total rise (mm)<input id="rise" type="number" min="1" max="5000" required value="1000"></label>
+<label>Ramp width (mm)<input id="width" type="number" min="1500" max="10000" placeholder="Min. 1500 mm" aria-describedby="widthHint"></label>
+<small id="widthHint"></small>
+<label>Maximum length (mm)<input id="limit" type="number" min="1" step="1" placeholder="Optional"></label>
+<small>Measured left to right, including landings. Check the width separately.</small>
+<div id="visibility"><label class="check"><input id="blind" type="checkbox"> Restricted end-to-end visibility</label>
+<small>Tick if a wheelchair user cannot see the opposite end. Two flights then need a passing place at least 1,800 mm square. Three or more flights already include these.</small></div>
+<button type="reset">Reset example</button>
+</form>
+<p id="status" role="status"></p>
+</section>
+<section class="card" id="output"><div id="result">
+<div class="row"><h2>Ramp layout</h2><button id="print">Print layout</button></div>
+<div id="summary" aria-live="polite"></div>
+<section id="views" aria-label="Ramp drawings">
+<div class="viewbar"><div role="group" aria-label="Drawing view">
+<button aria-controls="plan" aria-pressed="true">Plan</button>
+<button aria-controls="drawing" aria-pressed="false">Elevation</button>
+<button aria-controls="model" aria-pressed="false">3D</button>
+</div>
+<button id="zoom" type="button" aria-pressed="false">Enlarge</button></div>
+<div id="plan"></div>
+<div id="drawing" class="inactive"></div>
+<div id="model" class="inactive">
+<canvas id="orbit" tabindex="0" aria-label="3D ramp" aria-describedby="orbitHelp"></canvas>
+<div class="modelTools">
+<button data-action="ArrowLeft" aria-label="Rotate left">↶</button>
+<button data-action="ArrowRight" aria-label="Rotate right">↷</button>
+<button data-action="-" aria-label="Zoom out">−</button>
+<button data-action="+" aria-label="Zoom in">+</button>
+<button data-action="Home">Reset view</button>
+<button data-action="context" aria-pressed="true">Surroundings</button>
+</div>
+<small id="orbitHelp">Drag or use arrow keys to orbit. Pinch or use + and − to zoom. Pan with two fingers or Shift-drag.</small>
+</div>
+</section>
+<script defer src="/assets/ramp-model.js"></script>
+</div>
+<details id="advanced"><summary>Advanced options</summary>
+<label id="gapField" hidden>Gap between ramps (mm)<input form="site" id="gap" type="number" min="0" max="5000" value="50" disabled required></label>
+<label>Background<select form="site" id="scene"><optgroup label="External" id="outsideScenes"><option value="landscape">Landscape · limestone garden</option><option value="building">Urban · café terrace</option><option value="park">Village Green · picnic terrace</option></optgroup><optgroup label="Internal" id="insideScenes"><option value="atrium">Atrium · glazed lobby</option><option value="gallery">Gallery · timber floor</option></optgroup></select></label>
+<label class="check"><input form="site" id="dims" type="checkbox" checked> Show dimensions in plan and elevation</label>
+</details>
+<div id="explanation"><p id="notes"></p>
+<details><summary>How was this calculated?</summary>
+<p id="sources"></p>
+<h3>1. Flight limits</h3><table><thead><tr><th>Going</th><th>Gradient</th><th>Rise ≈</th></tr></thead><tbody id="points"></tbody></table><p id="limits"></p>
+<div id="worked"></div>
+<p><a href="#method">See interpolation, rounding and layout assumptions</a></p></details></div>
+</section>
+</div>
+<section class="card" id="compare">
+<h2>Compare layouts</h2>
+<p>Select a flight count to redraw the route. ≈ marks rounded comparison values only. Footprints and maximum length checks use the full required going. Shortest minimises the sum of flight goings and landing depths within the available length. Where space allows, favour a gentler gradient.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Ramp options">
+<table><thead><tr><th>Flights</th><th>Footprint<br>mm × mm</th><th>Rise each<br>mm</th><th>Going each<br>mm</th><th>Gradient</th><th>Mid landings<br>mm</th></tr></thead><tbody id="rows"></tbody></table>
+</div>
+</section>
+<section class="card" id="checks">
+<h2>Design checks</h2>
+<p>Preliminary feasibility only. Check the full site and applicable regulations before specifying. England only. Dwelling profiles cover approaches to entrances. Check the applicable M4 category, thresholds, door swings, guarding and Part K separately.</p>
+<details open><summary>Handrails and open edges</summary>
+<p id="domestic">Where AD K §2.12 applies, ramps up to 600 mm high can omit handrails. Above that, provide rails on at least one side below 1,000 mm width and both sides at 1,000 mm or wider, 900–1,000 mm above the ramp. The drawing retains both rails.</p>
+<div id="publicRails"><p>Provide continuous handrails on both sides, 900–1,000 mm vertically above the pitch line and 900–1,100 mm above landings. Extend horizontally at least 300 mm at both ends, clear of circulation. Return ends safely to avoid snagging.</p>
+<p>For a circular grip use Ø32–50 mm with 50–75 mm wall clearance. Specify contrasting, slip-resistant rails. Provide a contrasting kerb at least 100 mm high at open edges of flights and landings. Assess guarding separately under Part K.</p></div></details>
+<details><summary>Landings and surface</summary>
+<p id="landingGuide"></p>
+<p>Keep landings level and clear of doors and gates. Use slip-resistant surfaces.</p></details>
+<details id="method"><summary>Calculation and limits</summary>
+<p>Switchbacks reverse at every intermediate landing. Turn depth is modelled as the greater of 1,800 mm and ramp width. A return spans both flights plus the divider. These are design assumptions. Check wheelchair manoeuvring, visibility, rail returns, kerbs and guarding separately.</p>
+<p>Plan dimensions exclude external construction and projections. The plan length check uses the outside extents of the drawing. Each landing depth counts once when ranking layouts.</p>
+<p id="formula"></p>
+<p>We compare up to 32 equal flights and show the best option with one flight count either side where available. The shortest option minimises total going plus landing depths. The maximum length input checks the footprint along the ramp axis only.</p>
+<p>Flight goings round up to whole mm. Rise per flight and gradient denominators display to the nearest 0.05. Comparison goings marked ≈ round to the nearest 10 or 25 mm mark for quick estimates only. No construction tolerance is included.</p>
+</details>
+</section>
