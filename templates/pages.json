@@ -30,10 +30,10 @@
   "converter": {
     "path": "converter/index.html",
     "heading": "The Architectural Converter",
-    "intro": "Metric conversions for drawings and site work",
+    "intro": "Conversions for drawings and site work",
     "label": "Converter",
     "title": "Architectural converter | AARDesigns",
-    "description": "Convert drawing scales, paper sizes, metric measurements, slopes, levels and roof pitches.",
+    "description": "Convert drawing scales, paper sizes, metric and imperial measurements, slopes and levels.",
     "version": "1.0",
     "script": "/assets/converter.js"
   }

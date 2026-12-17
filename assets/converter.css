@@ -265,3 +265,86 @@ body {
 #workspace .switch button[aria-pressed="true"]:hover {
   color: white;
 }
+#categories {
+  grid-template-columns: repeat(3, 1fr);
+}
+.profile {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr) 26px;
+  align-items: center;
+}
+#workspace input[type="range"] {
+  padding: 0;
+  accent-color: var(--sea);
+  cursor: pointer;
+  margin: 0;
+  height: 30px;
+}
+#workspace .profile input[type="range"] {
+  writing-mode: vertical-lr;
+  direction: rtl;
+  height: 140px;
+  width: 26px;
+}
+#workspace h3 {
+  font-size: 16px;
+  margin: 18px 0 4px;
+  color: var(--sea);
+}
+.sheets {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  text-align: center;
+  margin: 22px 0;
+  font-size: 14px;
+}
+.sheet {
+  height: 120px;
+  display: grid;
+  place-items: center;
+}
+.sheet i {
+  background: color-mix(in srgb, var(--sea) 8%, transparent);
+  border: 1px solid var(--sea);
+  display: grid;
+  place-items: center;
+  color: var(--sea);
+  font-style: normal;
+}
+#workspace .field button[aria-pressed="true"] {
+  background: var(--sea);
+  color: var(--surface);
+}
+#workspace .switch:first-of-type {
+  border-bottom: 1px solid var(--edge);
+  padding-bottom: 12px;
+}
+#workspace .switch + .switch button {
+  padding: 8px 9px;
+  font-size: 14px;
+}
+@media (max-width: 570px) {
+  #categories button {
+    flex-direction: column;
+    font-size: 12px;
+    text-align: center;
+  }
+  #workspace .profile input[type="range"] {
+    height: 104px;
+  }
+  #workspace .switch button {
+    font-size: 13px;
+  }
+}
+#workspace .drawing {
+  color-scheme: inherit;
+  color: var(--ink);
+}
+@media (max-width: 510px) {
+  #measure .fields {
+    grid-template-columns: 1fr;
+  }
+  #workspace .drawing text {
+    font-size: 18px;
+  }
+}
