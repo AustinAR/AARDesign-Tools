@@ -24,6 +24,7 @@
     "label": "The Shortest Ramp",
     "title": "The Shortest Ramp | Accessible ramp calculator · Part M England | AARDesigns",
     "description": "Compare straight and switchback ramp lengths, gradients and landings for a given rise. View a dimensioned plan and elevation for dwelling approaches and non-domestic ramps.",
+    "version": "1.0",
     "script": "/assets/ramp.js"
   }
 }

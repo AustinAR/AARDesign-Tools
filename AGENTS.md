@@ -31,6 +31,10 @@ Build practical browser tools for architects, surveyors and construction profess
 - Each tool needs its own storage keys. All tools share an origin. Preserve the AOV key aov4-register and existing record format. Never replace unreadable stored data with an empty register. The existing AOV load path has a known overwrite risk. Address it explicitly when working on persistence.
 - Project import/export, offline caching, accounts, search and recent tools are deferred unless requested. Preserve existing CSV and print features.
 
+## Release review
+
+Before each deployment, assess whether the affected tool needs a version change. Flag changes to calculations, regulatory assumptions, saved data compatibility or substantial features for Austin’s review. Keep routine visual refinements on the current version. Leave “What’s changed” off the shared pages until requested.
+
 ## Build, test and deploy
 
 - Run `node build.mjs` from the repository root. It recreates dist, generates pages and search metadata, and fingerprints static assets. Edit source files only. Preview with `python -m http.server 8080 -d dist`.
