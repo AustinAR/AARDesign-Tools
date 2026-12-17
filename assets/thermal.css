@@ -95,3 +95,25 @@ header .title-copy{width:auto}
  #te .report-head b{letter-spacing:.3pt}
  #te #thermal-report article>p:last-child{border-top:1pt solid #bbcdd3;margin-top:3mm;padding-top:2mm}
 }
+
+#te .assessment{font-size:14px;overflow-wrap:anywhere;min-width:0}
+#te .assessment h3,#te .moisture-print h3{font-size:15px;line-height:1.35;margin:16px 0 9px}
+#te .assessment .sheet{margin:10px 0}
+#te .assessment td input{width:80px;padding:7px}
+#te .assessment a,#te #origin a{color:var(--ink);text-underline-offset:3px}
+#te .assessment>label{margin:10px 0}
+#te .assessment svg{margin-top:12px}
+#te .vapour-row,#te .system{border-top:1px solid var(--line);padding:10px 0}
+#te .vapour-row .fields{margin:3px 0}
+#te .system{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+#te .system>div{flex:1;min-width:145px}
+#te #sound{margin-top:12px}
+#te .assessment :is(input,select){max-width:100%}
+#te .assessment button{margin:5px 0}
+#te .assessment small{margin-bottom:6px}
+@media print{
+ #te .moisture-print{break-before:page}
+ #te .moisture-print h3{break-after:avoid}
+ #te .moisture-print .sheet{break-inside:avoid}
+ #te #thermal-report .moisture-print :is(th,td){font-size:8.5pt;padding:3px}
+}
