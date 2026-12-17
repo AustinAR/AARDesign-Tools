@@ -3,10 +3,10 @@
   const canvas=document.querySelector('#orbit'),ctx=canvas.getContext('2d');
   const {cos,sin,PI,min,max}=Math;
   const presets=document.querySelectorAll('#views [data-view]');
-  const measure=document.querySelector('#measure'),help=document.querySelector('#orbitHelp');
-  const orbitHelp=help.textContent;
-  let preset='3d',savedCamera=null;
-  const dimensioned=()=>preset!=='3d'&&document.querySelector('#dims').checked;
+  const measure=document.querySelector('#measure');
+  let preset='3d';
+  const dimensioned=()=>document.querySelector('#dims').checked;
+  const siteBack=-3950,siteFront=2350,baseZ=-920;
   let angle,tilt,zoom,panX,panY,context=true,mesh,light,frame,timer;
   function reset(){
     angle=preset==='3d'?-.64:0;
@@ -72,7 +72,7 @@
     const garden=scene==='landscape',park=scene==='park',cafe=scene==='building';
     const indoor=!garden&&!park&&!cafe,timber=scene==='gallery';
     const floor=timber?0xe4ac79:indoor?0xa7c7ce:cafe?0xe7c6a4:0x94c46b;
-    const pad=2800,back=-3950,right=L+pad,front=D+2350;
+    const pad=2800,back=siteBack,right=L+pad,front=D+siteFront;
     const last=pieces.at(-1);
     const head=endLeft?L-last.x-last.w:last.x;
     const start=indoor?-1500:max(-1750,head-min(7800,L*.43));
@@ -95,7 +95,7 @@
       crown(x,y,z+r*.45,r,r*.72,[0x348978,0x65ad62,0x388567,0xb3d451][Math.floor(random()*4)],6);
     }
     // A dark recessed foot and a continuous edge give the model a cutaway base.
-    slab(-pad+110,back+110,-920,L+2*pad-220,front-back-220,300,0x22324b);
+    slab(-pad+110,back+110,baseZ,L+2*pad-220,front-back-220,300,0x22324b);
     slab(-pad,back,-665,L+2*pad,front-back,430,indoor?0x51627d:0x956052);
     slab(-pad,back,-238,L+2*pad,front-back,117,indoor?0x8497ac:cafe?0xb38464:0x508359);
     slab(-pad,back,-121,L+2*pad,front-back,105,floor);
@@ -257,14 +257,11 @@
         shrub(x,-2020,H,520);
       }
     }
-    // Cut away foreground planting and furniture in the entrance elevation.
-    if(preset==='elevation'){
-      return faces.filter((tri,i)=>{
-        if(i<rampFaces)return true;
-        if(tri[0][1]>D && tri[1][1]>D && tri[2][1]>D && tri[0][2]>=-16)return false;
-        for(let j=3;j<6;j++)tri[j]=tri[j]*.38+132;
-        return true;
-      });
+    // Keep one mesh. Tag context so it can recede as the sightline approaches horizontal.
+    for(let i=rampFaces;i<faces.length;i++){
+      const tri=faces[i];
+      tri.scenery=true;
+      tri.foreground=tri[0][1]>D && tri[1][1]>D && tri[2][1]>D && tri[0][2]>=-16;
     }
     return faces;
   }
@@ -287,7 +284,10 @@
   }
   function render(view,pixels){
     const {point,depth,w,h}=view;
+    const fade=pixels?max(0,1-sin(tilt)*3):0;
     for(const tri of mesh){
+      if(tri.foreground&&fade>.7&&cos(angle)>0)continue;
+      const wash=tri.scenery ? .62*fade : 0;
       const [x,y,z]=point(tri[0]),[X,Y,Z]=point(tri[1]),[p,q,r]=point(tri[2]);
       const det=(X-x)*(q-y)-(Y-y)*(p-x);
       if(Math.abs(det)<.00001)continue;
@@ -314,6 +314,7 @@
           pixels[k]=shadow?tri[3]*.56+8:tri[3];
           pixels[k+1]=shadow?tri[4]*.66+9:tri[4];
           pixels[k+2]=shadow?tri[5]*.76+16:tri[5];
+          if(wash)for(let channel=k;channel<k+3;channel++)pixels[channel]+=(222-pixels[channel])*wash;
           pixels[k+3]=255;
         }
       }
@@ -331,45 +332,17 @@
     canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio);
     const bitmap=ctx.createImageData(canvas.width,canvas.height);
     const dims=dimensioned();
-    const view=project(canvas.width,canvas.height,angle,tilt,zoom,panX,panY,
-      dims&&preset==='elevation'?46*ratio:0,dims?42*ratio:0);
+    const inset=dims&&!context?min(.18,46/w):0;
+    const view=project(canvas.width,canvas.height,angle,tilt,zoom*(1-inset),panX,panY,
+      dims?46*ratio*max(0,1-tilt*4):0,dims?44*ratio:0);
     render(view,bitmap.data);
-    if(!moving&&preset==='3d'){
-      // A short contact shadow at corners and a diffuse shadow under the plinth.
-      const {depth,w,h,k}=view,rgba=bitmap.data;
-      const r=max(2,Math.round(min(12,105*k)));
-      const offsets=[-r,r,-r*w,r*w];
-      for(let i=w*r;i<depth.length-w*r;i++){
-        const z=depth[i],j=i*4;
-        if(z===-Infinity){
-          let alpha=0;
-          for(let dy=1;dy<=7;dy++){
-            const sample=i-dy*r*w;
-            if(depth[sample]>-Infinity){
-              const zWorld=depth[sample]*view.s-(Math.floor(sample/w)-view.oy)*view.c/k;
-              if(zWorld<0)alpha+=(8-dy)*4;
-            }
-          }
-          rgba[j]=6;rgba[j+1]=17;rgba[j+2]=33;rgba[j+3]=alpha;
-        }else{
-          let occlusion=0;
-          for(const offset of offsets){
-            const gap=(depth[i+offset]-z)*k/r;
-            if(gap>1.6 && gap<11)occlusion+=.09;
-          }
-          if(occlusion){
-            rgba[j]*=1-occlusion;rgba[j+1]*=1-occlusion;rgba[j+2]*=1-.72*occlusion;
-          }
-        }
-      }
-    }
     ctx.putImageData(bitmap,0,0);
     if(dims)annotate(view,ratio);
   }
   // Project measured coordinates through the same camera, including pan and zoom.
   function annotate({point,w,h,bottom},scale){
-    const {L,n,height,pieces,turn}=canvas.layout;
-    const X=x=>point([x,0,0])[0]/scale,Y=z=>point([0,0,z])[1]/scale;
+    const {L,D,n,height,pieces,turn}=canvas.layout;
+    const Y=z=>point([0,0,z])[1]/scale;
     const base=min(h/scale-12,max(40,bottom/scale+30)),right=w/scale;
     ctx.save();ctx.scale(scale,scale);
     ctx.font='12px system-ui';ctx.fillStyle=ctx.strokeStyle='#193747';
@@ -382,22 +355,35 @@
       ctx.fillText(text,x,y);ctx.strokeStyle=ctx.fillStyle;ctx.lineWidth=1;
     }
     const marks=turn?[0,pieces[1].x,pieces[1].x+pieces[1].w,L]:[...pieces.map(p=>p.x),L];
-    line(X(0),base,X(L),base);
-    marks.forEach((x,i)=>{
-      line(X(x)-3,base+4,X(x)+3,base-4);
-      if(i){
-        const span=x-marks[i-1],size=X(x)-X(marks[i-1]);
-        const space=ctx.measureText(String(span)).width+3;
-        if(size>space)label(span,X(x)-size/2,base-6);
-        else if(i===1)label(span,max(space/2,X(0)),base-6);
-        else if(i===marks.length-1)label(span,min(right-space/2,X(L)),base-6);
+    // The chain follows the near long edge, even after turning the model around.
+    const near=cos(angle)>=0;
+    const edge=near?D+(context?siteFront:0):(context?siteBack:0);
+    const anchor=x=>point([x,edge,context?baseZ:-110]);
+    const a=anchor(0),b=anchor(L);
+    const span=Math.hypot(b[0]-a[0],b[1]-a[1])/scale;
+    if(span>48){
+      ctx.save();
+      ctx.translate(a[0]/scale,a[1]/scale);
+      ctx.rotate(Math.atan2(b[1]-a[1],b[0]-a[0])+(near?0:PI));
+      const pos=x=>(near?1:-1)*span*x/L;
+      const ticks=span/marks.length<18?[0,L]:marks;
+      line(pos(0),25,pos(L),25);
+      for(let i=0;i<ticks.length;i++){
+        const x=pos(ticks[i]);
+        line(x-3,29,x+3,21);
+        if(!i)continue;
+        const start=pos(ticks[i-1]),size=ticks[i]-ticks[i-1];
+        const space=ctx.measureText(String(size)).width+3;
+        if(Math.abs(x-start)>space)label(size,(x+start)/2,18);
+        else if(context&&(i===1||i===ticks.length-1))label(size,i===1?start:x,18);
       }
-    });
-    if(preset==='elevation'){
+      ctx.restore();
+    }
+    if(tilt<.12&&Math.abs(sin(angle))<.1){
       const x=right-39;
       ctx.textAlign='left';
       line(x,Y(0),x,Y(height));
-      const step=max(1,Math.ceil(n*16/(base-42)));
+      const step=max(1,Math.ceil(n*16/max(16,base-42)));
       let last=base-22;
       for(let i=0;i<=n;i++){
         const level=height*i/n,y=Y(level);
@@ -418,21 +404,28 @@
     const name=preset==='3d'?'3D':preset==='plan'?'Plan':'Elevation';
     canvas.setAttribute('aria-label',name+' · '+n+' flights · '+height+' mm rise · '+scene);
     measure.hidden=!dimensioned();
-    measure.textContent=preset==='plan'?'Footprint · '+L+' × '+D+' mm':
-      'Landing levels (mm) · '+Array.from({length:n+1},(_,i)=>Math.round(i*height/n)).join(' · ');
+    const footprint='Footprint · '+L+' × '+D+' mm';
+    const levels='Landing levels (mm) · '+Array.from({length:n+1},(_,i)=>Math.round(i*height/n)).join(' · ');
+    measure.textContent=footprint+'   |   '+levels;
+  }
+  function selectView(name){
+    preset=name;
+    for(const b of presets)b.setAttribute('aria-pressed',b.dataset.view===name);
+    describe();
   }
   for(const button of presets)button.onclick=()=>{
-    if(preset==='3d')savedCamera={angle,tilt,zoom,panX,panY};
-    preset=button.dataset.view;
-    const orbit=preset==='3d';
-    canvas.dataset.view=preset;
-    for(const b of presets)b.setAttribute('aria-pressed',b===button);
-    for(const b of document.querySelectorAll('#model [data-action^="Arrow"]'))b.hidden=!orbit;
-    help.textContent=orbit?orbitHelp:'Drag to pan. Pinch or use + and − to zoom. Reset view to fit.';
-    reset();
-    if(orbit&&savedCamera)({angle,tilt,zoom,panX,panY}=savedCamera);
-    mesh=light=null;describe();request();
+    selectView(button.dataset.view);
+    reset();request();
   };
+  function orbit(dx,dy){
+    if(!dx&&!dy)return;
+    if(preset!=='3d')selectView('3d');
+    angle+=dx;
+    // At either pole a drag in either direction can leave the preset.
+    if(tilt===PI/2)dy=-Math.abs(dy);
+    if(!tilt)dy=Math.abs(dy);
+    tilt=max(0,min(PI/2,tilt+dy));
+  }
   function request(moving=false){
     cancelAnimationFrame(frame);clearTimeout(timer);
     frame=requestAnimationFrame(()=>paint(moving));
@@ -446,19 +439,12 @@
   new ResizeObserver(()=>request()).observe(canvas);
   function adjust(amount){zoom=max(.55,min(5,zoom*amount))}
   function act(key){
-    if(preset!=='3d'&&key.startsWith('Arrow')){
-      if(key==='ArrowLeft')panX-=.06;
-      if(key==='ArrowRight')panX+=.06;
-      if(key==='ArrowUp')panY-=.06;
-      if(key==='ArrowDown')panY+=.06;
-      request();return true;
-    }
     switch(key){
-      case 'ArrowLeft':angle-=.24;break;
-      case 'ArrowRight':angle+=.24;break;
-      case 'ArrowUp':tilt=min(1.55,tilt+.13);break;
-      case 'ArrowDown':tilt=max(.08,tilt-.13);break;
-      case 'Home':reset();break;
+      case 'ArrowLeft':orbit(-.24,0);break;
+      case 'ArrowRight':orbit(.24,0);break;
+      case 'ArrowUp':orbit(0,.13);break;
+      case 'ArrowDown':orbit(0,-.13);break;
+      case 'Home':selectView('3d');reset();break;
       case '+':case '=':adjust(1.25);break;
       case '-':adjust(.8);break;
       case 'context':context=!context;mesh=light=null;break;
@@ -486,10 +472,10 @@
       const distance=p=>Math.hypot(other.clientX-p.clientX,other.clientY-p.clientY);
       adjust(distance(e)/max(1,distance(old)));
       panX+=dx/(2*canvas.clientWidth);panY+=dy/(2*canvas.clientHeight);
-    }else if(e.shiftKey||preset!=='3d'){
+    }else if(e.shiftKey){
       panX+=dx/canvas.clientWidth;panY+=dy/canvas.clientHeight;
     }else{
-      angle+=dx*.009;tilt=max(.08,min(1.55,tilt+dy*.008));
+      orbit(dx*.009,dy*.008);
     }
     request(true);
   };

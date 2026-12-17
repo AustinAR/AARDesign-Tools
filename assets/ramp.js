@@ -522,6 +522,7 @@
     }
   };
   el('advanced').oninput=el('site').oninput;
+  if(el('orbit'))el('dims').oninput=el('site').oninput;
   el('site').onreset=()=>setTimeout(update);
   el('site').onsubmit=e=>e.preventDefault();
   el('print').onclick=()=>window.print();

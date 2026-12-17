@@ -48,7 +48,9 @@
 <button data-view="plan" aria-controls="orbit" aria-pressed="false">Plan</button>
 <button data-view="elevation" aria-controls="orbit" aria-pressed="false">Elevation</button>
 <button data-view="3d" aria-controls="orbit" aria-pressed="true">3D</button>
-</div></div>
+</div>
+<label class="check"><input form="site" id="dims" type="checkbox" checked> Dimensions</label>
+</div>
 <div id="plan" class="inactive"></div>
 <div id="drawing" class="inactive"></div>
 <div id="model">
@@ -62,7 +64,7 @@
 <button data-action="Home">Reset view</button>
 <button data-action="context" aria-pressed="true">Surroundings</button>
 </div>
-<small id="orbitHelp">Drag or use arrow keys to orbit. Pinch or use + and − to zoom. Pan with two fingers or Shift-drag.</small>
+<small id="orbitHelp">Drag from any view or use arrow keys to orbit. Pinch or use + and − to zoom. Pan with two fingers or Shift-drag.</small>
 </div>
 </section>
 <script defer src="/assets/ramp-model.js"></script>
@@ -70,7 +72,6 @@
 <details id="advanced"><summary>Advanced options</summary>
 <label id="gapField" hidden>Gap between ramps (mm)<input form="site" id="gap" type="number" min="0" max="5000" value="50" disabled required></label>
 <label>Background<select form="site" id="scene"><optgroup label="External" id="outsideScenes"><option value="landscape">Landscape · limestone garden</option><option value="building">Urban · café terrace</option><option value="park">Village Green · picnic terrace</option></optgroup><optgroup label="Internal" id="insideScenes"><option value="atrium">Atrium · glazed lobby</option><option value="gallery">Gallery · timber floor</option></optgroup></select></label>
-<label class="check"><input form="site" id="dims" type="checkbox" checked> Show dimensions in plan and elevation</label>
 </details>
 <div id="explanation"><p id="notes"></p>
 <details><summary>How was this calculated?</summary>

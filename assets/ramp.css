@@ -62,12 +62,11 @@ main [hidden]{display:none!important}#visibility .check{margin-bottom:4px}:is(#s
 #views button{font-size:14px;padding:6px 10px;min-width:40px}
 #views .viewbar [role=group]{background:#748e991c;border-radius:9px;padding:3px;gap:1px}
 .viewbar [role=group] button{border:0}
-#orbit{display:block;width:100%;height:clamp(280px,43vw,445px);margin:10px 0;border-radius:9px;background:radial-gradient(ellipse at 50% 42%,#466680,#253d58 75%,#1e3249);touch-action:none;cursor:grab}
+#orbit{display:block;width:100%;height:clamp(280px,43vw,445px);margin:10px 0;border-radius:9px;background:#edf3f6;touch-action:none;cursor:grab}
 #orbit:active{cursor:grabbing}
 .modelTools{margin-bottom:8px}
 #views .modelTools button:nth-child(-n+4){font-size:20px;line-height:1}
 @media print{#views .viewbar,#model{display:none}}
 #measure{font-size:14px;color:var(--muted);margin-bottom:10px;overflow-wrap:anywhere}
-#orbit:is([data-view=plan],[data-view=elevation]){background:#edf3f6}
-#orbit[data-view=plan]{height:clamp(230px,33vw,360px)}
-#orbit[data-view=elevation]{height:clamp(185px,25vw,285px)}
+.viewbar .check{margin:0;min-height:40px;font-size:14px;cursor:pointer}
+#measure{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
