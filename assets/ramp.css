@@ -49,3 +49,6 @@ main [hidden]{display:none!important}#visibility .check{margin-bottom:4px}:is(#s
 #advanced{margin-top:16px}
 #width::placeholder{opacity:1;color:var(--muted)}
 @media print{#advanced{display:none}}
+#useGuide{font-size:14px;margin:10px 0 18px}
+#useGuide summary{font-size:15px;line-height:1.35}
+#useGuide p{margin:10px 0}

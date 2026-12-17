@@ -52,6 +52,7 @@
     const [L,D] = footprint(o,width,type,gap);
     const left = turn && n>2 ? mid : endDepth;
     const scene=el('scene').value;
+    const indoor=scene==='atrium'||scene==='gallery';
     const park=scene==='park', building=scene==='building';
     const pad = Math.max(scene==='landscape'?1950:2790,L*.105);
     const W = L+2*pad;
@@ -73,6 +74,7 @@
     const headX=endLeft?-pad+pavement:L-(turn?mid-endDepth:0);
     paving+=rect(footX,lane(0),left-endDepth-footX,width,'url(#paving)');
     paving+=rect(headX,lane(n-1),pad+(turn?left-endDepth:0)-pavement,width,'url(#paving)');
+    if(indoor) paving='';
     function slab(x,y,w,h,landing=false) {
       deck+=rect(x,y,w,h,landing?'#e4e1d8':'url(#slab)');
       deck+=line(`M${x} ${y}v${h}M${x+w} ${y}v${h}`,'#898c83',12);
@@ -170,7 +172,48 @@
     const tiles=`<pattern id="paving" patternUnits="userSpaceOnUse" width="1050" height="700">
       ${rect(0,0,1050,700,'#e9e1d2')}${rect(0,0,630,350,'#efe9dc')}
       ${line('M0 0H1050M0 350H1050M630 0V350M290 350V700M0 0V350M1050 0V350','#b8ac99',11)}</pattern>`;
-    if(building){
+    if(indoor){
+      // Internal floor finishes, wall bays and furniture share the ramp axis.
+      const timber=scene==='gallery';
+      const bay=timber?2700:2200;
+      const oak='#b28b66',frame=timber?'#8c735e':'#506369';
+      const floor=timber?'#dac5ac':'#e3e4df';
+      const joint=timber?'#bd9f815c':'#a6afa980';
+      site+=rect(-pad,-margin,W,planHeight,floor);
+      for(let y=-margin;y<D+margin;y+=timber?230:900)
+        site+=line(`M${-pad} ${y}h${W}`,joint,13);
+      if(!timber) for(let x=-pad;x<L+pad;x+=900)
+        site+=line(`M${x} ${-margin}v${planHeight}`,joint,14);
+      site+=rect(-pad,-margin,W,330,frame)+rect(-pad,D+margin-240,W,240,frame);
+      sky+=rect(-pad,-top,W,top+base,timber?'#ede5d8':'#c8d9da');
+      for(let x=-pad;x<L+pad;x+=bay){
+        site+=rect(x,-margin,230,470,frame);
+        if(timber){
+          const colour=['#467575','#be7857','#c5a76c'][Math.floor((x+pad)/bay)%3];
+          site+=rect(x+550,-margin+330,1550,105,'#775f4c');
+          sky+=rect(x,-top,40,top,oak)+rect(x+550,-height-2190,1550,1380,'#655449')+
+            rect(x+595,-height-2145,1460,1290,'#fffdf7')+
+            rect(x+730,-height-2010,1190,1020,'#dfd2b9')+
+            circle(x+1325,-height-1500,402,colour);
+        }else{
+          site+=path(`M${x+230} ${-margin+330}h1850l-840 2360h-1850Z`,'#ffffff64');
+          sky+=path(`M${x} ${-top}h${bay}l-${bay} 2890Z`,'#ffffff8a')+
+            rect(x,-top,95,top,frame)+rect(x,-height-2440,bay,75,frame);
+        }
+      }
+      const seats=Math.min(6,Math.max(1,Math.floor(L/4700)));
+      for(let j=0;j<seats;j++){
+        const x=L*(j+.5)/seats;
+        site+=rect(x-995,-2240,1990,690,'#56463328')+rect(x-1030,-2340,1940,660,'#8e7256');
+        for(let k=0;k<6;k++) site+=rect(x-1000,-2310+100*k,1880,84,'#d0a577');
+        sky+=rect(x-1030,-height-490,1940,110,oak)+rect(x-920,-height-380,90,380,frame)+rect(x+700,-height-380,90,380,frame);
+        if(!timber){
+          site+=circle(x+1430,-2010,400,frame)+art(8,x+1430,-2010,1070);
+          sky+=rect(x+1090,-height-535,680,535,frame)+art(5,x+1430,-height-975,1160);
+        }
+      }
+      sky+=rect(-pad,-height,W,height+90,floor)+line(`M${-pad} ${-height}h${W}`,frame,38);
+    }else if(building){
       // Stone plaza and a skewed building line keep the measured deck on axis.
       site+=rect(-pad,-margin,W,planHeight,patio);
       site+=path(`M${-pad} ${-margin}h${W}v250L${-pad} ${-margin+830}Z`,'#948779');
@@ -204,30 +247,46 @@
         bed(x,-1550,1760,0);
         if(i%2===0) tree(x-440,-1800,3020,0);
       }
-      bed(L*.45,D+margin*.81,Math.min(L*.52,7500),-60,true);
+      // Retaining wall stops short of the exit to leave a clear route.
+      const wallEnd=L+pad-490;
+      const wallPath=`M${start} ${-margin+490}V-250H${wallEnd}V${-margin+490}`;
+      site+=line(wallPath,'#796b59',235)+line(wallPath,'#e1d3bf',166);
+      sky+=rect(start,-height-440,wallEnd-start,440,'#a7896c')+
+        rect(start,-height-500,wallEnd-start,85,'#756a60');
+      const spanBed=Math.min(L*.52,7500), bx=L*.45, by=D+margin*.66;
+      site+=rect(bx-spanBed/2-645,by-796,spanBed+1290,1592,'#aa9276')+
+        rect(bx-spanBed/2-566,by-715,spanBed+1132,1430,'#654d37');
+      bed(bx,by,spanBed,40,true);
+      foreground+=rect(bx-spanBed/2-645,-75,spanBed+1290,170,'#84674c')+
+        rect(bx-spanBed/2-645,-100,spanBed+1290,50,'#af997d');
     }else if(park){
       // A broad crest ends at the upper terrace. Keep the lower lawn level.
       const garden=Math.min(3200,W*.31);
       const centre=L+pad-1840-garden/2;
       const crest=centre-garden/2-160;
-      const slope=Math.min(3650,W*.28);
+      const slope=Math.min(9000,W*.44);
       const bank=`M${crest-slope*.55} ${-margin}Q${crest-slope*.17} ${-margin*.74} ${crest} 0`;
       site+=`<defs><linearGradient id="hill" x1="0" x2="1" y1="0" y2="0">
-        <stop stop-color="#435229" stop-opacity="0"/><stop offset=".48" stop-color="#4f5b25" stop-opacity=".37"/>
-        <stop offset=".88" stop-color="#f4ec9a" stop-opacity=".35"/><stop offset="1" stop-color="#f3edb0" stop-opacity="0"/></linearGradient></defs>
-        <g transform="translate(${crest-slope} 0) skewX(21)">${rect(0,-margin,slope,margin,'url(#hill)')}</g>`;
-      for(const offset of [-.44,-.31,-.18]) site+=group(offset*slope,0,line(bank,'#68633755',14));
+        <stop stop-color="#435229" stop-opacity="0"/><stop offset=".48" stop-color="#4f5b25" stop-opacity=".21"/>
+        <stop offset=".88" stop-color="#f4ec9a" stop-opacity=".19"/><stop offset="1" stop-color="#f3edb0" stop-opacity="0"/></linearGradient></defs>
+        <g transform="translate(${crest-slope} 0) skewX(13)">${rect(0,-margin,slope,margin,'url(#hill)')}</g>`;
+      for(const offset of [-.44,-.31,-.18]) site+=group(offset*slope,0,line(bank,'#68633736',11));
       site+=rect(L+pad-1670,-margin,1670,planHeight,patio)+rect(L+pad-740,-margin,740,planHeight,'#94928b');
       for(const dx of [590,490])site+=rect(L+pad-dx,-margin,30,planHeight,'#f0d786');
       site+=rect(crest+160,-margin+950,garden,margin-1240,patio)+rect(centre,-1800,L+pad-1660-centre,780,patio);
       const table=art(7,centre,-margin*.455,Math.min(2100,garden*.76));
       site+=shadow(table,100,125,.25)+table;
-      const hill=`M${-pad} 0H${crest-slope*1.25}C${crest-slope*.7} 0 ${crest-slope*.6} ${-height} ${crest} ${-height}H${L+pad}`;
+      const hill=`M${-pad} 0H${crest-slope*1.25}C${crest-slope*(5/6)} 0 ${crest-slope*(5/12)} ${-height} ${crest} ${-height}H${L+pad}`;
       sky+=path(hill+'V110H-'+pad+'Z','#a7b875')+line(hill,'#7b914d',42);
       sky+=group(centre,-height,rect(-920,-790,1840,100,'#9d754e')+rect(-1090,-480,2180,95,'#a57b55')+
         line('M-800 0L-480 -710M800 0L480 -710','#7e5636',90));
       const oakX=-pad+W*.197;
-      tree(oakX,-margin*.51,Math.min(4160,W*.32),0,true);
+      // Root the oak into the same ground profile as the hill.
+      const t=Math.max(0,Math.min(1,(oakX-crest+slope*1.25)/(slope*1.25)));
+      const ground=height*t*t*(3-2*t);
+      sky+=rect(oakX-68,-ground-460,136,610,'#756244')+
+        `<ellipse cx="${oakX}" cy="${-ground}" rx="530" ry="87" fill="#718450"/>`;
+      tree(oakX,-margin*.51,Math.min(4160,W*.32),ground-105,true);
       bed(centre,-margin+520,garden*.72,height);
       if(W>12500) bed(L*.42,-margin+490,Math.min(5100,L*.24),0);
       bed(L*.69,D+margin*.81,Math.min(5100,L*.32),-50,true);
@@ -250,12 +309,14 @@
       }
       sky+=rect(end,-height,L+pad-end,height+110,'#b0bf8b');
       sky+=line(`M${-pad} ${-wallTop(-pad)-330}H0L${end} ${-height-330}`,'#8b805d',72);
-      site+=rect(end,-margin,L+pad-end,margin,patio);
+      site+=rect(end-2,-margin,L+pad-end+2,margin+lane(n-1)+width,patio);
       for(const u of [.18,.255]){
         const x=-pad+length*u;
         tree(x,-margin*.57,Math.min(3010,W*.23),wallTop(x)+300);
       }
-      bed(-pad+length*.6,-margin*.69,length*.3,height*.9);
+      bed(-pad+length*.55,-margin*.74,length*.43,height*.83);
+      bed(-pad+length*.39,-margin*.4,length*.17,height*.59);
+      bed(-pad+length*.87,-margin*.77,length*.16,height*.93);
       if(length>10500) bed(-pad+length*.81,-margin*.34,length*.12,height);
       bed(L*.72,D+margin*.64,L*.28,-55,true);
       bed(L*.14,D+margin*.62,L*.15,-55,true);
@@ -265,12 +326,12 @@
     }
     site=orient(site);
     // Carry the upper path horizontally beyond the head landing.
-    sky=orient(sky+rect(L,-height,pad,height+85,building?'#b4a491':'#a2ad77')+
+    sky=orient(sky+rect(L,-height,pad,height+85,building||indoor?'#b4a491':'#a2ad77')+
       line(`M${L} ${-height}h${pad}`,'#867a62',55));
     foreground=orient(foreground);
     const plan=`<svg role="img" aria-label="Plan. Enter at the left on the lowest lane." viewBox="${-pad} ${-margin} ${W} ${planHeight}">${defs}<defs>${tiles}</defs>
       ${rect(-pad,-margin,W,planHeight,'url(#lawn)')}${site}${paving}
-      ${shadow(deck,90,125,.23)}${deck}${rect(-pad,-margin,W,planHeight,'url(#texture)')}
+      ${turn?'':shadow(deck,90,125,.23)}${deck}${rect(-pad,-margin,W,planHeight,'url(#texture)')}
       ${shadow(rails,135,205,.19)}${rails}</svg>`;
 
     // Project the actual slabs back to front so near concrete obscures far posts.
@@ -297,7 +358,7 @@
 
     // Deterministic tufts keep the elevation stable when controls change.
     let grass='';
-    if(!building){
+    if(!building&&!indoor){
       const clusters=Math.min(130,Math.ceil(W/235));
       const colours=['#45653d','#72924e','#a7bb68','#5c7d45'];
       for(let i=0;i<clusters;i++){
@@ -326,8 +387,8 @@
         ${line(`M${x} 0v-${height}`,'#183944',f*.06)}${labels}</g>`;
     }
     const elevation=`<svg role="img" aria-label="Side elevation from the entrance lane. Total rise ${height} millimetres." viewBox="${-pad} ${-top} ${W} ${top+base}">
-      ${rect(-pad,-top,W,top+base,'#fffefb')}<g opacity=".37">${sky}</g>${shadow(side,55,50,.08)}${side}
-      ${rect(-pad,80,W,base,building?'#b9b5ab':'url(#lawn)')}${line('M'+(-pad)+' 80h'+W,'#687e58',24)}
+      ${rect(-pad,-top,W,top+base,'#fffefb')}<g opacity=".37">${sky}</g>${turn?'':shadow(side,55,50,.08)}${side}
+      ${rect(-pad,80,W,base,building||indoor?'#b9b5ab':'url(#lawn)')}${line('M'+(-pad)+' 80h'+W,indoor||building?'#897c70':'#687e58',24)}
       ${rect(-pad,-top,W,top+base,'url(#texture)')}${grass}<g opacity=".76">${foreground}</g>${riseDim}</svg>`;
     function sheet(view,depth,front){
       const normal=Math.round(480*W/depth);
@@ -341,6 +402,13 @@
   function update() {
     const type=el('type').value, turn=type==='switch';
     const {home,visit,chair,shared,inside,minimum,source,page,section}=rules();
+    const allowInternal=inside||(home&&!visit);
+    el('insideScenes').hidden=el('insideScenes').disabled=!allowInternal;
+    el('outsideScenes').hidden=el('outsideScenes').disabled=inside;
+    const scene=el('scene');
+    const isInternal=scene.selectedOptions[0]?.parentElement===el('insideScenes');
+    if(inside&&!isInternal) scene.value='atrium';
+    if(!allowInternal&&isInternal) scene.value='landscape';
     el('gapField').hidden=el('gap').disabled=!turn;
     el('visibility').hidden=home||turn;
     el('width').min=minimum;

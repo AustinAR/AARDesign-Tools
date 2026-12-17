@@ -16,6 +16,15 @@
 <option value="m3shared">M4(3) · communal</option>
 </optgroup></select></label>
 <small id="scope"></small>
+<details id="useGuide">
+<summary>Which ramp use should I choose?</summary>
+<p><b>Non-domestic</b> covers places such as shops, schools and offices. Choose external for the approach outside or internal for a change of level inside.</p>
+<p><b>M4(1) · Visitable</b> is the usual starting point for new homes in England. This calculator covers the external approach to the entrance.</p>
+<p><b>M4(2) · Accessible and adaptable</b> means a home designed to meet a wider range of needs and allow adaptations as residents’ needs change.</p>
+<p><b>M4(3) · Wheelchair user</b> means a home suitable for a wheelchair user or designed for easy adaptation for one.</p>
+<p>Check the planning conditions for M4(2) or M4(3). Choose <b>private</b> for an approach serving one home or <b>communal</b> for a shared route, such as the entrance to a block of flats.</p>
+<a href="https://www.gov.uk/government/publications/access-to-and-use-of-buildings-approved-document-m">Approved Document M on GOV.UK</a>
+</details>
 <label>Ramp type<select id="type">
 <option value="straight">Straight run</option>
 <option value="switch">Switchback (180°)</option>
@@ -40,7 +49,7 @@
 </div>
 <details id="advanced"><summary>Advanced options</summary>
 <label id="gapField" hidden>Gap between ramps (mm)<input form="site" id="gap" type="number" min="0" max="5000" value="50" disabled required></label>
-<label>Background<select form="site" id="scene"><option value="landscape">Landscape · limestone garden</option><option value="building">Urban · café terrace</option><option value="park">Village Green · picnic terrace</option></select></label>
+<label>Background<select form="site" id="scene"><optgroup label="External" id="outsideScenes"><option value="landscape">Landscape · limestone garden</option><option value="building">Urban · café terrace</option><option value="park">Village Green · picnic terrace</option></optgroup><optgroup label="Internal" id="insideScenes"><option value="atrium">Atrium · glazed lobby</option><option value="gallery">Gallery · timber floor</option></optgroup></select></label>
 <label class="check"><input form="site" id="dims" type="checkbox" checked> Show dimensions</label>
 </details>
 <div id="explanation"><p id="notes"></p>
