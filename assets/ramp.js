@@ -74,7 +74,7 @@
     const headX=endLeft?-pad+pavement:L-(turn?mid-endDepth:0);
     paving+=rect(footX,lane(0),left-endDepth-footX,width,'url(#paving)');
     paving+=rect(headX,lane(n-1),pad+(turn?left-endDepth:0)-pavement,width,'url(#paving)');
-    if(indoor) paving='';
+    if(indoor||building) paving='';
     function slab(x,y,w,h,landing=false) {
       deck+=rect(x,y,w,h,landing?'#e4e1d8':'url(#slab)');
       deck+=line(`M${x} ${y}v${h}M${x+w} ${y}v${h}`,'#898c83',12);
@@ -144,6 +144,22 @@
     const path=(d,c)=>`<path d="${d}" fill="${c}"/>`;
     const head=L-(turn&&n>2?mid:endDepth);
     let site='',sky='',foreground='';
+    // The raised floor wraps around the ramp head. Mirror with the scene
+    // so that an even switchback returns to the same end on a higher level.
+    function upperFloor(start,edge,cap){
+      const lip=lane(n-1)+width;
+      const right=L+pad;
+      const boundary=`M${start} ${-margin}V-235H${head}V${lip}H${right}`;
+      site+=path(boundary+`V${-margin}Z`,'#fff7dd40')+
+        path(boundary+`V${D+margin}H${-pad}V${-margin}Z`,'#38363333');
+      const wall=`M${start} ${-margin}V-235H${head}`;
+      for(const offset of [440,285,145]){
+        site+=group(-offset*.48,offset*.52,line(wall,'#31281918',offset));
+      }
+      site+=line(wall,edge,198)+line(wall,cap,122)+
+        line(`M${head} ${lip}H${right}`,edge,96)+
+        rect(L,lip+48,pad,115,'#332b2340');
+    }
     // Sprite windows in source pixels, with individual transparent gutters.
     const windows=[[0,0,422,410],[442,0,388,400],[839,0,415,396],
       [0,417,445,408],[451,413,374,410],[839,423,415,402],
@@ -184,6 +200,7 @@
         site+=line(`M${-pad} ${y}h${W}`,joint,13);
       if(!timber) for(let x=-pad;x<L+pad;x+=900)
         site+=line(`M${x} ${-margin}v${planHeight}`,joint,14);
+      upperFloor(-pad*.62,frame,timber?'#efcfaa':'#f6fbfc');
       site+=rect(-pad,-margin,W,330,frame)+rect(-pad,D+margin-240,W,240,frame);
       sky+=rect(-pad,-top,W,top+base,timber?'#ede5d8':'#c8d9da');
       for(let x=-pad;x<L+pad;x+=bay){
@@ -227,7 +244,7 @@
       }
       const count=Math.min(3,Math.max(1,Math.floor((L+pad)/5900)));
       const start=L+pad-count*2800-700;
-      site+=rect(start,-margin+490,L+pad-start,margin-490,'#af966425');
+      upperFloor(start,'#796b59','#e1d3bf');
       sky+=rect(start,-height,L+pad-start,height+100,'#c0ab93');
       for(let i=0;i<count;i++){
         const x=L+pad-2240-i*2800, y=-margin*.49;
@@ -247,12 +264,8 @@
         bed(x,-1550,1760,0);
         if(i%2===0) tree(x-440,-1800,3020,0);
       }
-      // Retaining wall stops short of the exit to leave a clear route.
-      const wallEnd=L+pad-490;
-      const wallPath=`M${start} ${-margin+490}V-250H${wallEnd}V${-margin+490}`;
-      site+=line(wallPath,'#796b59',235)+line(wallPath,'#e1d3bf',166);
-      sky+=rect(start,-height-440,wallEnd-start,440,'#a7896c')+
-        rect(start,-height-500,wallEnd-start,85,'#756a60');
+      sky+=rect(start,-height-440,head-start,440,'#a7896c')+
+        rect(start,-height-500,head-start,85,'#756a60');
       const spanBed=Math.min(L*.52,7500), bx=L*.45, by=D+margin*.66;
       site+=rect(bx-spanBed/2-645,by-796,spanBed+1290,1592,'#aa9276')+
         rect(bx-spanBed/2-566,by-715,spanBed+1132,1430,'#654d37');
@@ -399,16 +412,18 @@
     el('drawing').innerHTML=`<p>Side elevation <span>${fmt(height)} mm rise</span></p>${sheet(elevation,top+base,true)}${el("dims").checked&&n>1?`<small>Landing levels (mm) · ${Array.from({length:n},(_,i)=>Math.round(height*(i+1)/n)).join(" · ")}</small>`:""}`;
   }
 
+  const outside=el('outsideScenes'), indoors=el('insideScenes');
   function update() {
     const type=el('type').value, turn=type==='switch';
     const {home,visit,chair,shared,inside,minimum,source,page,section}=rules();
     const allowInternal=inside||(home&&!visit);
-    el('insideScenes').hidden=el('insideScenes').disabled=!allowInternal;
-    el('outsideScenes').hidden=el('outsideScenes').disabled=inside;
+    // Detached groups stay out of native mobile pickers as well.
     const scene=el('scene');
-    const isInternal=scene.selectedOptions[0]?.parentElement===el('insideScenes');
-    if(inside&&!isInternal) scene.value='atrium';
-    if(!allowInternal&&isInternal) scene.value='landscape';
+    if(inside) outside.remove();
+    else if(!outside.parentNode) scene.prepend(outside);
+    if(!allowInternal) indoors.remove();
+    else if(!indoors.parentNode) scene.append(indoors);
+    if(!scene.value) scene.selectedIndex=0;
     el('gapField').hidden=el('gap').disabled=!turn;
     el('visibility').hidden=home||turn;
     el('width').min=minimum;
