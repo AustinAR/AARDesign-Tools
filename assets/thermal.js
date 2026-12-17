@@ -214,7 +214,7 @@ function installChecks(){
  const limit=extraPanel(breakdown,'limits','Design target & England Part L')
  const carbon=extraPanel(limit,'carbon','Embodied carbon · A1–A3')
  const fix=extraPanel(carbon,'fix','Mechanical fixings')
- const humidity=extraPanel(fix,'humidity','Vapour pressure & condensation')
+ const humidity=extraPanel(fix,'humidity','Glaser point calculation · vapour pressure')
  extraPanel(humidity,'annual','Monthly condensation & drying')
  $('sound').insertAdjacentHTML('beforebegin',`<div class="assessment"><h3>GypWall Single Frame</h3>
  <p>Gyproc WallBoard each side of Gypframe 48 S 50 studs at 600 mm centres. Review all manufacturer details before specifying. Import replaces this option with a schematic acoustic reference. Steel bridging is outside the thermal model.</p>
@@ -244,10 +244,9 @@ function renderChecks(p){
  <label>Value<input type="number" step="any" data-vapour="vapour" data-layer="${i}" value="${l.vapour??''}"></label>
  ${l.frame===undefined?'':'<label>Timber μ<input type="number" step="any" data-vapour="woodMu" data-layer="'+i+'" value="'+(l.woodMu??'')+'"></label>'}</div></div>`).join('')}
  <div id="profile"></div>
- <p>Dry pressure varies with cumulative sd (μ × depth in metres). Interface saturation uses temperature over water or ice. A crossing flags possible condensation. Between-interface conditions are not tested.</p>
  ${link('https://www.iso.org/standard/51615.html','ISO 13788:2012 · scope and limitations')}`
  p.layers.forEach((l,i)=>$('vap'+i).onchange=e=>{l.vapourMode=e.target.value;l.vapour=null;render();$('vap'+i).focus()})
- $('annual').innerHTML=`<p>Use project monthly means from January to December. The example in Load preset uses an invented climate. Complete the vapour properties above first.</p>
+ $('annual').innerHTML=`<p>Use project monthly means from January to December. The example in Load preset uses an invented climate. Complete the Glaser vapour properties above first.</p>
  ${monthlyInputs(p)}<div id="balance"></div>
  <p>Simplified diffusion screen inspired by ISO 13788 §6. Starts dry at the first dry-to-wet transition, otherwise January. At wet boundaries pressure is capped at saturation. Monthly flux uses the difference in adjacent pressure slopes × 2 × 10⁻¹⁰ kg/(m·s·Pa). Drying stops at zero stored mass. February has 28 days.</p>
  <p>No wind-driven rain, air movement, capillary transport, moisture buffering, ventilated cavities or changing material properties. Use a project-specific assessment for moisture-sensitive construction. No BS 5250 or ISO compliance determination.</p>`
@@ -286,19 +285,20 @@ function pressurePlot(v){
  const max=Math.max(...v.dry,...v.sat)
  const coord=(i,y)=>[38+430*v.x[i]/v.x.at(-1),164-138*y/max]
  const series=(values,colour,dash)=>`<polyline fill="none" stroke="${colour}" stroke-width="3" stroke-dasharray="${dash}" points="${values.map((n,i)=>coord(i,n).join(',')).join(' ')}"/>`
- return `<svg viewBox="0 0 510 198" role="img" aria-label="Dry vapour and saturation pressures against cumulative sd">
+ return `<svg viewBox="0 0 510 198" role="img" aria-label="Dry, Glaser and saturation pressures against cumulative sd">
  <path d="M38 22V164H468" fill="none" stroke="currentColor"/>
  <g font-size="15" fill="currentColor"><text x="38" y="17">${Math.ceil(max)} Pa</text><text x="18" y="168">0</text><text x="38" y="187">Inside</text><text x="468" y="187" text-anchor="end">Total sd ${+v.x.at(-1).toPrecision(5)} m</text></g>
- ${series(v.sat,'#cd6634','7 4')}${series(v.dry,'#168d9a','none')}
- ${v.dry.map((n,i)=>{const [x,y]=coord(i,n);return `<circle cx="${x}" cy="${y}" r="4" fill="${v.excess[i]>=0?'#d35240':'#168d9a'}"/>`}).join('')}</svg>
- <small>Solid · dry pressure &nbsp; / &nbsp; Dashed · saturation at interfaces. Straight segments guide the eye.</small>`
+ ${series(v.dry,'#168d9a','none')}${series(v.sat,'#cd6634','7 4')}${series(v.pressure,'#9870cd','2 4')}
+ ${v.daily.map((n,i)=>{if(!n)return '';const [x,y]=coord(i,n);return `<circle cx="${x}" cy="${y}" r="4" fill="#d35240"/>`}).join('')}</svg>
+ <small>Solid · dry pressure / Dashed · saturation / Dotted · Glaser pressure / Red dots · condensation. Dry and Glaser lines coincide without deposition.</small>`
 }
-function moistureOutput(p,annual=false,printing=false){
+const glaserNote=`<p><strong>Steady-state Glaser point check · BS EN ISO 13788:2012 §6</strong><br>Single set of conditions, initially dry. Thermal subdivisions ≤ 0.25 m²K/W. Pressure varies linearly with cumulative sd between active planes. Deposition equals incoming minus outgoing diffusion flux using δₐ = 2 × 10⁻¹⁰ kg/(m·s·Pa). No annual pass/fail, air leakage, rain, liquid transport or moisture storage. Check unventilated air spaces use sd = 0.01 m.</p>`
+function moistureOutput(p,annual=false){
  if(annual&&!p.months)return ''
  const framed=p.layers.some(l=>l.frame!==undefined)
- return (framed?[false,true]:[false]).map(wood=>{
+ return (annual?'':glaserNote)+(framed?[false,true]:[false]).map(wood=>{
   const title=wood?'Timber path':'Clear path'
-  const v=annual?moistureYear(p,wood):diffusion(p,wood)
+  const v=annual?moistureYear(p,wood):glaserPoint(p,wood)
   if(v.error)return '<p>'+title+' · '+v.error+'</p>'
   if(annual){
    const grams=x=>x>0&&x<.00005?'&lt;0.1':(x*1000).toFixed(1)
@@ -310,11 +310,18 @@ function moistureOutput(p,annual=false,printing=false){
    ${sheet(title+' · g/m²',['Month','Added','Dried','Stored','After layer'],v.rows.map(q=>line(months[q.i],[grams(q.added),grams(q.lost),grams(q.total),q.water.map((n,i)=>n>0?i:null).filter(Boolean).join(', ')||'—'])).join(''))}
    <small>All quantities in g/m². Layer numbers identify water remaining at month end. Drying later does not rule out damage during wet periods.</small>`
   }
-  const risk=v.excess.map((e,i)=>e>=0&&i&&i<v.x.length-1?i:null).filter(Boolean)
-  const heading=risk.length?'Possible condensation after layer '+risk.join(', '):'No saturation at internal interfaces for these inputs'
-  return `<h3>${title} · ${heading}</h3><p>Other side ${p.externalRH}% RH. Dew column uses dry pressure, with frost point below zero. ${v.excess[0]>=0||v.excess.at(-1)>=0?'Surface saturation possible.':''}</p>
-  ${printing?'':pressurePlot(v)}
-  ${sheet('Pressure by interface',['After layer','sd · m','°C','Dry Pa','Sat. Pa','Dew °C','State'],v.t.map((t,i)=>line(i||'Inside',[i?+v.sd[i-1].toPrecision(5):'—',t.toFixed(1),Math.round(v.dry[i]),Math.round(v.sat[i]),dewOrFrost(v.dry[i]).toFixed(1),v.excess[i]>=0?'At risk':'Below'])).join(''))}`
+  const rate=n=>n>0&&n<.001?'&lt;0.001':n.toFixed(3)
+  const planes=v.daily.filter(n=>n>0).length
+  const surface=v.pi>=v.sat[0]||v.pe>=v.sat.at(-1)
+  const rows=v.x.map((sd,i)=>{
+   if(v.position[i].startsWith('Within')&&!v.daily[i])return ''
+   return line(v.position[i],[+v.depth[i].toFixed(3),+sd.toPrecision(5),v.t[i].toFixed(2),dewOrFrost(v.dry[i]).toFixed(2),Math.round(v.dry[i]),Math.round(v.sat[i]),Math.round(v.pressure[i]),v.daily[i]?rate(v.daily[i]):'—'])
+  }).join('')
+  return `<h3>${title} · ${planes?planes+' condensing plane'+(planes===1?'':'s')+' · '+rate(v.total)+' g/m²/day':'No interstitial deposition calculated'}</h3>
+  <p>Inside ${p.inside} °C · ${p.rh}% RH (${Math.round(v.pi)} Pa) → Other side ${p.outside} °C · ${p.externalRH}% RH (${Math.round(v.pe)} Pa). ${surface?'<strong>Surface saturation possible. Surface water excluded.</strong>':''}</p>
+  ${pressurePlot(v)}
+  ${sheet('Glaser point calculation',['Position','mm','Σsd m','°C','Dew °C','Dry Pa','Sat. Pa','Glaser Pa','g/m²/day'],rows)}
+  <small>Depth from inside. Layer numbers follow the construction schedule. All faces and active planes shown. Dew or frost point uses dry pressure. Rates assume unchanged conditions.</small>`
  }).join('')
 }
 function refreshChecks(p,r){
@@ -329,9 +336,9 @@ function refreshChecks(p,r){
 function moisturePrint(p){
  if(!p.months&&p.externalRH==null)return ''
  return `<div class="moisture-print"><h2>${esc(p.name)} · Moisture screening</h2>
- <p>Preliminary dry diffusion profiles at layer boundaries. The monthly balance starts dry and allows stored water to evaporate. No rain, air leakage, moisture buffering or liquid transport. No formal condensation assessment.</p>
- ${p.externalRH==null?'':moistureOutput(p,false,true)}
- ${p.months?'<h3>Monthly means</h3>'+sheet('Climate',['Month','Inside °C','RH %','Other °C','RH %'],p.months.map((row,i)=>line(months[i],row.map(v=>v??'—'))).join(''))+moistureOutput(p,true,true):''}</div>`
+ <p>Preliminary moisture assessment. The monthly balance starts dry and allows stored water to evaporate. No rain, air leakage, moisture buffering or liquid transport. No formal condensation assessment.</p>
+ ${p.externalRH==null?'':moistureOutput(p)}
+ ${p.months?'<h3>Monthly means</h3>'+sheet('Climate',['Month','Inside °C','RH %','Other °C','RH %'],p.months.map((row,i)=>line(months[i],row.map(v=>v??'—'))).join(''))+moistureOutput(p,true):''}</div>`
 }
 
 function rating(p){
@@ -432,9 +439,9 @@ function warnings(p,r){
  if(p.layers.filter(l=>l.k===7).length>1)notes.push('Multiple vapour control layers. Review available drying routes.')
  if(p.externalRH!=null){
   for(const wood of p.layers.some(l=>l.frame!==undefined)?[false,true]:[false]){
-   const v=diffusion(p,wood)
+   const v=glaserPoint(p,wood)
    if(v.error){notes.push('Incomplete vapour check · '+v.error);break}
-   if(v.excess.slice(1,-1).some(n=>n>=0))notes.push('Possible interstitial condensation · '+(wood?'timber':'clear')+' path. See vapour pressure.')
+   if(v.total>0)notes.push('Possible interstitial condensation · '+(wood?'timber':'clear')+' path. See Glaser point calculation.')
   }
  }
  const frame=p.layers.find(v=>v.frame!==undefined)

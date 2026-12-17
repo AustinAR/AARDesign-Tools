@@ -170,3 +170,38 @@ function embodiedCarbon(p){
  return {rows,count:known.length,subtotal,intensity,total}
 }
 if(typeof module!=='undefined')module.exports.embodiedCarbon=embodiedCarbon
+
+// Dry-start point check. Subdivide the thermal profile without changing monthly storage.
+function glaserPoint(p,wood=false){
+ const base=diffusion(p,wood)
+ if(base.error)return base
+ const {pi,pe}=base,x=[0],t=[base.t[0]],depth=[0],position=['Inside face']
+ for(const [i,l] of p.layers.entries()){
+  const r=l.fixed?l.value:l.d/1000/(wood&&l.frame!==undefined?l.timber:l.value)
+  const count=Math.max(1,Math.ceil(r/.25)),start=depth.at(-1)
+  if(!Number.isFinite(count)||count+x.length>4096)return {error:'Check layer resistance. Too many Glaser subdivisions.'}
+  for(let j=1;j<=count;j++){
+   const f=j/count,next=j===count?base.x[i+1]:base.x[i]+base.sd[i]*f
+   if(!(next>x.at(-1)))return {error:'Check the range of sd values.'}
+   x.push(next)
+   t.push(base.t[i]+(base.t[i+1]-base.t[i])*f)
+   depth.push(start+l.d*f)
+   position.push((j===count?'After ':'Within ')+(i+1))
+  }
+ }
+ position[position.length-1]='Other face'
+ const sat=t.map(saturationPa),dry=x.map(s=>pi+(pe-pi)*s/x.at(-1))
+ const daily=diffusionRates({x,sat,pi,pe},[]).map(r=>r*86400*1000)
+ // Reconstruct the constrained line between active condensation planes.
+ const pressure=[pi]
+ let a=0
+ for(let b=1;b<x.length;b++){
+  if(!daily[b]&&b<x.length-1)continue
+  const end=b===x.length-1?pe:sat[b]
+  for(let i=a+1;i<b;i++)pressure.push(pressure[a]+(end-pressure[a])*(x[i]-x[a])/(x[b]-x[a]))
+  pressure.push(end)
+  a=b
+ }
+ return {x,t,depth,position,pi,pe,sat,dry,pressure,daily,total:daily.reduce((a,b)=>a+b,0)}
+}
+if(typeof module!=='undefined')module.exports.glaserPoint=glaserPoint

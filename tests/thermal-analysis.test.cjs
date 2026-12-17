@@ -66,3 +66,24 @@ test('timber requires separate diffusion data and steel has no generic U',()=>{
  p.layers[0].k=13
  assert.equal(calc(p).u,undefined)
 })
+test('Glaser point flux agrees with a single plane hand balance',()=>{
+ const v=calc.glaserPoint({...wall,rh:55,externalRH:85,layers:[
+  {d:12.5,value:.19,vapour:.125},{d:100,value:.034,vapour:.1},{d:12,value:.13,vapour:.96}]})
+ const j=v.depth.indexOf(112.5)
+ assert.equal(v.daily.filter(Boolean).length,1)
+ close(v.pressure[j],v.sat[j])
+ close(v.total,.01728*((v.pi-v.sat[j])/.225-(v.sat[j]-v.pe)/.96))
+ close(v.total,46.679,.0005)
+})
+test('Glaser subdivisions detect internal planes and conserve flux in either direction',()=>{
+ const p={...wall,rh:95,externalRH:95,layers:[{d:100,value:.04,vapour:1},{d:1,value:.2,vapour:.01}]}
+ const v=calc.glaserPoint(p)
+ assert.ok(v.daily.some((r,i)=>r>0&&v.position[i]==='Within 1'))
+ assert.ok(v.pressure.slice(1,-1).every((r,i)=>r<=v.sat[i+1]+1e-8))
+ const reverse=calc.glaserPoint({...p,si:p.se,se:p.si,inside:0,outside:20,layers:p.layers.slice().reverse()})
+ close(reverse.total,v.total)
+ const dry=calc.glaserPoint({...p,outside:20,rh:40})
+ close(dry.total,0)
+ dry.pressure.forEach((r,i)=>close(r,dry.dry[i]))
+ assert.ok(calc.glaserPoint({...wall,externalRH:null}).error)
+})

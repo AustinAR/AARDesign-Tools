@@ -33,8 +33,8 @@
     "intro": "Compare build-ups · Preliminary thermal design",
     "label": "Thermal Envelope",
     "title": "Thermal Envelope | U-value estimator and 3D construction builder | AARDesigns",
-    "description": "Build and compare two layered constructions in 3D. Check embodied carbon, U-values, vapour pressure and monthly condensation risk. Explore acoustic references and print reports.",
-    "version": "1.2 Alpha",
+    "description": "Build and compare two layered constructions in 3D. Check embodied carbon, U-values, Glaser point calculations and monthly condensation risk. Explore acoustic references and print reports.",
+    "version": "1.3 Alpha",
     "script": "/assets/thermal.js"
   },
   "converter": {
