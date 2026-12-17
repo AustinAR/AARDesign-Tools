@@ -43,14 +43,34 @@
 <section class="card" id="output"><div id="result">
 <div class="row"><h2>Ramp layout</h2><button id="print">Print layout</button></div>
 <div id="summary" aria-live="polite"></div>
-<button id="zoom" type="button" aria-pressed="false">Enlarge drawings</button>
-<div id="plan"></div>
-<div id="drawing"></div>
+<section id="views" aria-label="Ramp drawings">
+<div class="viewbar"><div role="group" aria-label="Camera presets">
+<button data-view="plan" aria-controls="orbit" aria-pressed="false">Plan</button>
+<button data-view="elevation" aria-controls="orbit" aria-pressed="false">Elevation</button>
+</div>
+<label class="check"><input form="site" id="dims" type="checkbox" checked> Dimensions</label>
+</div>
+<div id="plan" class="inactive"></div>
+<div id="drawing" class="inactive"></div>
+<div id="model">
+<canvas id="orbit" tabindex="0" aria-label="3D ramp" aria-describedby="orbitHelp"></canvas>
+<div id="measure" aria-live="polite"></div>
+<div class="modelTools">
+<button data-action="ArrowLeft" aria-label="Rotate left">↶</button>
+<button data-action="ArrowRight" aria-label="Rotate right">↷</button>
+<button data-action="-" aria-label="Zoom out">−</button>
+<button data-action="+" aria-label="Zoom in">+</button>
+<button data-action="Home">Reset view</button>
+<button data-action="context" aria-pressed="true">Surroundings</button>
+</div>
+<small id="orbitHelp">Drag from any view or use arrow keys to orbit. Pinch or use + and − to zoom. Pan with two fingers or Shift-drag.</small>
+</div>
+</section>
+<script defer src="/assets/ramp-model.js"></script>
 </div>
 <details id="advanced"><summary>Advanced options</summary>
 <label id="gapField" hidden>Gap between ramps (mm)<input form="site" id="gap" type="number" min="0" max="5000" value="50" disabled required></label>
 <label>Background<select form="site" id="scene"><optgroup label="External" id="outsideScenes"><option value="landscape">Landscape · limestone garden</option><option value="building">Urban · café terrace</option><option value="park">Village Green · picnic terrace</option></optgroup><optgroup label="Internal" id="insideScenes"><option value="atrium">Atrium · glazed lobby</option><option value="gallery">Gallery · timber floor</option></optgroup></select></label>
-<label class="check"><input form="site" id="dims" type="checkbox" checked> Show dimensions</label>
 </details>
 <div id="explanation"><p id="notes"></p>
 <details><summary>How was this calculated?</summary>

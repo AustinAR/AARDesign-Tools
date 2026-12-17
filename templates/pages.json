@@ -23,18 +23,7 @@
     "intro": "Accessible ramp layouts · England",
     "label": "The Shortest Ramp",
     "title": "The Shortest Ramp | Accessible ramp calculator · Part M England | AARDesigns",
-    "description": "Compare straight and switchback ramp lengths, gradients and landings for a given rise. View a dimensioned plan and elevation for dwelling approaches and non-domestic ramps.",
-    "version": "1.0",
-    "script": "/assets/ramp.js"
-  },
-  "ramp-alpha": {
-    "path": "ramp-alpha/index.html",
-    "assetKey": "ramp",
-    "heading": "The Shortest Ramp",
-    "intro": "Alpha v1.1 · Interactive 3D preview · England",
-    "label": "The Shortest Ramp · Alpha",
-    "title": "The Shortest Ramp v1.1 Alpha | 3D ramp calculator | AARDesigns",
-    "description": "Explore straight and switchback ramps in plan, elevation and interactive 3D with five architectural settings.",
+    "description": "Compare straight and switchback ramps for a change in level. Check gradients, lengths and landings in plan, elevation and interactive 3D.",
     "version": "1.1",
     "script": "/assets/ramp.js"
   },

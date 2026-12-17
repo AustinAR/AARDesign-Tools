@@ -51,3 +51,6 @@ for (const file of readdirSync('dist',{recursive:true})) {
 }
 writeFileSync('dist/_headers', Array.from(versions.values(),url =>
   url+'\n  Cache-Control: public, max-age=31536000, immutable\n').join('\n'));
+
+// Keep bookmarks from the ramp preview working after its release.
+writeFileSync('dist/_redirects','/ramp-alpha /ramp/ 301\n/ramp-alpha/ /ramp/ 301\n/ramp-alpha/index.html /ramp/ 301\n');
