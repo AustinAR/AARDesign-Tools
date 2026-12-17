@@ -420,7 +420,7 @@
   function orbit(dx,dy){
     if(!dx&&!dy)return;
     if(preset!=='3d')selectView('3d');
-    angle+=dx;
+    angle-=dx;
     // At either pole a drag in either direction can leave the preset.
     if(tilt===PI/2)dy=-Math.abs(dy);
     if(!tilt)dy=Math.abs(dy);
