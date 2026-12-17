@@ -18,7 +18,7 @@ small,#notes{color:var(--muted);font-size:14px}
 .stats{background:#146b70;color:white;padding:14px;border-radius:10px;flex-wrap:wrap;margin:12px 0}
 .stats strong{display:block;font-size:clamp(18px,2vw,24px)}
 .scroll,#drawing{overflow:auto}
-#drawing svg{display:block;width:100%;color:var(--ink)}
+#drawing .sheet>svg{display:block;width:100%;color:var(--ink)}
 table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
 td,th{text-align:right;padding:8px;border-bottom:1px solid #ccdadd;white-space:nowrap}
 td:first-child,th:first-child{text-align:left}
@@ -31,7 +31,7 @@ main :is(#site,#advanced) select{display:block;width:100%;margin-top:5px;padding
 #result td,#result th{padding:5px}
 #plan p,#drawing p{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-weight:650;margin:16px 0 6px}
 #plan span,#drawing span{color:var(--muted);font-weight:500}
-#plan svg,#drawing svg{display:block;width:100%;border-radius:9px;max-height:480px}
+#plan .sheet>svg,#drawing .sheet>svg{display:block;width:100%;border-radius:9px;max-height:480px}
 #drawing{margin-bottom:8px}
 @media print{#plan svg{max-height:300px}#drawing svg{max-height:160px}}
 #advanced{margin-bottom:16px}
@@ -39,7 +39,7 @@ main :is(#site,#advanced) select{display:block;width:100%;margin-top:5px;padding
 #plan .chain,#drawing .chain{border-radius:0;margin-top:2px}
 .viewport{overflow:auto;max-height:550px}
 .sheet{margin:auto;max-width:var(--normal)}
-#plan .sheet svg,#drawing .sheet svg{max-height:none}
+#plan .sheet>svg,#drawing .sheet>svg{max-height:none}
 .zoomed .sheet{width:var(--zoom);max-width:none}
 #zoom{font-size:14px}
 @media print{#zoom{display:none}.viewport{overflow:visible;max-height:none}.zoomed .sheet,.sheet{width:100%;max-width:calc(var(--normal)*.62)}}
