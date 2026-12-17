@@ -3,10 +3,10 @@
   const canvas=document.querySelector('#orbit'),ctx=canvas.getContext('2d');
   const {cos,sin,PI,min,max}=Math;
   let angle,tilt,zoom,panX,panY,context=true,mesh,light,frame,timer;
-  function reset(){angle=-.5;tilt=.7;zoom=1;panX=panY=0}
+  function reset(){angle=-.64;tilt=.62;zoom=1;panX=panY=0}
   reset();
   function build({pieces,L,D,height:H,width,turn,scene,endLeft,n}){
-    const faces=[],iron=0x243135,stone=0xe4dfd4,wood=0xb88455;
+    const faces=[],iron=0x283448,stone=0xf6e7cb,wood=0xd5884e;
     let seed=78;
     const random=()=> (seed=seed*16807%2147483647)/2147483647;
     function face(a,b,c,colour){
@@ -36,7 +36,7 @@
       }
     }
     pieces.forEach(({x,y,w,h,z,end,landing},i)=>{
-      box(x,y,-110,w,h,z+110,landing?0xe6dbca:0xf4f0e7,end-z);
+      box(x,y,-110,w,h,z+110,landing?0xead9bd:0xfff5df,end-z);
       if(!landing){
         for(const Y of [y+64,y+h-64]){
           rail(x,Y,z,x+w,Y,end);
@@ -62,7 +62,7 @@
     if(!context)return faces;
     const garden=scene==='landscape',park=scene==='park',cafe=scene==='building';
     const indoor=!garden&&!park&&!cafe,timber=scene==='gallery';
-    const floor=timber?0xd3ad86:indoor?0xd4dddc:cafe?0xd6cbb9:0x9cae70;
+    const floor=timber?0xe4ac79:indoor?0xa7c7ce:cafe?0xe7c6a4:0x94c46b;
     const pad=2800,back=-3950,right=L+pad,front=D+2350;
     const last=pieces.at(-1);
     const head=endLeft?L-last.x-last.w:last.x;
@@ -83,10 +83,13 @@
       }
     }
     function shrub(x,y,z,r){
-      crown(x,y,z+r*.45,r,r*.72,[0x667f47,0x8b994d,0x5e7857,0xaab766][Math.floor(random()*4)],6);
+      crown(x,y,z+r*.45,r,r*.72,[0x348978,0x65ad62,0x388567,0xb3d451][Math.floor(random()*4)],6);
     }
-    slab(-pad,back,-430,L+2*pad,front-back,310,0x93826e);
-    slab(-pad,back,-126,L+2*pad,front-back,110,floor);
+    // A dark recessed foot and a continuous edge give the model a cutaway base.
+    slab(-pad+110,back+110,-920,L+2*pad-220,front-back-220,300,0x22324b);
+    slab(-pad,back,-665,L+2*pad,front-back,430,indoor?0x51627d:0x956052);
+    slab(-pad,back,-238,L+2*pad,front-back,117,indoor?0x8497ac:cafe?0xb38464:0x508359);
+    slab(-pad,back,-121,L+2*pad,front-back,105,floor);
     // Continuous raised return along the back, with the upper path open to the last landing.
     slab(start,back,-110,right-start,-back-80,H+110,floor);
     const exit=head+last.w;
@@ -101,7 +104,10 @@
     box(-pad,first.y,-45,pad+first.x,first.h,45,stone);
     slab(exit,last.y,-110,right-exit,last.h,H+110,stone);
     if(indoor||cafe){
-      const spacing=timber?220:850;
+      const spacing=timber?360:970;
+      const trim=timber?0x764838:0x22405a;
+      slab(-pad,back-60,H+3100,L+2*pad,365,210,trim);
+      slab(-pad,back+150,H+2990,L+2*pad,95,110,0xffce86);
       for(let y=back+spacing;y<front;y+=spacing){
         slab(-pad,y,-16,L+2*pad,12,3,0x998f80);
         if(y< -175)slab(start,y,H,right-start,12,3,0x998f80);
@@ -112,17 +118,52 @@
       }
       for(let x=-pad;x<right;x+=2400){
         const w=min(2400,right-x);
-        slab(x,back,-90,w,150,H+3230,timber?0xf2e9db:cafe?0xc69775:0x547079);
+        slab(x,back,-90,w,150,H+3230,timber?0xffdfad:cafe?0xd77c56:0x37647d);
+        slab(x,back+145,0,125,118,H+3110,trim);
         if(w<700)continue;
         if(timber){
           slab(x+300,back+155,H+900,w-600,65,1490,wood);
           slab(x+345,back+220,H+945,w-690,20,1400,0xfff8ec);
-          if(w>1450)slab(x+520,back+242,H+1120,w-1040,16,1050,random()>.5?0x698d8b:0xc37650);
+          if(w>1450){
+            const warm=random()>.5;
+            slab(x+520,back+242,H+1120,w-1040,16,1050,warm?0x458e99:0xd86b51);
+            slab(x+w*.54,back+260,H+1650,265,12,265,0xffd269);
+            slab(x+520,back+275,H+1120,w-1040,15,290,0x34526b);
+            slab(x+w*.5-255,back+160,H+2610,510,270,100,trim);
+            slab(x+w*.5-215,back+210,H+2560,430,180,55,0xffe886);
+          }
         }else{
-          slab(x+85,back+151,H+70,w-170,35,2850,0xb5d2d7);
+          const sill=cafe?650:120;
+          slab(x+160,back+151,H+sill,w-270,35,2880-sill,cafe?0x43647b:0x76b4c9);
+          slab(x+140,back+178,H+sill-75,w-230,180,95,stone);
+          slab(x+160,back+190,H+2310,w-270,30,540,cafe?0xffc267:0xacdee4);
+          if(cafe && x+2000<start){
+            for(let j=0;j<8;j++){
+              const colour=j%2?0xffe6b5:0xb83434;
+              slab(x+80+j*280,back+220,H+2590,280,770,156,colour);
+              slab(x+80+j*280,back+920,H+2430,280,80,176,colour);
+            }
+            slab(x+365,back+215,H+135,1600,420,400,0x9e533a);
+            for(let j=0;j<5;j++)shrub(x+550+j*315,back+455,H+540,245);
+          }
           slab(x+w/2,back+185,H,54,50,2970,iron);
           slab(x,back+185,H+2240,w,55,55,iron);
         }
+      }
+    }
+    if(indoor){
+      // A reception console and a pair of tall potted plants frame the lower lobby.
+      const desk=min(2860,L*.38);
+      block(L*.5,D+1290,0,desk,740,780,timber?0x774637:0x30627a);
+      block(L*.5,D+1290,780,desk+105,830,100,stone);
+      block(L*.5,D+1010,880,115,135,320,iron);
+      block(L*.5,D+1040,1080,620,85,385,iron);
+      block(L*.5,D+1090,1110,545,20,312,0x71cbd1);
+      for(const x of [L*.5-desk*.5-560,L*.5+desk*.5+560]){
+        block(x,D+1270,0,560,560,590,0xcd7043);
+        block(x,D+1270,550,640,640,100,0xf69e65);
+        for(let j=-1;j<=1;j++)crown(x+165*j,D+1270,1010,225,640-175*Math.abs(j),
+          j===0?0x24765d:0x5ba053,5);
       }
     }
     if(indoor||park){
@@ -131,6 +172,8 @@
         for(let j=0;j<5;j++)block(x,-2110+j*120,H+440,1880,109,72,wood);
         if(park){
           block(x,-2880,H+735,1900,760,100,wood);
+          block(x-230,-2880,H+835,680,765,27,0xdc4e39);
+          block(x+380,-2920,H+835,160,160,290,0xffdd85);
           for(const dx of [-650,650])block(x+dx,-2880,H,120,490,740,wood);
         }else{
           block(x+1380,-2000,H,580,580,670,stone);
@@ -148,27 +191,60 @@
         }
         for(let j=0;j<10;j++){
           const point=a=>[endLeft?L-x-1230*cos(a):x+1230*cos(a),-1920+1230*sin(a),H+2070];
-          face(point((j+Number(endLeft))*PI/5),point((j+Number(!endLeft))*PI/5),[endLeft?L-x:x,-1920,H+2540],j%2?0xfff7df:0xdba570);
+          face(point((j+Number(endLeft))*PI/5),point((j+Number(!endLeft))*PI/5),[endLeft?L-x:x,-1920,H+2540],j%2?0xffedc0:0xe34c40);
         }
       }
     }
+    if(park){
+      // A little noticeboard stands back from the picnic terrace.
+      const sign=right-1550;
+      for(const dx of [-490,490])block(sign+dx,-995,H,112,140,1670,wood);
+      block(sign,-995,H+820,1320,180,860,wood);
+      block(sign,-898,H+895,1170,36,695,0x29575a);
+      block(sign-220,-862,H+1030,340,36,450,0xffecbb);
+      block(sign+206,-862,H+1140,350,36,265,0xe69345);
+      block(sign,-995,H+1660,1470,390,132,0x9a4536);
+    }
     if(!indoor){
-      const tx=-pad+min(3400,(start+pad)*.44);
-      const ground=park?H*max(0,1-(start-tx)/min(3600,start+pad)):0;
-      if(!cafe){
-        block(tx,-2050,0,330,330,2800+ground,0x785938);
-        for(let i=0;i<10;i++)crown(tx+720*sin(i*2),-2050+670*cos(i*2),ground+2650+random()*900,970,1080,i%2?0x83984e:0x9dab58);
+      const tx=-pad+max(1510,min(3400,(start+pad)*.44));
+      const ground=tx>=start?H:park?H*max(0,1-(start-tx)/min(3600,start+pad)):0;
+      // Tiered evergreen silhouettes and a broad deciduous canopy.
+      function pine(x,y,z,h){
+        block(x,y,z,210,210,h*.55,0x814338);
+        for(let k=0;k<3;k++){
+          const r=h*(.265-k*.046),base=z+h*(.17+.21*k);
+          const X=endLeft?L-x:x;
+          const point=a=>[X+r*cos(a),y+r*sin(a),base];
+          for(let j=0;j<7;j++)face(point(j*2*PI/7),point((j+1)*2*PI/7),
+            [X,y,base+h*.46],[0x196456,0x23836b,0x49a977][k]);
+        }
       }
-      for(let x=-1400;x<L+1000;x+=520){
+      if(!cafe){
+        block(tx,-2050,0,380,380,2870+ground,0x844635);
+        for(let i=0;i<6;i++)crown(tx+765*sin(i*PI/3),-2050+710*cos(i*PI/3),
+          ground+2650+random()*470,925,1020,i%2?0xf5ac39:0xe78331,7);
+        crown(tx,-2050,ground+3580,1190,1100,0xffbf45,7);
+        pine(right-1010,-2800,H,3030);
+        pine(right-2040,-3030,H,2010);
+        if(garden&&start-tx>3900)pine(tx+2410,-2920,0,2660);
+      }
+      // Bollards sit beside the paths, outside the ramp footprint.
+      for(const [x,y,z] of [[right-785,-640,H],[-pad+625,D+830,0]]){
+        block(x,y,z,320,320,150,iron);
+        block(x,y,z+140,195,195,670,iron);
+        block(x,y,z+805,234,234,225,0xffde80);
+        block(x,y,z+1030,280,280,95,iron);
+      }
+      for(let x=-1400;x<L+1000;x+=665){
         if(sin(x/1160)<-.22)continue;
-        if(cafe)block(x,D+1460,0,525,920,310,0x82624a);
+        if(cafe)block(x,D+1460,0,670,920,370,0xaa593d);
         shrub(x,D+1370+random()*240,cafe?310:0,330+random()*210);
-        if(!cafe)for(let k=0;k<5;k++)
-          crown(x+random()*400,D+1740+random()*220,190+random()*110,82,105,k%2?0xf2df93:0xa090ba,4);
+        if(!cafe)for(let k=0;k<3;k++)
+          crown(x+random()*400,D+1740+random()*220,190+random()*110,115,136,k%2?0xffea92:0xe35e66,4);
         if(!park&&(garden||x<start-480))shrub(x,-3020,x>start?H:0,430+random()*330);
       }
       if(garden)for(let x=start+400;x<right-450;x+=690){
-        crown(x,-1540+random()*450,H+210,535,300+random()*330,0xb3ad9c,6);
+        crown(x,-1540+random()*450,H+210,535,300+random()*330,0xa09e94,6);
         shrub(x,-2020,H,520);
       }
     }
@@ -189,7 +265,7 @@
       const d=v*x+u*y;
       return [ox+k*(u*x-v*y),oy+k*(s*d-c*z),c*d+s*z];
     }
-    return {depth,point,w,h,k};
+    return {depth,point,w,h,k,oy,c,s};
   }
   function render(view,pixels){
     const {point,depth,w,h}=view;
@@ -208,14 +284,19 @@
         for(let i=left;i<=right;i++,u+=du,v+=dv){
           if(u<0||v<0||u+v>1)continue;
           const index=j*w+i,d=z+u*(Z-z)+v*(r-z);
-          if(d<depth[index])continue;
+          // Let later trim win on flush surfaces despite Float32 depth rounding.
+          if(d<depth[index]-.03)continue;
           depth[index]=d;
           if(!pixels)continue;
           const m=1-u-v;
           const sx=Math.round(m*A[0]+u*B[0]+v*C[0]),sy=Math.round(m*A[1]+u*B[1]+v*C[1]);
-          const lit=light.depth[sy*light.w+sx]-(m*A[2]+u*B[2]+v*C[2])>1.6/light.k ? .76 : 1;
+          const shadow=light.depth[sy*light.w+sx]-(m*A[2]+u*B[2]+v*C[2])>1.6/light.k;
           const k=index*4;
-          pixels[k]=tri[3]*lit;pixels[k+1]=tri[4]*lit;pixels[k+2]=tri[5]*lit;pixels[k+3]=255;
+          // Warm key light and cool fill keep the cast shadows readable.
+          pixels[k]=shadow?tri[3]*.56+8:tri[3];
+          pixels[k+1]=shadow?tri[4]*.66+9:tri[4];
+          pixels[k+2]=shadow?tri[5]*.76+16:tri[5];
+          pixels[k+3]=255;
         }
       }
     }
@@ -231,7 +312,37 @@
     const ratio=min(moving?.85:2,(moving?850:2000)/w);
     canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio);
     const bitmap=ctx.createImageData(canvas.width,canvas.height);
-    render(project(canvas.width,canvas.height,angle,tilt,zoom,panX,panY),bitmap.data);
+    const view=project(canvas.width,canvas.height,angle,tilt,zoom,panX,panY);
+    render(view,bitmap.data);
+    if(!moving){
+      // A short contact shadow at corners and a diffuse shadow under the plinth.
+      const {depth,w,h,k}=view,rgba=bitmap.data;
+      const r=max(2,Math.round(min(12,105*k)));
+      const offsets=[-r,r,-r*w,r*w];
+      for(let i=w*r;i<depth.length-w*r;i++){
+        const z=depth[i],j=i*4;
+        if(z===-Infinity){
+          let alpha=0;
+          for(let dy=1;dy<=7;dy++){
+            const sample=i-dy*r*w;
+            if(depth[sample]>-Infinity){
+              const zWorld=depth[sample]*view.s-(Math.floor(sample/w)-view.oy)*view.c/k;
+              if(zWorld<0)alpha+=(8-dy)*4;
+            }
+          }
+          rgba[j]=6;rgba[j+1]=17;rgba[j+2]=33;rgba[j+3]=alpha;
+        }else{
+          let occlusion=0;
+          for(const offset of offsets){
+            const gap=(depth[i+offset]-z)*k/r;
+            if(gap>1.6 && gap<11)occlusion+=.09;
+          }
+          if(occlusion){
+            rgba[j]*=1-occlusion;rgba[j+1]*=1-occlusion;rgba[j+2]*=1-.72*occlusion;
+          }
+        }
+      }
+    }
     ctx.putImageData(bitmap,0,0);
   }
   function request(moving=false){
