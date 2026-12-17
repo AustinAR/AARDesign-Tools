@@ -5,7 +5,7 @@
     "intro": "I’m Austin, an architectural designer. I vibe-coded these free browser tools to help with everyday tasks at work. Have an idea for a tool that would make your job easier? Email <a href=\"mailto:tools@aardesigns.co.uk\">tools@aardesigns.co.uk</a>.",
     "label": "Tools",
     "title": "Architecture and construction tools | AARDesigns",
-    "description": "Free architectural tools for comparing accessible ramp layouts and estimating automatic opening vent free areas."
+    "description": "Free architectural tools for drawing scales, measurements, slopes, accessible ramps, ventilation and thermal design."
   },
   "aov": {
     "path": "aov/index.html",
@@ -36,5 +36,15 @@
     "description": "Build and compare two layered constructions in 3D. Estimate plane U-values and indoor surface temperatures, and save editable JSON files.",
     "version": "1",
     "script": "/assets/thermal.js"
+  },
+  "converter": {
+    "path": "converter/index.html",
+    "heading": "The Architectural Converter",
+    "intro": "Conversions for drawings and site work",
+    "label": "Converter",
+    "title": "Architectural converter | AARDesigns",
+    "description": "Convert drawing scales, paper sizes, metric and imperial measurements, slopes and levels.",
+    "version": "1.0",
+    "script": "/assets/converter.js"
   }
 }
