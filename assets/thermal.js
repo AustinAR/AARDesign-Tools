@@ -30,9 +30,10 @@ function render(){
  <div class="fields"><label>Material<select id="material">${library.map(([n],i)=>`<option value="${i}" ${i===l.k?'selected':''}>${n}</option>`).join('')}</select></label>
  ${field('Label','name',l,'text')}</div>
  <div class="fields">${field('Depth mm','d',l)}<label>Property<select id="property"><option>λ · W/mK</option><option ${l.fixed?'selected':''}>R · m²K/W</option></select></label>${field(l.fixed?'Resistance':'Conductivity','value',l)}</div>
- <small id="origin"></small><p id="solve"></p>`
+ <small id="origin"></small>
+ ${l.frame!==undefined?fields(l,[['Timber area %','frame'],['Timber λ W/mK','timber']])+btn('Remove framing','unframe'):!l.fixed&&!p.layers.some(v=>v.frame!==undefined)?btn('Add timber bridging','frame'):''}<p id="solve"></p>`
  $('material').onchange=e=>{p.layers[idx]=layer(+e.target.value);render()}
- $('property').onchange=e=>{l.fixed=!!e.target.selectedIndex;l.value=null;render()}
+ $('property').onchange=e=>{l.fixed=!!e.target.selectedIndex;delete l.frame;delete l.timber;l.value=null;render()}
  $('climate').innerHTML=fields(p,[['Inside °C','inside'],['Other side °C','outside'],['Inside RH %','rh'],['Rsi m²K/W','si'],['Rse m²K/W','se']])
  $('sound').innerHTML=fields(p,[['System ID / source','source','text'],['Rw dB','rw']])+btn('Record for this build-up','record')+'<p id="evidence"></p>'
  controls();update()
@@ -47,23 +48,30 @@ function update(){
  for(const [key,off] of Object.entries({up:idx===0,down:idx===p.layers.length-1,remove:p.layers.length===1,dup:p.layers.length===50}))$('editor').querySelector('[data-action="'+key+'"]').disabled=off
  $('add').disabled=p.layers.length===50
  $('origin').textContent=l.value===null?'Enter a documented property.':l.k>=6||l.name!==a.name||l.value!==a.value||l.fixed!==a.fixed?'User-defined property':l.k===5?'Example R for a 50 mm unventilated wall cavity only.':'Indicative · SEAI NEAP example 1'
- $('layers').innerHTML=p.layers.map((b,i)=>`<button class="layer" aria-pressed="${idx===i}" data-action="layer${i}"><i style="background:${library[b.k][3]}"></i><span>${i+1} · ${esc(b.name)}</span><span>${b.d??'—'} mm</span><small>R ${r.rs?.[i].toFixed(3)??'—'}</small></button>`).join('')
+ $('layers').innerHTML=p.layers.map((b,i)=>`<button class="layer" aria-pressed="${idx===i}" data-action="layer${i}"><i style="background:${library[b.k][3]}"></i><span>${i+1} · ${esc(b.name)}${b.frame!==undefined?' · framed':''}</span><span>${b.d??'—'} mm</span><small>R ${r.rs?.[i].toFixed(3)??'—'}</small></button>`).join('')
  $('evidence').innerHTML=rating(p)
  const notes=[]
+ const frame=p.layers.find(v=>v.frame!==undefined)
+ if(frame){
+  notes.push('One repeating timber layer · '+(frame.frame??'—')+'% at λ '+(frame.timber??'—')+'. Check the fraction including additional framing. Drawing and temperature line show the clear path.')
+  if(r.u)notes.push('R upper '+r.upper.toFixed(3)+' · lower '+r.lower.toFixed(3)+' m²K/W. Clear U '+(1/r.plain).toFixed(3)+' W/m²K. Timber path inside face '+r.timberFace.toFixed(1)+' °C (1D estimate).')
+  else notes.push(r.outsideScope?'Resistance limits too far apart for this estimate.':'Check one λ layer only, 0 < timber area < 100% and positive timber λ.')
+ }
  if(!r.u)notes.push('Enter positive depths, properties, target and surface resistances. Use −60 to 60 °C and RH above 0 through 100%.')
  if(p.layers.some((b,i)=>b.k===7&&i>p.layers.findIndex(v=>v.k===1)&&p.layers.some(v=>v.k===1)))notes.push('Vapour control sits beyond insulation. Check the moisture strategy.')
  if(p.layers.some(b=>b.k===5&&(b.d!==50||p.type!==0)&&b.value===.18&&b.fixed))notes.push('Example cavity R retained outside its original conditions. Replace with a documented value before using this estimate.')
  if(p.layers.some(b=>b.k===5))notes.push('Confirm cavity orientation, resistance and ventilation. Ventilated cavities are unsupported.')
- if(p.layers.some(b=>b.k===1))notes.push('Check studs, ties and joists for cold bridges. Insulation is treated as continuous.')
+ if(!frame&&p.layers.some(b=>b.k===1))notes.push('Check studs, ties and joists for cold bridges. Insulation is treated as continuous.')
  if(p.type===1||p.type===2)notes.push('Roof sketch only. Check ventilation, water protection and vapour control.')
- if(r.u&&r.temperatures[0]<=r.dew)notes.unshift('Potential internal surface condensation at these conditions.')
+ if(r.u&&Math.min(r.temperatures[0],r.timberFace??Infinity)<=r.dew)notes.unshift('Potential internal surface condensation at these conditions.')
  $('warnings').innerHTML=notes.map(n=>'<p>'+n+'</p>').join('')
  $('metrics').innerHTML=r.u?[[r.u.toFixed(3),'W/m²K · '+(r.u<=p.target?'Within target':'Above target')],[+r.thickness.toFixed(2),'mm overall'],[r.temperatures[0].toFixed(1)+'°','Inside face °C'],[r.dew.toFixed(1)+'°','Room dew point °C']].map(([n,t])=>`<div><b>${n}</b><small>${t}</small></div>`).join(''):'Result unavailable'
- $('solve').textContent=r.u&&!l.fixed?'To reach target with this layer alone, allow '+Math.max(0,Math.ceil((1/p.target-r.R+r.rs[idx])*l.value*1000-1e-8))+' mm total at the entered λ.':''
+ const depth=requiredDepth(p,idx)
+ $('solve').textContent=!r.u||l.fixed?'':depth===null?'No supported solution up to 1,000 mm.':'Target thickness for this layer · '+depth+' mm (whole mm, minimum 1).'
  $('compare').setAttribute('aria-pressed',compare)
  $('comparison').innerHTML=compare?projects.map((o,i)=>{
  const v=envelopeResult(o)
- return `<article><strong>${i?'B':'A'} · ${esc(o.name)}</strong>${draw(o,'Section',i?'b':'a')}${v.u?`<b>${v.u.toFixed(3)} W/m²K · ${+v.thickness.toFixed(2)} mm</b><br>R ${v.R.toFixed(3)} · Target ${o.target}<br>Inside face ${v.temperatures[0].toFixed(1)} °C`:'Incomplete'}<br>${rating(o)}<br>${o.layers.map(b=>esc(b.name)+' '+(b.d??'—')+' mm').join(' / ')}</article>`
+ return `<article><strong>${i?'B':'A'} · ${esc(o.name)}</strong>${draw(o,'Section',i?'b':'a')}${v.u?`<b>${v.u.toFixed(3)} W/m²K · ${+v.thickness.toFixed(2)} mm</b><br>R ${v.R.toFixed(3)} · Target ${o.target}<br>Inside face ${v.temperatures[0].toFixed(1)} °C`:'Incomplete'}<br>${rating(o)}<br>${o.layers.map(b=>esc(b.name)+(b.frame!=null?' ('+b.frame+'% timber)':'')+' '+(b.d??'—')+' mm').join(' / ')}</article>`
  }).join(''):''
  paint()
 }
@@ -148,8 +156,10 @@ $('te').addEventListener('click',e=>{
  else if(a==='copy'){if(confirm('Replace the other option with this build-up?'))projects[1-active]=structuredClone(p)}
  else if(a.startsWith('layer'))idx=+a.slice(5)
  else if(a==='remove'&&ls.length>1){ls.splice(idx,1);idx=Math.min(idx,ls.length-1)}
- else if(a==='dup'&&ls.length<50){ls.splice(idx+1,0,structuredClone(ls[idx]));idx++}
+ else if(a==='dup'&&ls.length<50){const copy=structuredClone(ls[idx]);delete copy.frame;delete copy.timber;ls.splice(idx+1,0,copy);idx++}
  else if(a==='up'||a==='down'){const j=idx+(a==='up'?-1:1);if(ls[j]){[ls[idx],ls[j]]=[ls[j],ls[idx]];idx=j}}
+ else if(a==='frame'){ls[idx].frame=15;ls[idx].timber=.13}
+ else if(a==='unframe'){delete ls[idx].frame;delete ls[idx].timber}
  else if(a==='record')p.signature=sig(p)
  else if(a==='reset'){angle=34;tilt=24;gap=25}
  else if(['Plan','Section','3D','Temperature'].includes(a))mode=a
@@ -189,7 +199,7 @@ $('file').onchange=async e=>{
  if(file.size>1000000)throw Error()
  const data=JSON.parse(await file.text())
  if(data.version!==1||!Array.isArray(data.projects)||data.projects.length!==2||!data.projects.every(p=>
- Number.isInteger(p.type)&&types[p.type]&&[p.name,p.source,p.signature].every(str)&&[p.si,p.se,p.inside,p.outside,p.target,p.rh,p.rw].every(num)&&Array.isArray(p.layers)&&p.layers.length&&p.layers.length<=50&&p.layers.every(l=>Number.isInteger(l.k)&&library[l.k]&&str(l.name)&&num(l.d)&&num(l.value)&&typeof l.fixed==='boolean')))throw Error()
+ Number.isInteger(p.type)&&types[p.type]&&[p.name,p.source,p.signature].every(str)&&[p.si,p.se,p.inside,p.outside,p.target,p.rh,p.rw].every(num)&&Array.isArray(p.layers)&&p.layers.length&&p.layers.length<=50&&p.layers.every(l=>Number.isInteger(l.k)&&library[l.k]&&str(l.name)&&num(l.d)&&num(l.value)&&typeof l.fixed==='boolean'&&(l.frame===undefined||(num(l.frame)&&num(l.timber))))))throw Error()
  if(!confirm('Replace both current options with this file?'))return
  projects=data.projects;active=idx=0;render();$('message').textContent='Opened both options. Check imported values and references.'
  }catch{$('message').textContent='Unable to open this file. Choose a Thermal Envelope v1 JSON project under 1 MB.'}
