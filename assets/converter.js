@@ -140,24 +140,25 @@
     5000, 10000,
   ];
   function collage(s) {
+    const tile = (i, style = "") =>
+      `<button type="button" data-tile="${i}" aria-pressed="${[s.sheet, s.to].includes(i)}" style="${style}">${s.series}${i}</button>`;
     let x = 0,
       y = 0,
-      w = 280,
-      h = 396,
+      w = 100,
+      h = 100,
       out = "";
     for (let i = 1; i <= 10; i++) {
-      let a = w,
-        b = h;
-      {
-        if (w > h) a = w = w / 2;
-        else b = h = h / 2;
-      }
-      const selected = [s.sheet, s.to].includes(i);
-      out += `<rect x="${x}" y="${y}" width="${a}" height="${b}" fill="var(--sea)" fill-opacity="${selected ? 0.33 : 0.04}" stroke="currentColor"/><text x="${x + a / 2}" y="${y + b / 2}" font-size="${Math.min(30, b * 0.54, a * 0.55)}">A${i}</text>`;
-      if (a > b) y += b;
-      else x += a;
+      const splitWidth = Boolean(s.land) === (i % 2 === 1);
+      if (splitWidth) w /= 2;
+      else h /= 2;
+      out += tile(
+        i,
+        `left:${x}%;top:${y}%;width:${w}%;height:${h}%;font-size:${Math.max(9, 23 - i * 2)}px`,
+      );
+      if (splitWidth) x += w;
+      else y += h;
     }
-    return `<svg viewBox="-2 -32 284 431" aria-label="A0 sheet divided into A-series sizes" role="img" fill="currentColor" text-anchor="middle" dominant-baseline="central"><text x="140" y="-18" font-size="20">A0</text>${out}<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" stroke="currentColor"/></svg>`;
+    return `<div class="collage">${tile(0)}<div class="tiles" style="aspect-ratio:${s.land ? "396/280" : "280/396"}">${out}</div></div>`;
   }
   function fraction(x) {
     const sign = x < 0 ? "−" : "",
@@ -208,6 +209,8 @@
       actual: 2400,
       target: 100,
       lock: "ratio",
+      series: "A",
+      next: "sheet",
       sheet: 3,
       to: 4,
       ppi: 300,
@@ -377,19 +380,47 @@
 
     return `<svg class="drawing" viewBox="0 0 440 190" aria-hidden="true">${body}</svg>`;
   }
-  const sheets = [
-    [841, 1189],
-    [594, 841],
-    [420, 594],
-    [297, 420],
-    [210, 297],
-    [148, 210],
-    [105, 148],
-    [74, 105],
-    [52, 74],
-    [37, 52],
-    [26, 37],
-  ];
+  const formats = {
+    B: [
+      [1000, 1414],
+      [707, 1000],
+      [500, 707],
+      [353, 500],
+      [250, 353],
+      [176, 250],
+      [125, 176],
+      [88, 125],
+      [62, 88],
+      [44, 62],
+      [31, 44],
+    ],
+    C: [
+      [917, 1297],
+      [648, 917],
+      [458, 648],
+      [324, 458],
+      [229, 324],
+      [162, 229],
+      [114, 162],
+      [81, 114],
+      [57, 81],
+      [40, 57],
+      [28, 40],
+    ],
+    A: [
+      [841, 1189],
+      [594, 841],
+      [420, 594],
+      [297, 420],
+      [210, 297],
+      [148, 210],
+      [105, 148],
+      [74, 105],
+      [52, 74],
+      [37, 52],
+      [26, 37],
+    ],
+  };
   const groups = (html) => '<div class="fields">' + html + "</div>";
   const choice = (k, options, active) =>
     '<div class="switch">' +
@@ -481,10 +512,9 @@
           datum(v.start + (v.end - v.start) * t),
         ];
       });
-      main +=
-        field("divisions", "Equal divisions · 1–500") +
-        table(["Point", "Run (mm)", "Δ (mm)", "Level (m)"], rows);
       more =
+        field("divisions", "Equal divisions · 1–500") +
+        table(["Point", "Run (mm)", "Δ (mm)", "Level (m)"], rows) +
         field("radians", "Radians") +
         "<p>Height changes are measured from the start. Levels are displayed to three decimal places.</p>";
     }
@@ -507,10 +537,10 @@
     }
 
     if (id === "scales") {
-      const scales = standard,
+      const sheets = formats[s.series],
         factor = 2 ** ((s.sheet - s.to) / 2);
       const select = (k, title) =>
-        `<label>${title} <select data-sheet="${k}">${sheets.map((a, i) => `<option value="${i}" ${i === s[k] ? "selected" : ""}>A${i}</option>`).join("")}</select></label>`;
+        `<label>${title} <select data-sheet="${k}">${sheets.map((a, i) => `<option value="${i}" ${i === s[k] ? "selected" : ""}>${s.series}${i}</option>`).join("")}</select></label>`;
       const [w, h] = s.land ? [...sheets[s.sheet]].reverse() : sheets[s.sheet];
       const paper = s.page === 1;
       const switcher = choice(
@@ -518,20 +548,22 @@
         ["Drawing scales", "Print & paper"],
         paper ? 1 : 0,
       );
-      const presets = `<label class="standard">Standard scale <select data-standard><option value="">Custom</option>${standard.map((n) => `<option value="${n}" ${s.ratio === n ? "selected" : ""}>1:${n}</option>`).join("")}</select></label>`;
+      const presets = paper
+        ? `<label class="standard">Paper standard<select data-series>${["A", "B", "C"].map((l) => `<option value="${l}" ${l === s.series ? "selected" : ""}>${l} series${l === "C" ? " · envelopes" : ""}</option>`).join("")}</select></label>`
+        : `<label class="standard">Standard scale <select data-standard><option value="">Custom</option>${standard.map((n) => `<option value="${n}" ${s.ratio === n ? "selected" : ""}>1:${n}</option>`).join("")}</select></label>`;
 
       main =
         switcher + groups(presets + field("ratio", "Scale · 1 to", "", true));
       if (!paper) {
         main +=
           groups(
-            field("paper", "On paper", "mm", true) +
-              field("actual", "Actual size", "mm", true),
+            field("paper", "Scaled size", "mm", true) +
+              field("actual", "Real-world size", "mm", true),
           ) +
           "<p>Lock a measurement to find an unknown scale.</p>" +
           "<h3>Same dimension at other scales</h3>" +
           table(
-            ["Scale", "On paper", "Print at"],
+            ["Scale", "Scaled size", "Print at"],
             standard.map((n) => [
               `<button data-scale="${n}">1:${n}</button>`,
               fmt(v.actual / n) + " mm",
@@ -547,14 +579,14 @@
         const [tw, th] = s.land ? [...sheets[s.to]].reverse() : sheets[s.to];
         main +=
           choice("land", ["Portrait", "Landscape"], s.land) +
-          `<div class="papergrid">${collage(s)}<div>${select("sheet", "Sheet 1")}<p>${w} × ${h} mm</p>${select("to", "Sheet 2")}<p>${tw} × ${th} mm</p></div></div>` +
+          `<p aria-live="polite">Tap the diagram to set sheet ${s.next === "sheet" ? 1 : 2}. Each tap switches to the other sheet.</p><div class="papergrid">${collage(s)}<div>${select("sheet", "Sheet 1")}<p>${w} × ${h} mm</p>${select("to", "Sheet 2")}<p>${tw} × ${th} mm</p></div></div>` +
           table(
             ["Resize", "Print at", "New scale"],
             [
               [s.sheet, s.to, factor],
               [s.to, s.sheet, 1 / factor],
             ].map(([a, b, f]) => [
-              "A" + a + " → A" + b,
+              s.series + a + " → " + s.series + b,
               fmt(f * 100, 3) + "%",
               "1:" + fmt(s.ratio / f),
             ]),
@@ -573,7 +605,7 @@
           table(
             ["Sheet", "Dimensions (mm)"],
             sheets.map(([a, b], i) => [
-              "A" + i,
+              s.series + i,
               s.land ? b + " × " + a : a + " × " + b,
             ]),
           );
@@ -654,6 +686,15 @@
     const d = el.dataset,
       id = el.closest("section")?.id,
       s = state[id];
+    if (d.tile !== undefined) {
+      s[s.next] = Number(d.tile);
+      s.next = s.next === "sheet" ? "to" : "sheet";
+      render(id);
+      $(id)
+        .querySelector('[data-tile="' + d.tile + '"]')
+        .focus({ preventScroll: true });
+      return;
+    }
     if (d.close) {
       active = active.includes(d.close)
         ? active.filter((k) => k !== d.close)
@@ -733,11 +774,22 @@
       } else $("scales-ratio").focus();
       return;
     }
+    if (e.target.hasAttribute("data-series")) {
+      state.scales.series = e.target.value;
+      state.scales.next = "sheet";
+      render("scales");
+      $("scales").querySelector("[data-series]").focus({ preventScroll: true });
+      return;
+    }
     const k = e.target.dataset.sheet;
     if (k) {
       const id = e.target.closest("section").id;
       state[id][k] = +e.target.value;
+      state[id].next = k === "sheet" ? "to" : "sheet";
       render(id);
+      $(id)
+        .querySelector('[data-sheet="' + k + '"]')
+        .focus({ preventScroll: true });
     }
   };
   root.onfocusin = (e) => {
