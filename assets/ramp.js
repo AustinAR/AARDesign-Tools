@@ -507,18 +507,11 @@
     select(best);
   }
   document.querySelector('a[href="#method"]').onclick=()=>el('method').open=true;
-  const views=document.querySelectorAll('.viewbar [aria-controls]');
-  for(const button of views) button.onclick=()=>{
-    for(const item of views){
-      item.setAttribute('aria-pressed',item===button);
-      el(item.getAttribute('aria-controls')).classList.toggle('inactive',item!==button);
-    }
-    el('zoom').hidden=!el('model').classList.contains('inactive');
-  };
-  el('zoom').onclick=()=>{
+  const enlarge=el('zoom');
+  if(enlarge) enlarge.onclick=()=>{
     const zoom=el('result').classList.toggle('zoomed');
-    el('zoom').setAttribute('aria-pressed',zoom);
-    el('zoom').textContent=(zoom?'Fit':'Enlarge')+(views.length?'':' drawings');
+    enlarge.setAttribute('aria-pressed',zoom);
+    enlarge.textContent=zoom?'Fit drawings':'Enlarge drawings';
   };
   el('site').oninput=e=>{
     if(e.target.id==='scene'||e.target.id==='dims'){

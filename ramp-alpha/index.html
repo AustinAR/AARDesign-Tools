@@ -44,16 +44,16 @@
 <div class="row"><h2>Ramp layout</h2><button id="print">Print layout</button></div>
 <div id="summary" aria-live="polite"></div>
 <section id="views" aria-label="Ramp drawings">
-<div class="viewbar"><div role="group" aria-label="Drawing view">
-<button aria-controls="plan" aria-pressed="true">Plan</button>
-<button aria-controls="drawing" aria-pressed="false">Elevation</button>
-<button aria-controls="model" aria-pressed="false">3D</button>
-</div>
-<button id="zoom" type="button" aria-pressed="false">Enlarge</button></div>
-<div id="plan"></div>
+<div class="viewbar"><div role="group" aria-label="Camera presets">
+<button data-view="plan" aria-controls="orbit" aria-pressed="false">Plan</button>
+<button data-view="elevation" aria-controls="orbit" aria-pressed="false">Elevation</button>
+<button data-view="3d" aria-controls="orbit" aria-pressed="true">3D</button>
+</div></div>
+<div id="plan" class="inactive"></div>
 <div id="drawing" class="inactive"></div>
-<div id="model" class="inactive">
+<div id="model">
 <canvas id="orbit" tabindex="0" aria-label="3D ramp" aria-describedby="orbitHelp"></canvas>
+<div id="measure" aria-live="polite"></div>
 <div class="modelTools">
 <button data-action="ArrowLeft" aria-label="Rotate left">↶</button>
 <button data-action="ArrowRight" aria-label="Rotate right">↷</button>

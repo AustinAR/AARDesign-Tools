@@ -67,3 +67,7 @@ main [hidden]{display:none!important}#visibility .check{margin-bottom:4px}:is(#s
 .modelTools{margin-bottom:8px}
 #views .modelTools button:nth-child(-n+4){font-size:20px;line-height:1}
 @media print{#views .viewbar,#model{display:none}}
+#measure{font-size:14px;color:var(--muted);margin-bottom:10px;overflow-wrap:anywhere}
+#orbit:is([data-view=plan],[data-view=elevation]){background:#edf3f6}
+#orbit[data-view=plan]{height:clamp(230px,33vw,360px)}
+#orbit[data-view=elevation]{height:clamp(185px,25vw,285px)}
