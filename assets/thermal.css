@@ -36,3 +36,25 @@ header .title-copy{width:auto}
 #te #file[hidden]{display:none}
 #te #editor .bar>div{max-width:100%}
 #te #editor button{font-size:13px}
+
+
+#te .sheet{overflow:auto;border:1px solid var(--line);border-radius:8px}
+#te .sheet table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+#te .sheet :is(th,td){padding:8px 6px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+#te .sheet th:first-child{text-align:left;white-space:normal;overflow-wrap:anywhere;min-width:7em}
+#te .sheet thead,#te .sheet tbody tr:nth-child(even){background:var(--highlight)}
+#te #schedule p{font-size:14px}
+#te #drawing text{pointer-events:none}
+#te .workspace>*{min-width:0;overflow-wrap:anywhere}
+@media print{
+ #te:has(#thermal-report article) .workspace,#te:has(#thermal-report article) #comparison,#te:has(#thermal-report article) #message{display:none!important}
+ #te #thermal-report[hidden]{display:block!important}
+ #te{width:100%;margin:0;color:#172c38;font-size:10pt}
+ #thermal-report article{overflow-wrap:anywhere}
+ #thermal-report article+article{break-before:page}
+ #thermal-report svg{width:76mm;margin:auto}
+ #te .sheet{overflow:visible}
+ #te .sheet tr{break-inside:avoid}
+ #te .sheet :is(th,td){padding:4px;white-space:normal;overflow-wrap:anywhere}
+ #thermal-report p{margin:6pt 0}
+}
