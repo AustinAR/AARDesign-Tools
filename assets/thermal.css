@@ -58,3 +58,40 @@ header .title-copy{width:auto}
  #te .sheet :is(th,td){padding:4px;white-space:normal;overflow-wrap:anywhere}
  #thermal-report p{margin:6pt 0}
 }
+#te #drawing{margin-bottom:0;overflow:hidden}
+#te #drawing svg{touch-action:none;cursor:grab}
+#te #drawing svg:active{cursor:grabbing}
+#te #model-key{text-align:center;color:var(--muted);font-size:14px;padding:10px 0}
+#te #model-key strong{color:var(--ink)}
+#te .path-key,#te .scale-key{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px;margin:6px auto;max-width:390px;font-variant-numeric:tabular-nums}
+#te .scale-key i{height:6px;background:linear-gradient(90deg,#225eb8,#1d9a95,#dd4e26);flex:1;border-radius:4px}
+#te #controls{padding-top:10px}
+#te #controls input{padding:0}
+#te .workspace section{min-width:0}
+@media(max-width:520px){
+ #te .layer{grid-template-columns:15px minmax(0,1fr) auto;gap:5px}
+ #te .layer small{grid-column:3}
+ #te .layer i,#te .layer span:first-of-type{grid-row:span 2}
+ #te #comparison:not(:empty){grid-template-columns:1fr}
+ #te #comparison svg{max-height:160px}
+}
+@media print{
+ @page{size:A4;margin:13mm}
+ #te .print-pair{display:grid;grid-template-columns:1fr 1fr;gap:5mm;break-inside:avoid;margin:3mm 0}
+ #te .print-pair figure{margin:0;border:1px solid #bfced4;border-radius:2mm;padding:2mm;min-width:0}
+ #te .print-pair svg{width:100%;height:auto}
+ #te .print-pair figcaption{text-align:center;font-size:9pt;font-weight:600}
+ #te #thermal-report{color:#173747;--highlight:#eef5f6;--line:#bbcdd3;print-color-adjust:exact}
+ #te #thermal-report small{color:#354c58}
+ #te #thermal-report :is(th,td){font-size:9pt}
+ #te #thermal-report h2{break-after:avoid}
+ #te #thermal-report .sheet{border:0}
+ #te #thermal-report article{line-height:1.3}
+ #te #thermal-report p{margin:4pt 0}
+ #te>p,body:has(#thermal-report article) header{display:none}
+}
+@media print{
+ #te .report-head{display:flex;justify-content:space-between;border-bottom:1.5pt solid #147677;padding-bottom:2mm;color:#126264;margin-bottom:3mm}
+ #te .report-head b{letter-spacing:.3pt}
+ #te #thermal-report article>p:last-child{border-top:1pt solid #bbcdd3;margin-top:3mm;padding-top:2mm}
+}
