@@ -1,0 +1,21 @@
+<noscript>Enable JavaScript to edit constructions.</noscript>
+<div id="te">
+<div class="bar"><div id="tabs"></div><div><button id="compare">Compare options</button> <button id="save">Save JSON</button> <button id="open">Open JSON</button> <input hidden id="file" type="file" accept=".json"> <button onclick="print()">Print</button></div></div>
+<p id="message" role="status"></p>
+<div id="comparison"></div>
+<div class="workspace">
+<section><div class="bar"><h2>Build-up</h2><select aria-label="Load construction preset" id="preset"></select></div>
+<div id="settings"></div><div id="layers"></div>
+<div class="bar"><button id="add">＋ Add layer</button><span id="order"></span></div>
+<div id="editor"></div>
+</section>
+<section><div class="bar"><h2>Drawing</h2><div id="modes"></div></div>
+<div id="drawing"></div><div id="controls"></div>
+<div id="metrics" aria-live="polite"></div><div id="warnings"></div>
+<details><summary>Conditions &amp; surface resistances</summary><div id="climate"></div></details>
+<details><summary>Acoustic evidence</summary><p>Record the laboratory Rw for an exact tested assembly. Changes require a fresh check. No sound insulation prediction or site rating is supplied.</p><a href="https://www.british-gypsum.com/Specification/White-Book-Specification-Selector" target="_blank" rel="noopener">British Gypsum White Book ↗</a><div id="sound"></div></details>
+<details><summary>Method &amp; sources</summary><p>One-dimensional, steady heat flow. R = thickness in metres ÷ conductivity. U = 1 ÷ (Rsi + ΣR + Rse). Fixed R replaces d/λ. No allowance for bridges, fixings, gaps or ground transfer. Compare unrounded results with your own target only.</p><p>Surface temperature uses the chosen Rsi. Indoor dew point uses the Magnus approximation over water. This checks the plane internal face only. Local cold spots, mould, interstitial and seasonal moisture remain unassessed.</p><p>Example λ and wall surface values from <a href="https://www.seai.ie/sites/default/files/ber/support-for-ber-assessors/neap/NEAP-Guidance-Document.pdf#page=42">SEAI NEAP guidance, example 1</a>. Roof Rsi 0.10 from a Kingspan cold roof example. Check every input for your application. Presets are sketches, not recommended specifications.</p></details>
+</section></div>
+<p><strong>Preliminary design only.</strong> These estimates use indicative or user-entered properties. Confirm product data and detailed design with manufacturers. No formal condensation or regulatory assessment. Download JSON to keep both options before leaving.</p>
+</div>
+<script defer src="/assets/thermal-engine.js"></script>

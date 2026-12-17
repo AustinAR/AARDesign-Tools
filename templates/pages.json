@@ -26,5 +26,15 @@
     "description": "Compare straight and switchback ramp lengths, gradients and landings for a given rise. View a dimensioned plan and elevation for dwelling approaches and non-domestic ramps.",
     "version": "1.0",
     "script": "/assets/ramp.js"
+  },
+  "thermal": {
+    "path": "thermal-envelope/index.html",
+    "heading": "Thermal Envelope",
+    "intro": "Compare build-ups · Preliminary thermal design",
+    "label": "Thermal Envelope",
+    "title": "Thermal Envelope | U-value estimator and 3D construction builder | AARDesigns",
+    "description": "Build and compare two layered constructions in 3D. Estimate plane U-values and indoor surface temperatures, and save editable JSON files.",
+    "version": "1",
+    "script": "/assets/thermal.js"
   }
 }
