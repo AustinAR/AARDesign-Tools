@@ -2,9 +2,9 @@
   "tools": {
     "path": "index.html",
     "heading": "Tools for architecture and construction",
-    "intro": "I’m Austin, an architectural designer. I vibe-coded these free browser tools to help with everyday tasks at work. Have an idea for a tool that would make your job easier? Email <a href=\"mailto:tools@aardesigns.co.uk\">tools@aardesigns.co.uk</a>.",
+    "intro": "I’m Austin Reynolds, an architectural designer. I vibe-coded these free browser tools to help with everyday tasks at work. Have an idea for a tool that would make your job easier? Email <a href=\"mailto:tools@aardesigns.co.uk\">tools@aardesigns.co.uk</a>.",
     "label": "Tools",
-    "title": "Architecture and construction tools | AARDesigns",
+    "title": "Free UK architecture and construction calculators | AARDesigns",
     "description": "Free architectural tools for drawing scales, measurements, slopes, accessible ramps, ventilation and thermal design."
   },
   "aov": {
@@ -12,7 +12,7 @@
     "heading": "AOV free area feasibility",
     "intro": "Window assessment &amp; remediation register",
     "label": "AOV",
-    "title": "AOV free area calculator and window register | AARDesigns",
+    "title": "AOV free area calculator for smoke vent windows | AARDesigns",
     "description": "Estimate free area for automatic opening vents (AOVs), compare window openings with a target and print a feasibility register. For preliminary assessment only.",
     "version": "1.0",
     "script": "/assets/aov.js"
@@ -22,7 +22,7 @@
     "heading": "The Shortest Ramp",
     "intro": "Accessible ramp layouts · England",
     "label": "The Shortest Ramp",
-    "title": "The Shortest Ramp | Accessible ramp calculator · Part M England | AARDesigns",
+    "title": "Accessible ramp length calculator – Part M, England | AARDesigns",
     "description": "Compare straight and switchback ramps for a change in level. Check gradients, lengths and landings in plan, elevation and interactive 3D.",
     "version": "1.1",
     "script": "/assets/ramp.js"
@@ -32,8 +32,8 @@
     "heading": "Thermal Envelope",
     "intro": "Compare build-ups · Preliminary thermal design",
     "label": "Thermal Envelope",
-    "title": "Thermal Envelope | U-value estimator and 3D construction builder | AARDesigns",
-    "description": "Build and compare two layered constructions in 3D. Check embodied carbon, U-values, Glaser point calculations and monthly condensation risk. Explore acoustic references and print reports.",
+    "title": "U-value and dew point calculator – Glaser method | AARDesigns",
+    "description": "Compare two constructions in 3D. Estimate U-values, room dew point, embodied carbon and condensation risk with Glaser calculations. Print a design report.",
     "version": "1.3 Alpha",
     "script": "/assets/thermal.js"
   },
@@ -42,7 +42,7 @@
     "heading": "The Architectural Converter",
     "intro": "Conversions for drawings and site work",
     "label": "Converter",
-    "title": "Architectural converter | AARDesigns",
+    "title": "Architectural scale, measurement and gradient converter | AARDesigns",
     "description": "Convert drawing scales, paper sizes, metric and imperial measurements, slopes and levels.",
     "version": "1.0",
     "script": "/assets/converter.js"

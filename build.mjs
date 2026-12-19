@@ -8,11 +8,43 @@ const origin = 'https://tools.aardesigns.co.uk/';
 const layout = readFileSync('templates/layout.html','utf8');
 const pages = JSON.parse(readFileSync('templates/pages.json','utf8'));
 const urls = [];
+const guides = JSON.parse(readFileSync('templates/guides.json','utf8'));
+const portfolio = 'https://aardesigns.co.uk/';
+const author = {'@type':'Person', '@id':portfolio+'#austin-reynolds', name:'Austin Reynolds'};
+const pageUrl = page => origin + page.path.replace(/index\.html$/, '');
+function metadata(key, page, url) {
+  const directory = key === 'tools';
+  const entity = directory
+    ? {'@type':'WebSite', name:'AARDesigns Tools'}
+    : {'@type':'WebApplication', name:page.title.split(' | ')[0],
+       applicationCategory:'UtilitiesApplication', operatingSystem:'Any', isAccessibleForFree:true};
+  const trail = [['AARDesigns', portfolio], ['Tools', origin]];
+  if (!directory) trail.push([page.label, url]);
+  return JSON.stringify({'@context':'https://schema.org', '@graph':[
+    {...entity, url, author, description:page.description, inLanguage:'en-GB'},
+    {'@type':'BreadcrumbList', itemListElement:trail.map(([name,item],i) =>
+      ({'@type':'ListItem', position:i+1, name, item}))}
+  ]}).replaceAll('<','\\u003c');
+}
+
+// Editorial HTML only. Keep examples out of calculator forms and printouts.
+function guideFor(key) {
+  const guide = guides[key];
+  if (!guide) return '';
+  const related = pages[guide.related];
+  return `<section class="tool-guide" aria-labelledby="guide-title">
+    <h2 id="guide-title">${guide.title}</h2>
+    ${guide.questions.map(([question,answer]) =>
+      `<details><summary>${question}</summary><p>${answer}</p></details>`).join('')}
+    <a href="${pageUrl(related)}">${related.heading} →</a>
+  </section>`;
+}
 for (const [key,page] of Object.entries(pages)) {
-  const url = origin + page.path.replace(/index\.html$/, '');
+  const url = pageUrl(page);
   urls.push(url);
   const assetKey = page.assetKey || key;
   const data = {
+    schema: metadata(key,page,url), guide: guideFor(key),
     ...page, key: assetKey, url, image: origin+'brand/'+assetKey+'.png',
     content: readFileSync(page.path,'utf8'),
     campaign: key==='tools' ? 'directory' : key,

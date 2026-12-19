@@ -1,0 +1,34 @@
+{
+  "aov": {
+    "title": "Smoke vent window geometry",
+    "related": "converter",
+    "questions": [
+      ["How does opening angle affect the gap?", "For an ideal top-hung sash, multiply the clear height by the sine of the opening angle. At 30°, a 900 mm height gives a perpendicular gap of 900 × 0.5 = 450 mm. This is a distance, not a free area."],
+      ["Can I use the actuator stroke as the gap?", "The stroke measures travel between the actuator fixings. Their positions and the hinge path affect the angle achieved. Use the actual opening geometry and check obstructions before relying on the estimate."]
+    ]
+  },
+  "ramp": {
+    "title": "Ramp gradients and lengths",
+    "related": "converter",
+    "questions": [
+      ["How long is a ramp for a 300 mm rise?", "At a gradient of 1 in 20, the horizontal run is 300 × 20 = 6,000 mm. That gives 6 m of sloping flight measured in plan. Add the landing space when checking the overall footprint."],
+      ["Does a switchback shorten the ramp?", "At the same rise and gradient, turning a flight back alongside another changes the footprint. The total horizontal run stays the same. Compare the width, divider and turning landing in plan."]
+    ]
+  },
+  "converter": {
+    "title": "Drawing scales and gradients",
+    "related": "ramp",
+    "questions": [
+      ["What does 1:50 mean on a drawing?", "Each millimetre on paper represents 50 mm in the building. A 3,600 mm room measures 72 mm at 1:50 and 36 mm at 1:100. Check a known dimension if the print has been resized."],
+      ["What is a 1 in 12 gradient in degrees?", "Divide rise by horizontal run. For 1 in 12, the percentage is 100 ÷ 12 ≈ 8.33%. The angle from horizontal is arctan(1 ÷ 12) ≈ 4.76°."]
+    ]
+  },
+  "thermal": {
+    "title": "U-values and condensation",
+    "related": "converter",
+    "questions": [
+      ["How does insulation thickness affect thermal resistance?", "Divide thickness in metres by thermal conductivity. A 100 mm layer at 0.040 W/(m·K) contributes 0.100 ÷ 0.040 = 2.50 m²·K/W. For a simple uniform build-up, add all layer and surface resistances before taking the reciprocal to find the U-value."],
+      ["How does a Glaser check differ from the room dew point?", "The room dew point is the temperature at which the indoor air reaches saturation if cooled at constant vapour pressure. A Glaser check compares vapour pressure with saturation pressure at interfaces through the construction. A single set of conditions cannot show seasonal drying."]
+    ]
+  }
+}
