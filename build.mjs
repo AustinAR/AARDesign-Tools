@@ -33,10 +33,12 @@ function guideFor(key) {
   if (!guide) return '';
   const related = pages[guide.related];
   return `<section class="tool-guide" aria-labelledby="guide-title">
-    <h2 id="guide-title">${guide.title}</h2>
-    ${guide.summary ? `<p>${guide.summary}</p>` : ''}
-    ${guide.questions.map(([question,answer]) =>
-      `<details><summary>${question}</summary><p>${answer}</p></details>`).join('')}
+    <details>
+      <summary><h2 id="guide-title">${guide.title} · worked examples</h2></summary>
+      ${guide.questions.map(([question,answer]) =>
+        `<h3>${question}</h3><p>${answer}</p>`).join('')}
+      ${guide.source ? `<p><a href="${guide.source[0]}">${guide.source[1]}</a></p>` : ''}
+    </details>
     <div data-nosnippet><a href="${pageUrl(related)}">${related.heading} →</a></div>
   </section>`;
 }

@@ -1,35 +1,110 @@
 {
   "aov": {
-    "title": "Smoke vent window geometry",
+    "title": "How to estimate AOV free area",
     "related": "converter",
     "questions": [
-      ["How does opening angle affect the gap?", "For an ideal top-hung sash, multiply the clear height by the sine of the opening angle. At 30°, a 900 mm height gives a perpendicular gap of 900 × 0.5 = 450 mm. This is a distance, not a free area."],
-      ["Can I use the actuator stroke as the gap?", "The stroke measures travel between the actuator fixings. Their positions and the hinge path affect the angle achieved. Use the actual opening geometry and check obstructions before relying on the estimate."]
+      [
+        "What is the free area of a top-hung vent at 30°?",
+        "Take a clear opening 1,200 mm wide by 900 mm high. In the ideal top-hung model, the perpendicular gap is 900 × sin(30°) = 450 mm. Multiply by the clear width to get 540,000 mm², or 0.54 m² per vent. The full frame opening is 1.08 m²."
+      ],
+      [
+        "Can I use the actuator stroke as the gap?",
+        "The stroke measures travel between the actuator fixings. Their positions and the hinge path affect the angle achieved. Use the actual opening geometry and check obstructions before relying on the estimate."
+      ],
+      [
+        "What changes for a side-hung or pivot window?",
+        "For a side-hung sash, use the width to calculate the gap and multiply by the height. For a centre pivot, the calculator shows the larger edge gap but includes both edges in the area estimate."
+      ],
+      [
+        "What if the target cannot be reached?",
+        "Check the clear dimensions and maximum opening angle against the actual window. Confirm the area definition in the fire strategy before comparing results. This geometric estimate cannot establish a tested aerodynamic free area or certify the installation."
+      ]
+    ],
+    "source": [
+      "https://www.gov.uk/government/publications/fire-safety-approved-document-b",
+      "Approved Document B for England"
     ]
   },
   "ramp": {
     "title": "How to calculate ramp length",
-    "summary": "For a gradient of 1 in N, multiply the vertical rise by N to get the horizontal run. The Shortest Ramp also accounts for landings. Enter the available length to see whether a layout fits, then check the width separately.",
     "related": "converter",
     "questions": [
-      ["How long is a ramp for a 300 mm rise?", "At a gradient of 1 in 20, the horizontal run is 300 × 20 = 6,000 mm. That gives 6 m of sloping flight measured in plan. Add the landing space when checking the overall footprint."],
-      ["Does a switchback shorten the ramp?", "At the same rise and gradient, turning a flight back alongside another changes the footprint. The total horizontal run stays the same. Compare the width, divider and turning landing in plan."]
+      [
+        "How long is a ramp for a 300 mm rise?",
+        "For a gradient of 1 in N, multiply the vertical rise by N to get the horizontal run. At 1 in 20, a 300 mm rise needs 300 × 20 = 6,000 mm of run. With a 1,500 mm landing at each end, the straight layout occupies 9,000 mm. These landing sizes are illustrative."
+      ],
+      [
+        "Why might the calculator give a different length?",
+        "The calculator compares equal flights and includes landing depths when choosing the shortest route. It can select a different gradient from the example. Choose the ramp use first, then check the gradient and number of flights in the result."
+      ],
+      [
+        "Will a switchback fit in less space?",
+        "Two 3 m runs placed side by side still give 6 m of run. The return reduces the length needed on plan but adds width. Check the turning landing, divider and both flights against the site width. The maximum length field checks one direction only."
+      ],
+      [
+        "What should I check on the drawing?",
+        "Mark door swings, rail returns and any projections on the plan. Check the remaining clear space against the project requirements. For England, consult Volume 1 for dwellings or Volume 2 for buildings other than dwellings. The layout is a feasibility estimate."
+      ]
+    ],
+    "source": [
+      "https://www.gov.uk/government/publications/access-to-and-use-of-buildings-approved-document-m",
+      "Approved Document M for England"
     ]
   },
   "converter": {
     "title": "Drawing scales and gradients",
     "related": "ramp",
     "questions": [
-      ["What does 1:50 mean on a drawing?", "Each millimetre on paper represents 50 mm in the building. A 3,600 mm room measures 72 mm at 1:50 and 36 mm at 1:100. Check a known dimension if the print has been resized."],
-      ["What is a 1 in 12 gradient in degrees?", "Divide rise by horizontal run. For 1 in 12, the percentage is 100 ÷ 12 ≈ 8.33%. The angle from horizontal is arctan(1 ÷ 12) ≈ 4.76°."]
+      [
+        "What does 1:50 mean on a drawing?",
+        "Each millimetre on paper represents 50 mm in the building. A 3,600 mm room measures 72 mm at 1:50 and 36 mm at 1:100. Check a known dimension if the print has been resized."
+      ],
+      [
+        "Why is my printed drawing out of scale?",
+        "A 5 m dimension at 1:100 should measure 50 mm. If it measures 48 mm, the print is at 96% of the intended size. Check the sheet size, print at Actual size and measure the same dimension again. Use figured dimensions for setting out."
+      ],
+      [
+        "What is a 1 in 12 gradient in degrees?",
+        "Divide rise by horizontal run. For 1 in 12, the percentage is 100 ÷ 12 ≈ 8.33%. The angle from horizontal is arctan(1 ÷ 12) ≈ 4.76°."
+      ],
+      [
+        "How do I calculate intermediate levels?",
+        "A 6 m horizontal run falling at 1 in 40 drops 6,000 ÷ 40 = 150 mm. Split it into three equal intervals and the drop is 50 mm every 2 m. From a starting level of 12.350 m, the next levels are 12.300 m, 12.250 m and 12.200 m."
+      ]
+    ],
+    "source": [
+      "https://helpx.adobe.com/uk/acrobat/desktop/print-documents/set-up-and-print-pdfs/page-size.html",
+      "Adobe Acrobat print scaling"
     ]
   },
   "thermal": {
     "title": "U-values and condensation",
     "related": "converter",
     "questions": [
-      ["How does insulation thickness affect thermal resistance?", "Divide thickness in metres by thermal conductivity. A 100 mm layer at 0.040 W/(m·K) contributes 0.100 ÷ 0.040 = 2.50 m²·K/W. For a simple uniform build-up, add all layer and surface resistances before taking the reciprocal to find the U-value."],
-      ["How does a Glaser check differ from the room dew point?", "The room dew point is the temperature at which the indoor air reaches saturation if cooled at constant vapour pressure. A Glaser check compares vapour pressure with saturation pressure at interfaces through the construction. A single set of conditions cannot show seasonal drying."]
+      [
+        "How does insulation thickness affect thermal resistance?",
+        "Divide thickness in metres by thermal conductivity. A 100 mm layer at 0.040 W/(m·K) contributes 0.100 ÷ 0.040 = 2.50 m²·K/W. For a simple uniform build-up, add all layer and surface resistances before taking the reciprocal to find the U-value."
+      ],
+      [
+        "How does resistance translate into a U-value?",
+        "If the other layers and surface resistances total 0.50 m²·K/W, the example insulation brings the total to 3.00 m²·K/W. For this uniform build-up, U = 1 ÷ 3.00 ≈ 0.33 W/(m²·K). Repeating studs can change the result by providing another path for heat."
+      ],
+      [
+        "Can two walls have the same U-value but different condensation risks?",
+        "Yes. Reversing two uniform layers leaves their total thermal resistance unchanged, but it can change the temperature and vapour pressure at their interface. Compare both arrangements with the same indoor and outdoor conditions."
+      ],
+      [
+        "How does a Glaser check differ from the room dew point?",
+        "The room dew point is the temperature at which the indoor air reaches saturation if cooled at constant vapour pressure. A Glaser check compares vapour pressure with saturation pressure at interfaces through the construction. A single set of conditions cannot show seasonal drying."
+      ],
+      [
+        "What can a Glaser check miss?",
+        "The simplified diffusion model does not capture moisture carried by air leaks or liquid water moving through materials. Investigate those sources separately, especially where a wall is already damp."
+      ]
+    ],
+    "source": [
+      "https://www.iso.org/standard/51615.html",
+      "ISO 13788 condensation calculation methods"
     ]
   }
 }
