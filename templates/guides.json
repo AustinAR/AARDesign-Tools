@@ -8,7 +8,8 @@
     ]
   },
   "ramp": {
-    "title": "Ramp gradients and lengths",
+    "title": "How to calculate ramp length",
+    "summary": "For a gradient of 1 in N, multiply the vertical rise by N to get the horizontal run. The Shortest Ramp also accounts for landings. Enter the available length to see whether a layout fits, then check the width separately.",
     "related": "converter",
     "questions": [
       ["How long is a ramp for a 300 mm rise?", "At a gradient of 1 in 20, the horizontal run is 300 × 20 = 6,000 mm. That gives 6 m of sloping flight measured in plan. Add the landing space when checking the overall footprint."],

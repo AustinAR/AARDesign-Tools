@@ -1,11 +1,11 @@
 {
   "tools": {
     "path": "index.html",
-    "heading": "Tools for architecture and construction",
+    "heading": "AARDesigns Tools for architecture and construction",
     "intro": "I’m Austin Reynolds, an architectural designer. I vibe-coded these free browser tools to help with everyday tasks at work. Have an idea for a tool that would make your job easier? Email <a href=\"mailto:tools@aardesigns.co.uk\">tools@aardesigns.co.uk</a>.",
     "label": "Tools",
-    "title": "Free UK architecture and construction calculators | AARDesigns",
-    "description": "Free architectural tools for drawing scales, measurements, slopes, accessible ramps, ventilation and thermal design."
+    "title": "AARDesigns Tools | Free architectural calculators",
+    "description": "Explore AARDesigns Tools, including The Shortest Ramp, the architectural converter, the AOV free area calculator and Thermal Envelope."
   },
   "aov": {
     "path": "aov/index.html",
@@ -19,11 +19,11 @@
   },
   "ramp": {
     "path": "ramp/index.html",
-    "heading": "The Shortest Ramp",
-    "intro": "Accessible ramp layouts · England",
+    "heading": "The Shortest Ramp – Ramp Calculator",
+    "intro": "Enter the rise to compare straight and switchback ramps, including flights and landings. For early design checks in England using Approved Document M.",
     "label": "The Shortest Ramp",
-    "title": "Accessible ramp length calculator – Part M, England | AARDesigns",
-    "description": "Compare straight and switchback ramps for a change in level. Check gradients, lengths and landings in plan, elevation and interactive 3D.",
+    "title": "Ramp Calculator – The Shortest Ramp | AARDesigns",
+    "description": "Use The Shortest Ramp by AARDesigns to estimate accessible ramp length, gradient and landing space. Compare straight and switchback layouts in plan and 3D.",
     "version": "1.1",
     "script": "/assets/ramp.js"
   },

@@ -28,12 +28,13 @@
 <a class="skip" href="#content">Skip to content</a>
 <header><div class="wrap">
 <nav aria-label="Breadcrumb"><a href="https://aardesigns.co.uk/">AARDesigns</a><span aria-hidden="true">›</span>{{parents}}<span aria-current="page">{{label}}</span></nav>
-<div class="title-row"><div class="title-copy"><h1>{{heading}}</h1><p>{{intro}}</p></div><div class="coffee-cta"><span>Found this helpful?</span><a class="coffee-link" aria-label="Buy me a coffee (opens in a new tab)" href="https://buymeacoffee.com/aardesigns?utm_source=aardesigns_tools&amp;utm_medium=referral&amp;utm_campaign=coffee&amp;utm_content={{campaign}}" target="_blank" rel="noopener noreferrer"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h14v6a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5ZM17 9h2a3 3 0 0 1 0 6h-2M2 22h17M6 2v3m4-3v3m4-3v3"/></svg><span>Buy me a coffee</span></a></div></div></div></header>
+<div class="title-row"><div class="title-copy"><h1>{{heading}}</h1><p>{{intro}}</p></div><div class="coffee-cta" data-nosnippet><span>Found this helpful?</span><a class="coffee-link" aria-label="Buy me a coffee (opens in a new tab)" href="https://buymeacoffee.com/aardesigns?utm_source=aardesigns_tools&amp;utm_medium=referral&amp;utm_campaign=coffee&amp;utm_content={{campaign}}" target="_blank" rel="noopener noreferrer"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h14v6a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5ZM17 9h2a3 3 0 0 1 0 6h-2M2 22h17M6 2v3m4-3v3m4-3v3"/></svg><span>Buy me a coffee</span></a></div></div></div></header>
 <main id="content" tabindex="-1">
 {{content}}
 </main>
 {{guide}}
 <footer>
+<section data-nosnippet>
 <div class="utilities">
 <label>Theme <select id="theme"><option value="auto">Device</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
 <button type="button" id="bookmark" aria-haspopup="dialog">☆ Bookmark</button>
@@ -47,9 +48,10 @@
 <form method="dialog"><button autofocus>Close</button></form>
 </dialog>
 © 2026 <a href="https://aardesigns.co.uk/">AARDesigns</a> · {{version}}<a href="https://aardesigns.co.uk/privacy/">Privacy</a> · <button type="button" data-stats-open="">Analytics settings</button>
+</section>
 </footer>
 {{script}}
-<section id="aar-stats" aria-label="Analytics cookies" hidden>
+<section id="aar-stats" data-nosnippet aria-label="Analytics cookies" hidden>
 <strong>Allow analytics cookies?</strong><br/>
 With your permission, AARDesigns uses Google Analytics to see which pages and features people use. You can change your choice on this site at any time. <a href="https://aardesigns.co.uk/privacy/">Privacy notice</a>
 <div><button type="button" value="no">Decline</button><button type="button" value="yes">Allow analytics</button></div>

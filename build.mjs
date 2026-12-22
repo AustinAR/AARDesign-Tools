@@ -16,7 +16,7 @@ function metadata(key, page, url) {
   const directory = key === 'tools';
   const entity = directory
     ? {'@type':'WebSite', name:'AARDesigns Tools'}
-    : {'@type':'WebApplication', name:page.title.split(' | ')[0],
+    : {'@type':'WebApplication', name:key === 'ramp' ? page.label : page.title.split(' | ')[0],
        applicationCategory:'UtilitiesApplication', operatingSystem:'Any', isAccessibleForFree:true};
   const trail = [['AARDesigns', portfolio], ['Tools', origin]];
   if (!directory) trail.push([page.label, url]);
@@ -34,9 +34,10 @@ function guideFor(key) {
   const related = pages[guide.related];
   return `<section class="tool-guide" aria-labelledby="guide-title">
     <h2 id="guide-title">${guide.title}</h2>
+    ${guide.summary ? `<p>${guide.summary}</p>` : ''}
     ${guide.questions.map(([question,answer]) =>
       `<details><summary>${question}</summary><p>${answer}</p></details>`).join('')}
-    <a href="${pageUrl(related)}">${related.heading} →</a>
+    <div data-nosnippet><a href="${pageUrl(related)}">${related.heading} →</a></div>
   </section>`;
 }
 for (const [key,page] of Object.entries(pages)) {
