@@ -286,18 +286,17 @@
     ][s];
   }
   function configure() {
-    const r = idx("room");
-    $("system").options[1].disabled = r > 1;
-    $("system").options[2].disabled = r !== 0;
-    const changed = $("system").selectedOptions[0].disabled;
-    if (changed) $("system").selectedIndex = 0;
     const s = idx("system");
+    for (const [i, o] of Array.from($("room").options).entries())
+      o.disabled = s === 1 ? i > 1 : s === 2 && i > 0;
+    const changed = $("room").selectedOptions[0].disabled;
+    if (changed) $("room").selectedIndex = 0;
     $("availability").textContent =
-      (changed ? "Changed to solid timber. " : "") +
-      (r === 1
-        ? "The metal web table has no separate apartment case."
-        : r > 1
-          ? "Only solid timber has a matching table here."
+      (changed ? "Location reset to house · intermediate floor. " : "") +
+      (s === 1
+        ? "JJI tables cover intermediate floors only."
+        : s === 2
+          ? "SpaceJoist table covers house intermediate floors only."
           : "");
     $("availability").hidden = !$("availability").textContent;
     $("layers").selectedIndex = 0;

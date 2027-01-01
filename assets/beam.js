@@ -8,7 +8,7 @@
     x > 0 && x < 0.01
       ? x.toPrecision(3)
       : x.toLocaleString("en-GB", { maximumFractionDigits: 2 });
-  // Stressline 2020 standard concrete, UDL in kN/m keyed by stock length.
+  // Stressline 2024 standard concrete, UDL in kN/m keyed by stock length.
   const concrete = [
     [
       "100 × 65",
@@ -31,6 +31,63 @@
       [900, 1200, 1350, 1500, 1800, 2100, 2400, 2700, 3000, 3300, 3600, 4200],
       [67.6, 51.4, 44.5, 35.3, 23.7, 17, 12.7, 9.8, 7.8, 6.5, 5.2, 3.6],
     ],
+    [
+      "140 × 65",
+      65,
+      [900, 1050, 1200, 1350, 1500, 1800, 2100],
+      [18.8, 12.3, 8.6, 6.3, 4.8, 3.1, 2.1],
+      140,
+    ],
+    [
+      "R15",
+      100,
+      [
+        1050, 1200, 1350, 1500, 1650, 1800, 2100, 2400, 2700, 3000, 3300, 3600,
+        4200,
+      ],
+      [35.9, 26.3, 19.3, 14.8, 11.8, 9.5, 6.6, 4.8, 3.6, 2.8, 2.2, 1.8, 1.2],
+      140,
+    ],
+    [
+      "RW22A",
+      215,
+      [1200, 1500, 1800, 2100, 2400, 2700, 3000, 3300, 3600, 4200],
+      [61.6, 37.6, 25.1, 17.9, 13.3, 10.3, 8.1, 6.5, 5.3, 3.7],
+      140,
+    ],
+    [
+      "215 × 65",
+      65,
+      [900, 1050, 1200, 1500, 1800, 2100],
+      [36.4, 23.7, 17, 9.6, 6.1, 4.2],
+      215,
+    ],
+    [
+      "R22",
+      100,
+      [900, 1200, 1350, 1500, 1800, 2100, 2400, 2700, 3000, 3300, 3600, 4200],
+      [49, 26, 19.3, 14.8, 9.4, 6.5, 4.7, 3.5, 2.7, 2.1, 1.6, 1],
+      215,
+    ],
+    [
+      "RW22",
+      140,
+      [1200, 1500, 1800, 2100, 2400, 2700, 3000, 3300, 3600, 4200],
+      [43.5, 25.1, 16.2, 11.2, 8.1, 6.1, 4.7, 3.7, 2.9, 1.9],
+      215,
+    ],
+  ];
+  const columns = [
+    ["152 × 152 × 23", 23, 152.4, 152.2, 1250],
+    ["152 × 152 × 30", 30, 157.6, 152.9, 1748],
+    ["152 × 152 × 37", 37, 161.8, 154.4, 2210],
+    ["152 × 152 × 44", 44, 166, 155.9, 2703],
+    ["152 × 152 × 51", 51.2, 170.2, 157.4, 3227],
+    ["203 × 203 × 46", 46.1, 203.2, 203.6, 4605],
+    ["203 × 203 × 52", 52, 206.2, 204.3, 5296],
+    ["203 × 203 × 60", 60, 209.6, 205.8, 6162],
+    ["203 × 203 × 71", 71, 215.8, 206.4, 7655],
+    ["203 × 203 × 86", 86.1, 222.2, 209.1, 9486],
   ];
   // British Steel UB table: name, mass (kg/m), depth and width (mm), major I (cm4).
   const sections = [
@@ -81,7 +138,7 @@
     const span = gap + bearing,
       ratio = +$("sag").value,
       limit = span / ratio;
-    const trials = sections.map(([name, mass, d, b, I]) => {
+    const trials = [...sections, ...columns].map(([name, mass, d, b, I]) => {
       const w = line + (mass * 9.81) / 1000;
       return {
         name,
@@ -91,7 +148,10 @@
         sag: peakSag(span, w, I, point * 1000, position + bearing / 2),
       };
     });
-    const r = trials.find((t) => t.sag <= limit);
+    const [r, uc] = [
+      trials.slice(0, sections.length),
+      trials.slice(sections.length),
+    ].map((group) => group.find((t) => t.sag <= limit));
     title(
       r
         ? "Allow " + Math.ceil(r.d) + " mm for bare steel"
@@ -118,9 +178,10 @@
     $("output").innerHTML =
       intro +
       `<div class="candidate best"><div><strong>UB ${r.name}</strong><br>${r.d} mm deep × ${r.b} mm wide<br>${gap + 2 * bearing} mm overall with assumed ends</div><div>Sag estimate<br><b>${fmt(r.sag)} mm</b> of ${fmt(limit)} mm</div></div>
- <svg viewBox="0 0 490 156" role="img" aria-label="Bare beam section and depth"><path d="M${110 - (54 * r.b) / r.d} 26h${(108 * r.b) / r.d}M110 26v104M${110 - (54 * r.b) / r.d} 130h${(108 * r.b) / r.d}" stroke="#438b8a" stroke-width="10"/><path stroke="currentColor" d="M184 21h20m-10 0v114m-10 0h20"/><g fill="currentColor" font-size="18"><text x="213" y="63">${depth} mm steel zone</text><text x="213" y="94">+ fire protection</text><text x="213" y="118">+ finishes</text></g></svg>
+ ${uc ? `<div class="candidate"><div><strong>UC ${uc.name}</strong> · used horizontally<br>${uc.d} mm deep × ${uc.b} mm wide<br>${gap + 2 * bearing} mm overall</div><div>Sag estimate<br><b>${fmt(uc.sag)} mm</b> of ${fmt(limit)} mm</div></div>` : "<p>No listed UC meets the sag target.</p>"}
+ <svg viewBox="0 0 490 156" role="img" aria-label="Bare beam section and depth"><path d="M${110 - (54 * r.b) / r.d} 26h${(108 * r.b) / r.d}M110 26v104M${110 - (54 * r.b) / r.d} 130h${(108 * r.b) / r.d}" stroke="#438b8a" stroke-width="10"/><path stroke="currentColor" d="M184 21h20m-10 0v114m-10 0h20"/><g fill="currentColor" font-size="18"><text x="213" y="63">${depth} mm UB zone</text><text x="213" y="94">+ fire protection</text><text x="213" y="118">+ finishes</text></g></svg>
  <p>Add space for plates, packing, fire protection and finishes. A cavity wall may need more than one beam or a wider support. This sketch does not establish what supports each leaf.</p>
- <details><summary>How the depth was estimated</summary><p>${breakdown} Applied load ${fmt(line)} kN/m plus ${fmt(r.w - line)} kN/m steel self-weight.</p><p>${gap} mm clear opening + ${bearing} mm for support centres = ${span} mm calculation span. Assumes ${bearing} mm bearing each end. The first listed section meeting the span ÷ ${ratio} sag target is shown. This is a stiffness comparison only. Final steelwork may be deeper.</p></details>`;
+ <details><summary>How the depth was estimated</summary><p>${breakdown} Applied load ${fmt(line)} kN/m plus ${fmt(r.w - line)} kN/m UB self-weight.${uc ? " UC self-weight " + fmt(uc.w - line) + " kN/m." : ""}</p><p>${gap} mm clear opening + ${bearing} mm for support centres = ${span} mm calculation span. Assumes ${bearing} mm bearing each end. The first listed section meeting the span ÷ ${ratio} sag target is shown. This is a stiffness comparison only. Final steelwork may be deeper.</p></details>`;
   }
 
   function compare(rev, title) {
@@ -129,8 +190,8 @@
     const method = +$("method").value,
       roof = method === 4,
       incoming = method === 5;
-    const cad =
-      explicit || ["old", "outside"].includes(scope) || (incoming && !!scope);
+    const cad = explicit || (incoming && !!scope);
+    const cavity = !explicit && scope === "cavity";
     const extra = roof || incoming ? $("extra").selectedIndex : 0;
     const wallMode = method === 2 || method === 3 || extra > 0,
       floorMode = method === 3 || extra === 2;
@@ -156,19 +217,33 @@
       $("sizeLimits").hidden =
       $("sizeHelp").hidden =
         cad;
-    $("sag").parentElement.hidden = $("cadHelp").hidden = !cad;
-    $("cadHelp").textContent =
-      "Steel CAD estimate · include all wall leaves carried by the beam. The receiving beam’s own weight is added automatically.";
-    if (cad && rev && incoming && !explicit && scope === "new") {
+    $("sag").parentElement.hidden = false;
+    $("cadHelp").hidden = !cad;
+    $("cadHelp").textContent = incoming
+      ? "A beam end applies a concentrated load. The lintel tables cover evenly spread loads only. Comparing UB and UC steel sections."
+      : "Steel weight is included. Include all supported leaves.";
+    if (cad && rev && !explicit) {
       $("opening").value = +$("stock").value - 2 * +$("bearing").value;
       $("reverse").selectedIndex = 0;
     }
     if (cad) rev = false;
-    for (const option of document.querySelectorAll("[data-beam]"))
-      option.disabled = option.hidden = !cad;
-    if (!cad && $("masonry").selectedOptions[0].disabled)
-      $("masonry").value = "";
-
+    $("material").parentElement.hidden = cad || cavity || scope === "215";
+    if (cavity || scope === "215") $("material").selectedIndex = 0;
+    $("cavity").parentElement.hidden = !cavity || cad;
+    $("outer").parentElement.hidden = !cavity || cad || method > 1;
+    for (const o of $("masonry").options) {
+      const ok =
+        explicit ||
+        !o.value ||
+        (cavity
+          ? ["cavity", "denseCavity"].includes(o.value)
+          : o.value === "custom" ||
+            (scope === "215"
+              ? o.value === "double"
+              : !o.dataset.beam && (scope === "100" || o.value !== "brick")));
+      o.hidden = o.disabled = !ok;
+    }
+    if ($("masonry").selectedOptions[0].disabled) $("masonry").value = "";
     const n = (id) => +$(id).value;
     $("wall").hidden = !wallMode;
     $("floor").hidden = !floorMode;
@@ -183,7 +258,8 @@
         double: (2.2 * 215) / 102.5 + 0.3,
         cavity: 3.4,
         denseCavity: 4.7,
-      }[masonry] ?? +masonry;
+      }[masonry] ??
+      (!explicit && scope === "140" ? (+masonry - 0.3) * 1.4 + 0.3 : +masonry);
     $("assumed").textContent = custom
       ? "Include all supported leaves, mortar and finishes."
       : masonry
@@ -205,11 +281,11 @@
       area: !customFloor,
     }))
       $(id).parentElement.hidden = !!hide;
-    $("loads").hidden = !cad && scope !== "new";
+    $("loads").hidden = !cad && !scope;
     if ($("loads").hidden) {
       title("Choose the wall to continue");
       $("output").textContent =
-        "Measure the clear gap between masonry faces, excluding the frame. Existing or external openings use a steel depth estimate for CAD. New internal walls use the standard lintel tables.";
+        "Choose the construction at the opening. The same tables apply to new and existing walls when the support and loading assumptions hold.";
       return;
     }
     const bearing = n("bearing"),
@@ -220,7 +296,7 @@
       bearing >= 150
     ))
       return title("Check advanced limits · minimum bearing 150 mm");
-    if (!(gap >= 150 && gap <= (cad ? 12000 : 4500) && Number.isInteger(gap)))
+    if (!(gap >= 150 && gap <= 12000 && Number.isInteger(gap)))
       return title("Check the opening and bearings.");
     const need = gap + 2 * bearing;
     const geometry = `<p>${gap} mm opening + ${bearing} mm minimum bearing at each end</p>
@@ -334,9 +410,16 @@
         point,
         position,
       );
+    const outer =
+      method <= 1 ? n("outer") : wallMode ? (n("height") * 2.2) / 1000 : 0;
+    const ratio = outer > 0 ? (line - outer) / outer : 0;
+    const splitKnown =
+      method > 1 ||
+      ($("outer").value !== "" && $("outer").validity.valid && outer <= line);
+    const width = cavity ? 200 + n("cavity") : +scope;
     const rows = [];
     function add(material, code, length, depth, limit) {
-      if ((n("wide") && n("wide") < 100) || (n("high") && depth > n("high")))
+      if ((n("wide") && n("wide") < width) || (n("high") && depth > n("high")))
         return;
       const steel = material === "Steel";
       const capacity = steel ? limit : (limit * gap) / 1000;
@@ -349,29 +432,87 @@
         ok: steel ? total <= limit : line <= limit,
       });
     }
-    const len = lengths.find((v) => v >= need);
-    if (len) {
-      const ref = String(len).padStart(4, "0");
-      add(
-        "Steel",
-        "BSD100" + ref,
-        len,
-        len < 2850 ? 143 : 219,
-        len <= 2100 ? 19 : len <= 2700 ? 20 : len === 4800 ? 27 : 29,
+    const range = [
+      [90, 105, 105, 136, 136, 175, 215, 224],
+      [110, 125, 105, 140, 140, 180, 220, 221],
+      [150, 165, 118, 144, 148, 188, 222, 223],
+    ].find(
+      ([min, max]) =>
+        n("cavity") >= min && n("cavity") <= max && $("cavity").validity.valid,
+    );
+    let note = "";
+    if (cavity) {
+      if (!range)
+        note =
+          "Listed Catnic cavity widths are 90–105, 110–125 and 150–165 mm.";
+      else if (!splitKnown)
+        note =
+          "Enter the outer leaf share of the load to check cavity lintels.";
+      else if (!outer || ratio < 1 - 1e-10 || ratio > 3 + 1e-10)
+        note =
+          "Catnic requires an inner to outer load ratio from 1:1 to 3:1. This split falls outside that range.";
+      else {
+        const len = lengths.find(
+          (l) =>
+            l >= need &&
+            l <= 3600 &&
+            (range[0] !== 110 || l >= 900) &&
+            (!rev || l === need),
+        );
+        if (len) {
+          const i = [1500, 1800, 2100, 2400, 2700, 3600].findIndex(
+            (end) => len <= end,
+          );
+          add(
+            "Steel",
+            "CG" + range[0] + "/100",
+            len,
+            range[i + 2],
+            [15, 18, 20, 22, 26, 26][i],
+          );
+        }
+      }
+      if (splitKnown)
+        note +=
+          " Inner " +
+          fmt(line - outer) +
+          " kN/m · outer " +
+          fmt(outer) +
+          " kN/m.";
+    } else {
+      const len = lengths.find(
+        (l) =>
+          l >= need && (width === 100 || l >= 1050) && (!rev || l === need),
       );
-    }
-    for (const [code, d, stock, values] of concrete) {
-      const i = stock.findIndex((v) => (rev ? v === need : v >= need));
-      if (i >= 0) add("Concrete", code, stock[i], d, values[i]);
+      if (len && width !== 215)
+        add(
+          "Steel",
+          "BSD" + width + String(len).padStart(4, "0"),
+          len,
+          len < 2850 ? 143 : 219,
+          len <= 2100 ? 19 : len <= 2700 ? 20 : len === 4800 ? 27 : 29,
+        );
+      for (const [code, d, stock, values, w = 100] of concrete) {
+        if (w !== width) continue;
+        const i = stock.findIndex((v) => (rev ? v === need : v >= need));
+        if (i >= 0) add("Concrete", code, stock[i], d, values[i]);
+      }
     }
     const material = $("material").value;
     const fit = rows
-      .filter((r) => r.ok && r.material === material)
+      .filter((r) => r.ok && (!material || r.material === material))
       .sort((a, b) => a.depth - b.depth || a.capacity - b.capacity);
     const best = fit[0];
     const example = assumed;
     const label = (r) =>
       r.material === "Steel" ? "Catnic " + r.code : "Stressline " + r.code;
+    const picks = fit.filter(
+      (r, i) => fit.findIndex((x) => x.material === r.material) === i,
+    );
+    const others = fit.filter((r) => !picks.includes(r));
+    allowance(title, gap, bearing, line, breakdown, assumed);
+    const beams = $("output").innerHTML;
+    const beamTitle = $("answer").textContent;
     title(
       best
         ? best.material +
@@ -380,26 +521,29 @@
             " mm deep · " +
             best.length +
             " mm long"
-        : "No listed fit",
+        : "No listed lintel fit · " + beamTitle,
     );
     const card = (r) =>
-      `<div class="candidate ${r === best ? "best" : ""}"><div><strong>${label(r)}</strong><br>${r.length} mm long · ${r.depth} mm deep<br>Allow ${Math.ceil((r.length - gap) / 2)} mm each side if centred</div><div>Table limit<br><b>${fmt(r.capacity)} kN total</b></div></div>`;
+      `<div class="candidate ${r === best ? "best" : ""}"><div><strong>${label(r)}</strong><br>${r.material === "Concrete" ? width + " mm wide · " : ""}${r.length} mm long · ${r.depth} mm deep<br>Allow ${Math.ceil((r.length - gap) / 2)} mm each side if centred</div><div>Table limit<br><b>${fmt(r.capacity)} kN total</b></div></div>`;
     $("output").innerHTML =
       geometry +
       (example
         ? "<p><b>Example weights in use.</b> Verify these before relying on the estimate.</p>"
         : "") +
       `<p>Load across the opening · <b>${fmt(total)} kN</b></p>` +
+      (note ? "<p>" + note + "</p>" : "") +
       (best
-        ? card(best) +
-          "<p>Indicative allowance only · engineer to confirm. Check the available masonry each side, especially near corners. 100 mm wall · " +
-          "Shallowest matching standard size.</p>"
+        ? "<p>Shallowest match per material · evenly spread load</p>" +
+          picks.map(card).join("")
         : "<p>No standard " +
-          material.toLowerCase() +
-          " lintel in this selection covers the opening, size limits and load. Ask the supplier or an engineer for a project-specific design.</p>") +
-      (fit.length > 1
-        ? `<details id="alternatives"><summary>Other matching sizes (${fit.length - 1})</summary>${fit.slice(1).map(card).join("")}</details>`
+          (material ? material.toLowerCase() + " " : "") +
+          "lintel matches the selected wall, load and limits.</p>") +
+      (others.length
+        ? `<details id="alternatives"><summary>Other matching lintels (${others.length})</summary>${others.map(card).join("")}</details>`
         : "") +
+      (best
+        ? `<details><summary>Compare steel beams · UB and UC</summary>${beams}</details>`
+        : beams) +
       `<details><summary>How the load was worked out</summary><p>${breakdown} ${fmt(line)} kN per metre × ${fmt(gap / 1000)} m opening = ${fmt(total)} kN total.</p><p>All comparisons use the same opening. Concrete limits per metre are multiplied by the clear opening in metres. Steel limits already cover the whole opening. The table limit is the published allowance for this comparison, not the load required.</p></details>`;
   }
   function update() {
@@ -480,32 +624,7 @@
  <dl>${items.map(([key, value]) => `<dt>${key}</dt><dd>${value}</dd>`).join("")}</dl><p>${note}</p>`;
   }
   $("inputs").oninput = (e) => {
-    if (
-      ["reverse", "stock"].includes(e.target.id) ||
-      (e.target.id === "opening" && $("type").selectedIndex === 0)
-    ) {
-      $("scope").value = "";
-
-      $("floorType").selectedIndex = 0;
-      for (const id of [
-        "roofRun",
-        "feedSpan",
-        "feedLeft",
-        "feedLoad",
-        "reaction",
-        "offset",
-      ])
-        $(id).value = "";
-      $("feedRight").value = "0";
-      $("feed").selectedIndex =
-        $("position").selectedIndex =
-        $("extra").selectedIndex =
-          0;
-      for (const id of ["working", "line", "height", "weight", "first", "area"])
-        $(id).value = "";
-      $("second").value = $("sides").value = "";
-      $("method").selectedIndex = $("masonry").selectedIndex = 0;
-    }
+    if (e.target.id === "scope") $("material").selectedIndex = 0;
     if (
       ["solve", "ub"].includes(e.target.id) &&
       $("solve").selectedIndex &&

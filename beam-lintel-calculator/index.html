@@ -103,11 +103,15 @@
       <label id="scopeLabel"
         >Which wall is this?<select id="scope">
           <option value="">Choose the wall</option>
-          <option value="new">New internal · 100 mm masonry</option>
-          <option value="old">Opening up an existing wall</option>
-          <option value="outside">External or cavity wall</option>
+          <option value="100">100 mm internal masonry</option>
+          <option value="140">140 mm internal masonry</option>
+          <option value="215">215 mm solid masonry</option>
+          <option value="cavity">Cavity · brick and 100 mm block</option>
         </select></label
       >
+      <label hidden
+        >Cavity width (mm)<input type="number" id="cavity" min="1" value="100"
+      /></label>
       <div id="loads" hidden>
         <label
           >What sits above the opening?<select id="method">
@@ -344,9 +348,16 @@
             min="0.001"
             step="any"
         /></label>
+        <label hidden
+          >Outer leaf load within total (kN/m)<input
+            type="number"
+            id="outer"
+            min="0"
+            step="any"
+        /></label>
         <p id="internalOnly">
-          For 100 mm internal masonry with evenly spread loads only. Excludes
-          cavity walls, individual beams and concentrated loads.
+          For existing openings, confirm the wall build-up, hidden loads,
+          bearings and temporary support before work.
         </p>
       </div>
       <p id="cadHelp" hidden></p>
@@ -359,7 +370,8 @@
           </select></label
         >
         <label
-          >Material<select id="material">
+          >Lintel filter<select id="material">
+            <option value="">Compare both</option>
             <option value="Concrete">Standard concrete</option>
             <option value="Steel">Standard-duty steel</option>
           </select></label
@@ -380,14 +392,14 @@
         >
         <div id="sizeLimits" class="pair">
           <label
-            >Max nominal width (mm)<input
+            >Max lintel width (mm)<input
               id="wide"
               type="number"
               min="1"
               placeholder="Any"
           /></label>
           <label
-            >Max depth (mm)<input
+            >Max lintel depth (mm)<input
               id="high"
               type="number"
               min="1"
@@ -395,8 +407,9 @@
           /></label>
         </div>
         <p id="sizeHelp">
-          Width runs across the wall. Depth is vertical. A longer bearing
-          changes stock length only. No extra capacity is assumed.
+          Width runs across the wall. Depth is vertical. Limits apply to lintels
+          only. For cavity lintels the width filter uses the nominal overall
+          wall thickness. No extra capacity is assumed.
         </p>
       </details>
     </div>
@@ -428,7 +441,7 @@
   </p>
   <p>
     <a href="https://bsteel.uk/hh/assets/british-steel-sections-datasheets.pdf"
-      >British Steel UB properties</a
+      >British Steel UB and UC properties</a
     >
     · selected strong-axis values only. Check actual section, load including its
     weight and restraint with an engineer.
@@ -444,18 +457,38 @@
     >.
   </p>
   <p>
-    Standard 100 mm-wide concrete lintels only (65, 140 or 215 mm deep).
-    Standard-duty steel is available separately under Advanced.
+    Standard concrete widths 100, 140 and 215 mm. Single-leaf steel and cavity
+    lintels use total uniformly distributed working loads with 150 mm minimum
+    bearings. Cavity examples use a nominal 100 mm brick outer leaf and a 100 mm
+    inner leaf. Floor and roof loads go to the inner leaf. Check actual leaf
+    dimensions and load split.
+    <a href="https://catnic.com/assets/datasheets/uk/lintels/cg90-100.pdf"
+      >CG90/100</a
+    >,
+    <a href="https://catnic.com/assets/datasheets/uk/lintels/cg110-100.pdf"
+      >CG110/100</a
+    >,
+    <a href="https://catnic.com/assets/datasheets/uk/lintels/cg150-100.pdf"
+      >CG150/100</a
+    >,
+    <a href="https://catnic.com/assets/datasheets/uk/lintels/bsd140.pdf"
+      >BSD140</a
+    >,
     <a href="https://catnic.com/assets/datasheets/uk/lintels/bsd100.pdf"
       >Catnic BSD100</a
     >
     UK sheets p. 1, total SWL at maximum opening.
     <a
-      href="https://www.stressline.net/wp-content/uploads/2020/02/Stressline_Lintel_Guide_2020_Digital_Version-compressed.pdf#page=50"
-      >Stressline 2020 standard concrete tables</a
+      href="https://www.stressline.net/wp-content/uploads/2024/04/Stressline_Lintel_Guide_v1_Feb24_web.pdf#page=50"
+      >Stressline 2024 pp. 50–51 standard concrete tables</a
     >, published UDL. Selected lengths only. First listed length covering both
     bearings or exact stock for reverse lookup. Assumes centred installation. No
-    interpolation. 100 mm represents the nominal wall category for steel.
+    interpolation. For 140 × 65 stock lengths see also the
+    <a
+      href="https://www.stressline.net/wp-content/uploads/2020/02/Stressline_Lintel_Guide_2020_Digital_Version-compressed.pdf#page=51"
+      >2020 table p. 51</a
+    >. The 140 mm blockwork examples scale the 100 mm masonry weight by 1.4
+    before adding finishes.
   </p>
   <p>
     Brickwork examples use
