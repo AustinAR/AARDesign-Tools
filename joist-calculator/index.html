@@ -42,44 +42,65 @@
             stroke-width="4"
           />
           <path
-            id="strips"
-            fill="none"
-            stroke="currentColor"
-            opacity=".25"
-            stroke-width="3"
-          />
-          <path
             id="arrow"
             fill="none"
             stroke="currentColor"
-            stroke-width="4"
-            stroke-linejoin="round"
+            stroke-width="2.6"
+            stroke-linejoin="miter"
           /></svg
         >Switch span
       </button>
     </div>
     <strong id="direction" role="status"></strong>
     <p id="measureHelp"></p>
-    <label id="jjiSpan" hidden
-      >Supplier engineering span (mm)<input
-        type="number"
-        id="engineering"
-        min="1"
-    /></label>
     <label
-      >Floor system<select id="system">
+      >Floor location<select id="room">
+        <option value="house">House · intermediate floor</option>
+        <option value="flat">Apartment · intermediate floor</option>
+        <option value="ground">Ground floor · void below</option>
+        <option value="ceiling">Ceiling · void above</option>
+      </select></label
+    >
+    <label
+      >Joist type<select id="system">
         <option>Solid timber · BSW</option>
         <option>I-joist · JJI</option>
         <option>Metal web · SpaceJoist</option>
       </select></label
     >
+    <p id="availability"></p>
     <div id="roomGuide"></div>
     <script defer src="/assets/room-use.js"></script>
-    <label>Floor build-up<select id="room"></select></label>
+
     <p id="summary"></p>
     <p id="example"></p>
     <details id="advanced">
       <summary>Advanced · loads and assumptions</summary>
+      <label id="jjiSpan" hidden
+        >Assumed bearing at each end (mm)<input
+          id="bearing"
+          type="number"
+          min="1"
+          value="90"
+      /></label>
+      <label id="override"
+        >Permanent layers<select id="layers">
+          <option>Use location example</option>
+          <option>Additional layers · 0.75 kN/m²</option>
+          <option>Custom load</option>
+        </select></label
+      >
+      <div class="pair">
+        <label
+          >Dead (kN/m²)<input
+            type="number"
+            id="dead"
+            min="0"
+            step="0.01" /></label
+        ><label
+          >Imposed (kN/m²)<input type="number" id="live" min="0.01" step="0.01"
+        /></label>
+      </div>
       <p>
         <b>Dead load</b> is permanent weight per square metre. Add the deck,
         finishes, ceiling and any other fixed layers. Follow the selected
@@ -102,17 +123,6 @@
         floor.
       </p>
 
-      <div class="pair">
-        <label
-          >Dead (kN/m²)<input
-            type="number"
-            id="dead"
-            min="0"
-            step="0.01" /></label
-        ><label
-          >Imposed (kN/m²)<input type="number" id="live" min="0.01" step="0.01"
-        /></label>
-      </div>
       <p id="basis"></p>
     </details>
   </div>
@@ -132,7 +142,9 @@
               <th scope="col"><button data-sort="d">Section</button></th>
               <th scope="col"><button data-sort="grade">Grade</button></th>
               <th scope="col"><button data-sort="c">Centres</button></th>
-              <th scope="col"><button data-sort="max">Max span</button></th>
+              <th scope="col">
+                <button data-sort="max">Max clear span</button>
+              </th>
             </tr>
           </thead>
           <tbody id="rows"></tbody>
@@ -200,6 +212,15 @@
 <section class="card notes">
   <h2>Table assumptions &amp; suppliers</h2>
   <p>
+    <a
+      href="https://www.bsw.co.uk/wp-content/uploads/2025/09/1499-BSW-Span-Table-2025-v2.pdf#page=3"
+      >BSW 2025 · domestic ceiling joists</a
+    >
+    — unoccupied void above only. No habitable floor, storage or roof loads.
+    Distributed imposed load 0.25 kN/m² and concentrated action 0.9 kN.
+    Permanent layers exclude joist weight.
+  </p>
+  <p>
     Single simply supported bays with uniform loads only. Stop for openings,
     point loads, supporting walls or partitions outside the stated allowances.
     Verify bearing, restraint, deck span, vibration, fire and acoustics
@@ -220,9 +241,12 @@
       href="https://www.acorntimberengineering.co.uk/wp-content/uploads/2025/06/12-james-jones-jji-i-joist-technical-manual.pdf#page=15"
       >James Jones · Table 16</a
     >
-    — service class 1, 22 mm chipboard and 15 mm plasterboard, shared loading, 4
-    m floor width assumed for vibration. Check all notes including partition
-    limits, web stiffeners and bearing details with the distributor.
+    — intermediate floors only. For these estimates the support centres are
+    taken at mid-bearing. Confirm the actual engineering span and bearing with
+    the supplier. Service class 1, 22 mm chipboard and 15 mm plasterboard,
+    shared loading, 4 m floor width assumed for vibration. Check all notes
+    including partition limits, web stiffeners and bearing details with the
+    distributor.
   </p>
   <p>
     <a

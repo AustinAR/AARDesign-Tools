@@ -38,8 +38,27 @@
   let data = [],
     vertical = false;
   const across = () => n(vertical ? "span" : "width");
-  const spanField = () =>
-    idx("system") === 1 ? "engineering" : vertical ? "width" : "span";
+  const spanField = () => (vertical ? "width" : "span");
+  const ceiling = () => $("room").value === "ceiling";
+  // BSW 2025 domestic ceiling table. 400, 450, 600 centres for each dead load band (0.25, 0.50).
+  const ceilings = [
+    [45, 145, "C16", 3080, 3030, 2890, 2860, 2800, 2650],
+    [45, 145, "C24", 3520, 3460, 3290, 3260, 3190, 3010],
+    [45, 170, "C16", 3750, 3680, 3500, 3460, 3380, 3190],
+    [45, 170, "C24", 4270, 4190, 3970, 3930, 3840, 3610],
+    [45, 195, "C16", 4420, 4330, 4110, 4060, 3970, 3730],
+    [45, 195, "C24", 5020, 4920, 4650, 4600, 4490, 4210],
+    [45, 220, "C16", 5090, 4990, 4720, 4670, 4550, 4270],
+    [45, 220, "C24", 5760, 5640, 5330, 5270, 5140, 4810],
+    [72, 145, "C16", 3720, 3650, 3480, 3440, 3370, 3180],
+    [72, 145, "C24", 4220, 4140, 3940, 3900, 3810, 3590],
+    [72, 170, "C16", 4490, 4400, 4180, 4140, 4040, 3800],
+    [72, 170, "C24", 5080, 4980, 4720, 4670, 4560, 4290],
+    [72, 195, "C16", 5260, 5150, 4880, 4830, 4710, 4430],
+    [72, 195, "C24", 5930, 5810, 5500, 5440, 5300, 4980],
+    [72, 220, "C16", 6020, 5900, 5580, 5510, 5380, 5050],
+    [72, 220, "C24", 6760, 6630, 6270, 6190, 6040, 5670],
+  ];
   const nominal = (name) =>
     idx("system")
       ? ""
@@ -51,17 +70,9 @@
     const length = n("span"),
       width = n("width");
     $("flip").setAttribute("aria-pressed", vertical);
-    $("strips").setAttribute(
-      "d",
-      vertical
-        ? "M26 10v100M44 10v100M62 10v100M98 10v100M116 10v100M134 10v100"
-        : "M10 22h140M10 38h140M10 82h140M10 98h140",
-    );
     $("arrow").setAttribute(
       "d",
-      vertical
-        ? "M80 18v84M69 30l11-12 11 12M69 90l11 12 11-12"
-        : "M18 60h124M30 49L18 60l12 11M130 49l12 11-12 11",
+      vertical ? "M94 39 L80 15 V105 L66 81" : "M51 42 L20 60 H140 L109 78",
     );
     $("direction").textContent =
       (vertical ? "Spanning the width" : "Spanning the length") +
@@ -237,61 +248,60 @@
   function loads() {
     const s = idx("system"),
       r = idx("room"),
-      custom = !s && r === 4;
+      custom = !s && idx("layers") === 2;
+    $("override").hidden = !!s;
+    $("layers").options[1].disabled = ceiling();
     $("dead").readOnly = $("live").readOnly = !custom;
     $("dead").value =
-      s === 2
-        ? 0.75
-        : s === 1
-          ? r
-            ? 1.35
-            : 0.75
-          : [0.5, 0.24, 0.75, 1.25, 0.5][r];
-    $("live").value = 1.5;
-    if (custom) $("advanced").open = true;
+      s === 1
+        ? r
+          ? 1.35
+          : 0.75
+        : s === 2 || idx("layers") === 1
+          ? 0.75
+          : [0.5, 1.25, 0.24, 0.25][r];
+    $("live").value = ceiling() ? 0.25 : 1.5;
+    $("roomGuide").hidden = ceiling();
     $("example").textContent =
       s === 1
-        ? "Intermediate floor only. Includes an allowance for partitions. Check the limits below."
+        ? "Includes a partition allowance. Verify floor layers and supports in Advanced."
         : s === 2
-          ? "TR26 chords with 0.55 kN/m² above and 0.20 below. Includes self-weight and partition allowance."
-          : [
-              "Example for a boarded floor with a ceiling below. Check that all permanent layers excluding joists total 0.25–0.50 kN/m².",
-              "For a verified build-up below 0.25 kN/m² excluding joists, such as a lightweight suspended floor without a ceiling.",
-              "Extra layers such as tile backing or additional plasterboard may bring the total above 0.50 and up to 0.75 kN/m² excluding joists.",
-              "Acoustic layers or dense finishes may bring the total above 0.75 and up to 1.25 kN/m² excluding joists.",
-              "Enter the permanent weight excluding joists and the domestic imposed load in Advanced.",
-            ][r];
+          ? "TR26 chords. Includes self-weight and partition allowance."
+          : custom
+            ? "Custom values from Advanced apply to this location."
+            : idx("layers") === 1
+              ? "Includes heavier finishes or additional layers. Check the total weight."
+              : [
+                  "Between storeys · example includes decking, finishes and the ceiling below.",
+                  "Between flats · assumes heavier acoustic layers. Check the actual build-up.",
+                  "Suspended over a ventilated void · light deck and finishes below 0.25 kN/m². Include insulation and any extra layers in Advanced.",
+                  "Ceiling under an unoccupied void only. Excludes loft storage, roof support and occupied floors.",
+                ][r];
     $("basis").textContent = [
-      "Exclude joist weight. Presets use example build-ups, not measured loads. Confirm actual build-up. Use Custom to edit.",
-      "Engineering span as defined by the supplier. Includes partition allowance. Floor self-weight limit " +
+      "Location gives an example load. For a known build-up select Custom load. Exclude joist weight.",
+      "The JJI table uses the distance between assumed bearing centres. Confirm support details with the supplier. Maximum floor self-weight " +
         (r ? "1.0" : "0.4") +
-        " kN/m². Imposed point action 2 kN. Width is for quantities only.",
-      "Top chord 0.55 + bottom 0.20 kN/m². Includes self-weight and 0.35 partition allowance. Deduct 200 mm from overall length for clear span.",
+        " kN/m² before partitions. Vibration assumptions use a 4 m floor width.",
+      "Top chord 0.55 + bottom 0.20 kN/m². Includes self-weight and 0.35 partition allowance. Published lengths include 100 mm at each end.",
     ][s];
   }
-  function configure(reset) {
+  function configure() {
+    const r = idx("room");
+    $("system").options[1].disabled = r > 1;
+    $("system").options[2].disabled = r !== 0;
+    const changed = $("system").selectedOptions[0].disabled;
+    if (changed) $("system").selectedIndex = 0;
     const s = idx("system");
-    if (reset) {
-      options(
-        "room",
-        [
-          [
-            "Boards, finishes and ceiling",
-            "Light deck without ceiling",
-            "Extra layers or tile backing",
-            "Dense acoustic layers",
-            "Custom · domestic",
-          ],
-          ["House · intermediate", "Apartment · intermediate"],
-          ["Domestic · TR26"],
-        ][s],
-      );
-      loads();
-      $("measureHelp").textContent =
-        s === 1
-          ? "Use the engineering span confirmed by your JJI supplier. Do not reuse a clear opening or order length."
-          : "Measure along the joists between the inside faces of the supports. Exclude the length resting on each support.";
-    }
+    $("availability").textContent =
+      (changed ? "Changed to solid timber. " : "") +
+      (r === 1
+        ? "The metal web table has no separate apartment case."
+        : r > 1
+          ? "Only solid timber has a matching table here."
+          : "");
+    $("availability").hidden = !$("availability").textContent;
+    $("layers").selectedIndex = 0;
+    loads();
     const names =
       s === 1
         ? jji.map((x) => "JJI " + x[0])
@@ -335,11 +345,11 @@
     $("context").textContent =
       $("system").value +
       " · " +
-      (s === 1 ? "Engineering span" : "Clear span") +
+      "Clear span" +
       " " +
       (L > 0 ? L + " mm" : "not entered") +
       " · " +
-      $("room").value +
+      $("room").selectedOptions[0].textContent +
       ". Uses loads above, independent of shortlist filters.";
     const box = $("check");
     $("trade").textContent = nominal(name);
@@ -367,6 +377,18 @@
       q = n("live"),
       L = n(spanField());
     plan();
+    const bearing = n("bearing");
+    $("measureHelp").textContent =
+      s === 1 && L > 0 && bearing > 0
+        ? "Clear span " +
+          L +
+          " mm + " +
+          bearing +
+          " mm bearing allowance = " +
+          (L + bearing) +
+          " mm engineering span. Adjust bearings in Advanced."
+        : "Measure between the inside faces of the supports. Exclude end bearings.";
+
     $("context").textContent = "";
     $("check").textContent = "Check the floor loads above.";
     $("summary").textContent = "";
@@ -382,6 +404,12 @@
           "Check the value for " + $(id).parentElement.textContent.trim(),
         );
     }
+    if (s === 1 && (!Number.isFinite(bearing) || !$("bearing").validity.valid))
+      return fail("Enter the assumed bearing length in Advanced.");
+    if (ceiling() && (g > 0.5 || q > 0.25))
+      return fail(
+        "Ceiling table limits are 0.50 kN/m² permanent and 0.25 kN/m² imposed.",
+      );
     if (!s && (g > 1.25 || q > 1.5))
       return fail(
         "Outside the selected BSW bands. Ask an engineer to assess these loads.",
@@ -402,7 +430,12 @@
         });
       });
     }
-    if (!s)
+    if (ceiling())
+      for (const [w, d, grade, ...a] of ceilings) {
+        const [x, y, z] = a.slice(g > 0.25 ? 3 : 0);
+        add(w + " × " + d, d, grade, [x, y, null, z]);
+      }
+    if (!s && !ceiling())
       for (const [i, [d, grade, ...a]] of bsw.entries())
         add(
           "45 × " + d,
@@ -412,7 +445,7 @@
             ? heavy[i].slice(g > 0.75 ? 4 : 0)
             : a.slice(g < 0.25 ? 0 : 4),
         );
-    if (!s)
+    if (!s && !ceiling())
       for (const [d, grade, ...a] of wide)
         add(
           "72 × " + d,
@@ -422,7 +455,12 @@
         );
     if (s === 1)
       for (const [name, ...a] of jji)
-        add("JJI " + name, parseInt(name), "JJI", a.slice(idx("room") ? 0 : 3));
+        add(
+          "JJI " + name,
+          parseInt(name),
+          "JJI",
+          a.slice(idx("room") ? 0 : 3).map((v) => v - bearing),
+        );
     if (s === 2)
       for (const [name, d, ...a] of sj)
         add(
@@ -432,23 +470,23 @@
           a.map((v) => v - 200),
         );
     $("summary").textContent =
-      "Floor layers " + g.toFixed(2) + " · room use " + q.toFixed(2) + " kN/m²";
+      (ceiling() ? "Ceiling layers " : "Floor layers ") +
+      g.toFixed(2) +
+      " · imposed " +
+      q.toFixed(2) +
+      " kN/m²";
     existing(data, L);
     const validSpan = $(spanField()).validity.valid && L > 0;
     if (!validSpan)
       return fail(
         "Check the span in mm. Enter the " +
-          (s === 1 ? "Engineering span" : "Clear span").toLowerCase() +
+          "Clear span".toLowerCase() +
           " for this system.",
       );
     if (!["width", "span"].every((id) => $(id).validity.valid && n(id) > 0))
       return fail("Enter both room dimensions in mm.");
     if (!$("depth").validity.valid)
       return fail("Check the maximum depth filter.");
-    if (s === 1 && L < n(vertical ? "width" : "span"))
-      return fail(
-        "Check the engineering span against the clear distance between supports.",
-      );
     const matches = data
       .filter(
         (x) =>
@@ -534,7 +572,9 @@
         : parseInt(name) + " mm wide × " + d + " mm deep") +
       " · " +
       c +
-      " mm table centres. Check that the chosen deck can span this spacing.";
+      (ceiling()
+        ? " mm centres. Check the lining support requirements."
+        : " mm table centres. Check that the chosen deck can span this spacing.");
     $("takeoff").textContent =
       "Approx. " +
       count +
@@ -626,7 +666,7 @@
   };
   $("flip").onclick = () => {
     vertical = !vertical;
-    $("engineering").value = "";
+
     expanded = false;
     calculate();
   };
@@ -636,10 +676,8 @@
   };
   $("inputs").oninput = (e) => {
     expanded = false;
-    if (["system", "span", "width"].includes(e.target.id))
-      $("engineering").value = "";
-    if (e.target.id === "system") configure(true);
-    if (e.target.id === "room") loads();
+    if (["system", "room"].includes(e.target.id)) configure();
+    if (e.target.id === "layers") loads();
     calculate();
   };
   document.querySelectorAll("[data-sort]").forEach(
@@ -661,6 +699,6 @@
     calculate();
   };
   $("build").oninput = calculate;
-  configure(true);
+  configure();
   calculate();
 })();

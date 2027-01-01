@@ -106,7 +106,6 @@
           <option value="new">New internal · 100 mm masonry</option>
           <option value="old">Opening up an existing wall</option>
           <option value="outside">External or cavity wall</option>
-          <option value="other">Other · model assumed loads</option>
         </select></label
       >
       <div id="loads" hidden>
@@ -116,7 +115,139 @@
             <option value="3">Wall supporting a floor</option>
             <option value="0">I know the total load</option>
             <option value="1">I know the load per metre</option>
-            <option value="4">Roof, beam or other loads</option>
+            <option value="4">Roof</option>
+            <option value="5">Another beam</option>
+          </select></label
+        >
+        <div id="roofInputs" hidden>
+          <label
+            >Horizontal roof span to next support (mm)<input
+              type="number"
+              id="roofRun"
+              min="1"
+              placeholder="e.g. 3600"
+          /></label>
+          <p>
+            For a simple roof spanning from this wall to one opposite support.
+            Half the roof load reaches this wall. Use horizontal dimensions and
+            loads per square metre of plan.
+          </p>
+          <details>
+            <summary>Roof assumptions · edit example</summary>
+            <label
+              >Roof weight including structure (kN/m²)<input
+                id="roofWeight"
+                type="number"
+                min="0.01"
+                step="any"
+                value="0.75"
+            /></label>
+            <label
+              >Variable load on roof (kN/m²)<input
+                id="roofLive"
+                type="number"
+                min="0.01"
+                step="any"
+                value="0.60"
+            /></label>
+            <p>
+              Illustrative flat roof only. Confirm local snow, maintenance and
+              actual build-up. No allowance for drift, roof terraces, overhangs,
+              horizontal thrust or individual truss reactions.
+            </p>
+          </details>
+        </div>
+        <div id="beamEnd" hidden>
+          <label
+            >What does the incoming beam carry?<select id="feed">
+              <option>Domestic timber floor</option>
+              <option>Known load per metre</option>
+              <option>Known end reaction</option>
+            </select></label
+          >
+          <label
+            >Incoming beam span (mm)<input
+              type="number"
+              id="feedSpan"
+              min="1"
+              placeholder="e.g. 4000"
+          /></label>
+          <label
+            >Floor span on one side (mm)<input
+              type="number"
+              id="feedLeft"
+              min="1"
+          /></label>
+          <label
+            >Floor span on other side (mm)<input
+              type="number"
+              id="feedRight"
+              value="0"
+              min="0"
+              placeholder="0 if none"
+          /></label>
+          <label
+            >All loads on incoming beam (kN/m)<input
+              type="number"
+              id="feedLoad"
+              min="0.001"
+              step="any"
+          /></label>
+          <label
+            >Downward end reaction (kN)<input
+              type="number"
+              id="reaction"
+              min="0.001"
+              step="any"
+          /></label>
+          <details id="feedDetails">
+            <summary>Incoming beam assumptions</summary>
+            <label
+              >Floor including people (kN/m²)<input
+                id="feedFloor"
+                type="number"
+                min="0.01"
+                step="any"
+                value="2.25"
+            /></label>
+            <label
+              >Incoming beam weight (kg/m)<input
+                id="feedMass"
+                type="number"
+                min="0.01"
+                step="any"
+                value="31.1"
+            /></label>
+            <p>
+              Examples only. Floor allowance includes 0.75 permanent and 1.50
+              imposed. Assumes a simply supported beam with uniformly
+              distributed loading. Enter the load per metre including
+              self-weight for other uniform cases.
+            </p>
+          </details>
+          <label
+            >Position across opening<select id="position">
+              <option>Centre</option>
+              <option>Measure from left edge</option>
+            </select></label
+          >
+          <label
+            >From left face of opening (mm)<input
+              type="number"
+              id="offset"
+              min="0"
+          /></label>
+          <p>
+            One incoming beam transfers a concentrated load. The result is a
+            steel depth study. Local support, torsion and connections need
+            separate checks.
+          </p>
+        </div>
+        <label
+          >Also carried directly across the opening<select id="extra">
+            <option>Nothing else</option>
+            <option>Wall</option>
+            <option>Wall and floor</option>
           </select></label
         >
         <div id="wall">
@@ -277,6 +408,24 @@
 </section>
 <details class="card notes">
   <summary>Method, sources and limits</summary>
+  <p>
+    Roof study · half the horizontal roof span times the sum of permanent and
+    variable area loads. Example inputs are for comparison only. See
+    <a
+      href="https://www.bsw.co.uk/wp-content/uploads/2025/09/1499-BSW-Span-Table-2025-v2.pdf"
+      >BSW flat roof loading assumptions</a
+    >. The roof weight here must include the joists.
+  </p>
+  <p>
+    Incoming beam · for uniform loading, each support receives half the total.
+    The receiving beam combines one downward reaction and uniform loads by
+    superposition of
+    <a
+      href="https://people.sunypoly.edu/~barans/classes/ctc475/pdf/fe-handbook-10-1.pdf#page=146"
+      >simply supported beam deflection curves</a
+    >. The estimate locates maximum elastic sag. No local web, connection,
+    bending resistance or stability check is included.
+  </p>
   <p>
     <a href="https://bsteel.uk/hh/assets/british-steel-sections-datasheets.pdf"
       >British Steel UB properties</a

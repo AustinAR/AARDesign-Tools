@@ -54,9 +54,14 @@ with sync_playwright() as pw:
    fill('span','');has('Check the span')
    fill('span',1000);assert spans()==[]
    fill('span',3700);fill('depth',100);has('No listed');fill('depth','')
-   sel('room',4);fill('live',2);has('Outside')
-   sel('room',3);has('3832')
-   sel('system',1);assert not spans();fill('engineering',3700);has('4024');sel('room',1);has('4012')
+   p.click('#advanced summary');sel('layers',2);fill('live',2);has('Outside')
+   sel('room',1);has('3832')
+   sel('room',0);fill('span',3000);sel('system',1);has('3090 mm engineering span');assert 3369 in spans()
+   fill('bearing',100);assert 3359 in spans()
+   fill('bearing',90);sel('room',1);assert 3337 in spans()
+   sel('room',2);assert p.locator('#system').evaluate('e=>e.selectedIndex')==0
+   sel('room',3);assert 3080 in spans(),spans()
+   sel('room',0);fill('span',3700)
    sel('system',2);has('4160')
   else:
    sel('scope',1);has('Minimum length · 2100 mm')
@@ -88,6 +93,13 @@ with sync_playwright() as pw:
    assert not p.locator('#internalOnly').is_visible()
    sel('method',3);fill('line',1000);has('Beyond the listed beam range')
 
+   sel('method',4);fill('roofRun',4000);has('UB ');p.click('#output summary');has('2.7 kN/m')
+   sel('method',5);fill('feedSpan',4000);fill('feedLeft',3000);fill('feedRight',0);has('Incoming reaction 7.36 kN')
+   sel('feed',1);fill('feedLoad',5);has('Incoming reaction 10 kN')
+   sel('position',1);fill('offset',3001);has('Place the incoming');fill('offset',1000);has('UB ')
+   sel('feed',2);fill('reaction',10);has('Incoming reaction 10 kN')
+   p.set_viewport_size(dict(width=320,height=700));assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
+   sel('type',0);sel('scope',1);sel('method',4);fill('roofRun',4000);has('BSD100');p.set_viewport_size(dict(width=1300,height=900))
    sel('type',0);fill('opening',1801);sel('scope',1);sel('method',2);fill('working',19.01);has('BSD1002250')
    sel('reverse',1);sel('stock',21);sel('scope',1);sel('method',2);fill('working',19.01);has('4500 mm');has('27 kN')
    sel('reverse',0);sel('material',0);fill('opening',1800);sel('scope',1);sel('method',1)

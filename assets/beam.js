@@ -46,7 +46,38 @@
     ["305 × 165 × 40", 40.3, 303.4, 165, 8503],
     ["305 × 127 × 48", 48.1, 311, 125.3, 9575],
   ];
-  function allowance(title, gap, bearing, line, breakdown, example) {
+  // Elastic displacement in mm. P in N, length in mm, w in N/mm.
+  function peakSag(L, w, I, P, a) {
+    const EI = 210000 * I * 10000;
+    function at(x) {
+      const left = x <= a,
+        z = left ? x : L - x,
+        b = left ? L - a : a;
+      const point = (P * b * z * (L * L - b * b - z * z)) / (6 * L);
+      return (point + (w * x * (L ** 3 - 2 * L * x * x + x ** 3)) / 24) / EI;
+    }
+    if (!P) return at(L / 2);
+    // Positive downward loads give one maximum between the supports.
+    let lo = 0,
+      hi = L;
+    for (let i = 0; i < 64; i++) {
+      const x = (2 * lo + hi) / 3,
+        y = (lo + 2 * hi) / 3;
+      if (at(x) < at(y)) lo = x;
+      else hi = y;
+    }
+    return at((lo + hi) / 2);
+  }
+  function allowance(
+    title,
+    gap,
+    bearing,
+    line,
+    breakdown,
+    example,
+    point = 0,
+    position = 0,
+  ) {
     const span = gap + bearing,
       ratio = +$("sag").value,
       limit = span / ratio;
@@ -57,7 +88,7 @@
         w,
         d,
         b,
-        sag: (5 * w * span ** 4) / (384 * 210000 * I * 10000),
+        sag: peakSag(span, w, I, point * 1000, position + bearing / 2),
       };
     });
     const r = trials.find((t) => t.sag <= limit);
@@ -67,9 +98,16 @@
         : "Beyond the listed beam range",
     );
     const intro =
-      "<p>CAD study only · one simply supported beam under even loading. " +
+      "<p>CAD study only · one simply supported beam. " +
+      (point
+        ? "Incoming reaction " +
+          fmt(point) +
+          " kN at " +
+          fmt(position) +
+          " mm from the left face. "
+        : "") +
       (example ? "Example weights in use. " : "") +
-      "Strength, lateral stability, point loads, bearings and connections are unchecked.</p>";
+      "Strength, lateral stability, local forces, bearings and connections are unchecked.</p>";
     if (!r) {
       $("output").innerHTML =
         intro +
@@ -88,7 +126,29 @@
   function compare(rev, title) {
     const scope = $("scope").value,
       explicit = $("type").selectedIndex === 1;
-    const cad = explicit || ["old", "outside", "other"].includes(scope);
+    const method = +$("method").value,
+      roof = method === 4,
+      incoming = method === 5;
+    const cad =
+      explicit || ["old", "outside"].includes(scope) || (incoming && !!scope);
+    const extra = roof || incoming ? $("extra").selectedIndex : 0;
+    const wallMode = method === 2 || method === 3 || extra > 0,
+      floorMode = method === 3 || extra === 2;
+    $("extra").parentElement.hidden = !(roof || incoming);
+    $("roofInputs").hidden = !roof;
+    $("beamEnd").hidden = !incoming;
+    const feed = $("feed").selectedIndex;
+    $("feedDetails").hidden = feed !== 0;
+    for (const [id, hide] of Object.entries({
+      feedSpan: feed === 2,
+      feedLeft: feed !== 0,
+      feedRight: feed !== 0,
+      feedLoad: feed !== 1,
+      reaction: feed !== 2,
+      offset: !$("position").selectedIndex,
+    }))
+      $(id).parentElement.hidden = hide;
+
     $("scopeLabel").hidden = explicit;
     $("internalOnly").hidden = cad;
     $("reverse").parentElement.hidden =
@@ -98,18 +158,20 @@
         cad;
     $("sag").parentElement.hidden = $("cadHelp").hidden = !cad;
     $("cadHelp").textContent =
-      "Steel CAD estimate · include all wall leaves carried by the beam. For roofs or additional loads, enter the complete uniform load per metre. Enter loads excluding the steel itself. No point loads.";
+      "Steel CAD estimate · include all wall leaves carried by the beam. The receiving beam’s own weight is added automatically.";
+    if (cad && rev && incoming && !explicit && scope === "new") {
+      $("opening").value = +$("stock").value - 2 * +$("bearing").value;
+      $("reverse").selectedIndex = 0;
+    }
     if (cad) rev = false;
     for (const option of document.querySelectorAll("[data-beam]"))
       option.disabled = option.hidden = !cad;
     if (!cad && $("masonry").selectedOptions[0].disabled)
       $("masonry").value = "";
 
-    const n = (id) => +$(id).value,
-      method = n("method"),
-      wallMode = method === 2 || method === 3;
+    const n = (id) => +$(id).value;
     $("wall").hidden = !wallMode;
-    $("floor").hidden = method !== 3;
+    $("floor").hidden = !floorMode;
     const both = n("sides") === 2;
     $("second").parentElement.hidden = !both;
     const masonry = $("masonry").value,
@@ -170,56 +232,107 @@
     );
     const guide = (t) =>
       ($("output").innerHTML = geometry + "<p>" + t + "</p>");
-    if (method === 4)
-      return guide(
-        "For an evenly distributed roof reaction, choose the known load per metre and include the wall and floor as well. Individual beam reactions need a separate point-load check.",
+    const ids = method === 0 ? ["working"] : method === 1 ? ["line"] : [];
+    if (wallMode) ids.push("height");
+    if (floorMode) ids.push("first", ...(both ? ["second"] : []));
+    if (roof) ids.push("roofRun", "roofWeight", "roofLive");
+    if (incoming) {
+      ids.push(
+        ...[
+          ["feedSpan", "feedLeft", "feedRight", "feedFloor", "feedMass"],
+          ["feedSpan", "feedLoad"],
+          ["reaction"],
+        ][feed],
       );
-    const ids = [
-      ["working"],
-      ["line"],
-      ["height"],
-      ["height", "first", ...(both ? ["second"] : [])],
-    ][method];
+      if ($("position").selectedIndex) ids.push("offset");
+    }
     if (wallMode && custom) ids.push("weight");
-    if (method === 3 && !n("sides"))
+    if (floorMode && !n("sides"))
       return guide("Choose whether the floor bears on one side or both.");
-    if (method === 3 && customFloor) ids.push("area");
+    if (floorMode && customFloor) ids.push("area");
     if (
       !ids.every((id) => $(id).value !== "" && $(id).validity.valid) ||
       (wallMode && !masonry)
     )
       return guide(
-        wallMode
-          ? "Complete the wall and any floor details to see an indicative lintel size."
-          : "Enter the known load to see an indicative lintel size.",
+        roof || incoming
+          ? "Complete the " +
+              (roof ? "roof span" : "incoming beam details") +
+              " and any additional loads. Check the values under assumptions."
+          : wallMode
+            ? "Complete the wall and any floor details to see an indicative lintel size."
+            : "Enter the known load to see an indicative lintel size.",
       );
     const wall = (n("height") / 1000) * (custom ? n("weight") : unitWeight);
-    const floor =
-      method === 3
-        ? ((n("first") + (both ? n("second") : 0)) / 2000) *
-          (customFloor ? n("area") : n("floorType"))
-        : 0;
-    const line = wallMode
-      ? wall + floor
-      : method === 1
+    const floor = floorMode
+      ? ((n("first") + (both ? n("second") : 0)) / 2000) *
+        (customFloor ? n("area") : n("floorType"))
+      : 0;
+    const roofLoad = roof
+      ? (n("roofRun") * (n("roofWeight") + n("roofLive"))) / 2000
+      : 0;
+    const line =
+      method === 1
         ? n("line")
-        : (n("working") * 1000) / gap;
+        : method === 0
+          ? (n("working") * 1000) / gap
+          : (wallMode ? wall : 0) + floor + roofLoad;
     const total = method === 0 ? n("working") : (line * gap) / 1000;
-    if (!Number.isFinite(total) || !Number.isFinite(line) || total <= 0)
+    const position = $("position").selectedIndex ? n("offset") : gap / 2;
+    const feedLine =
+      feed === 0
+        ? ((n("feedLeft") + n("feedRight")) / 2000) * n("feedFloor") +
+          (n("feedMass") * 9.81) / 1000
+        : n("feedLoad");
+    const point = incoming
+      ? feed === 2
+        ? n("reaction")
+        : (feedLine * n("feedSpan")) / 2000
+      : 0;
+    if (incoming && position > gap)
+      return guide(
+        "Place the incoming beam within the clear opening, between 0 and " +
+          gap +
+          " mm.",
+      );
+    if (!Number.isFinite(total + point) || total + point <= 0)
       return guide("Check the load values.");
+    const breakdown = [
+      wallMode
+        ? `Wall · ${fmt(n("height") / 1000)} m × ${fmt(custom ? n("weight") : unitWeight)} kN/m² = ${fmt(wall)} kN/m.`
+        : "",
+      floorMode
+        ? `Floor · half of ${fmt((n("first") + (both ? n("second") : 0)) / 1000)} m × ${fmt(customFloor ? n("area") : n("floorType"))} kN/m² = ${fmt(floor)} kN/m.`
+        : "",
+      roof
+        ? `Roof · half of ${fmt(n("roofRun") / 1000)} m × (${fmt(n("roofWeight"))} + ${fmt(n("roofLive"))}) kN/m² = ${fmt(roofLoad)} kN/m.`
+        : "",
+      incoming
+        ? (feed === 2
+            ? "Entered reaction"
+            : `Incoming beam · half of ${fmt(n("feedSpan") / 1000)} m × ${fmt(feedLine)} kN/m`) +
+          " = " +
+          fmt(point) +
+          " kN."
+        : "",
+      method <= 1 ? "Uniform load entered directly." : "",
+    ]
+      .filter(Boolean)
+      .join(" ");
+    const assumed =
+      roof ||
+      (incoming && feed === 0) ||
+      (wallMode && (!custom || (floorMode && !customFloor)));
     if (cad)
       return allowance(
         title,
         gap,
         bearing,
         line,
-        wallMode
-          ? `Wall · ${fmt(n("height") / 1000)} m × ${fmt(custom ? n("weight") : unitWeight)} kN/m² = ${fmt(wall)} kN/m. ` +
-              (method === 3
-                ? `Floor · half of ${fmt((n("first") + (both ? n("second") : 0)) / 1000)} m × ${fmt(customFloor ? n("area") : n("floorType"))} kN/m² = ${fmt(floor)} kN/m. `
-                : "")
-          : "Uniform load entered directly.",
-        wallMode && (!custom || (method === 3 && !customFloor)),
+        breakdown,
+        assumed,
+        point,
+        position,
       );
     const rows = [];
     function add(material, code, length, depth, limit) {
@@ -256,7 +369,7 @@
       .filter((r) => r.ok && r.material === material)
       .sort((a, b) => a.depth - b.depth || a.capacity - b.capacity);
     const best = fit[0];
-    const example = wallMode && (!custom || (method === 3 && !customFloor));
+    const example = assumed;
     const label = (r) =>
       r.material === "Steel" ? "Catnic " + r.code : "Stressline " + r.code;
     title(
@@ -287,7 +400,7 @@
       (fit.length > 1
         ? `<details id="alternatives"><summary>Other matching sizes (${fit.length - 1})</summary>${fit.slice(1).map(card).join("")}</details>`
         : "") +
-      `<details><summary>How the load was worked out</summary><p>${wallMode ? "Wall " + fmt(wall) + " kN/m" + (method === 3 ? " + floor " + fmt(floor) + " kN/m" : "") + ". " : ""}${fmt(line)} kN per metre × ${fmt(gap / 1000)} m opening = ${fmt(total)} kN total.</p><p>All comparisons use the same opening. Concrete limits per metre are multiplied by the clear opening in metres. Steel limits already cover the whole opening. The table limit is the published allowance for this comparison, not the load required.</p></details>`;
+      `<details><summary>How the load was worked out</summary><p>${breakdown} ${fmt(line)} kN per metre × ${fmt(gap / 1000)} m opening = ${fmt(total)} kN total.</p><p>All comparisons use the same opening. Concrete limits per metre are multiplied by the clear opening in metres. Steel limits already cover the whole opening. The table limit is the published allowance for this comparison, not the load required.</p></details>`;
   }
   function update() {
     const lintel = $("type").selectedIndex !== 2,
@@ -374,6 +487,20 @@
       $("scope").value = "";
 
       $("floorType").selectedIndex = 0;
+      for (const id of [
+        "roofRun",
+        "feedSpan",
+        "feedLeft",
+        "feedLoad",
+        "reaction",
+        "offset",
+      ])
+        $(id).value = "";
+      $("feedRight").value = "0";
+      $("feed").selectedIndex =
+        $("position").selectedIndex =
+        $("extra").selectedIndex =
+          0;
       for (const id of ["working", "line", "height", "weight", "first", "area"])
         $(id).value = "";
       $("second").value = $("sides").value = "";
