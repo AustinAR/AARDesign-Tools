@@ -1,6 +1,6 @@
 .scroll {
   overflow: auto;
-  max-height: 530px;
+  max-height: 620px;
 }
 table {
   border-collapse: collapse;
@@ -39,25 +39,6 @@ th:first-child {
   background: #146b70;
   color: white;
 }
-#picks {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 145px), 1fr));
-  gap: 6px;
-  margin-bottom: 12px;
-}
-#picks button {
-  font-size: 13px;
-  background: var(--paper);
-  padding: 8px 4px;
-}
-#picks small {
-  display: block;
-  font-size: 12px;
-}
-#picks button[aria-pressed="true"] {
-  background: #146b70;
-  color: white;
-}
 #drawing svg {
   max-height: 255px;
 }
@@ -91,4 +72,38 @@ th[aria-sort="descending"] button::after {
 }
 #summary {
   font-weight: 600;
+}
+
+.roomPlan {
+  display: grid;
+  grid-template-columns: 34% 1fr;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 12px;
+}
+.roomPlan label:first-child {
+  grid-column: 2;
+}
+.roomPlan label {
+  margin: 0;
+  min-width: 0;
+  font-size: 13px;
+}
+#flip {
+  margin: 0;
+  font-size: 13px;
+  color: light-dark(#146b70, #90e4dd);
+}
+#flip:hover {
+  border-color: currentColor;
+}
+#rows small,
+#trade {
+  display: block;
+  font-weight: 400;
+  font-size: 12px;
+  opacity: 0.85;
+}
+#build .pair {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
 }

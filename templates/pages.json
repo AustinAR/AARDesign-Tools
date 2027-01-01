@@ -60,10 +60,10 @@
   "beam": {
     "path": "beam-lintel-calculator/index.html",
     "heading": "Lintel &amp; beam calculator",
-    "intro": "Compare steel and concrete lintels for a 100 mm internal wall or check beam deflection.",
+    "intro": "Compare standard lintels or estimate a steel beam depth for an early CAD model.",
     "label": "Lintel &amp; beam",
     "title": "Lintel &amp; beam calculator | AARDesigns",
-    "description": "Compare steel and concrete lintels for a 100 mm internal wall or check beam deflection. Indicative design only.",
+    "description": "Compare standard lintels or estimate a steel beam depth for an early CAD model. Indicative design only.",
     "version": "1",
     "script": "/assets/beam.js"
   }

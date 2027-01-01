@@ -7,22 +7,64 @@
 <noscript>Enable JavaScript to calculate locally.</noscript>
 <section class="study">
   <div class="card" id="inputs">
-    <h2>Floor brief</h2>
-    <label
-      ><span id="measure"></span> (mm)<input
-        type="number"
-        id="span"
-        min="1"
-        value="3700"
-    /></label>
+    <h2>Room dimensions</h2>
+    <div class="roomPlan">
+      <label
+        >Length (mm)<input
+          id="span"
+          type="number"
+          min="150"
+          max="50000"
+          value="3700"
+      /></label>
+      <label
+        >Width (mm)<input
+          id="width"
+          type="number"
+          min="150"
+          max="50000"
+          value="4000"
+      /></label>
+      <button
+        type="button"
+        id="flip"
+        aria-label="Switch joist span direction"
+        aria-pressed="false"
+      >
+        <svg viewBox="0 0 160 120" aria-hidden="true">
+          <rect
+            x="8"
+            y="8"
+            width="144"
+            height="104"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="4"
+          />
+          <path
+            id="strips"
+            fill="none"
+            stroke="currentColor"
+            opacity=".25"
+            stroke-width="3"
+          />
+          <path
+            id="arrow"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="4"
+            stroke-linejoin="round"
+          /></svg
+        >Switch span
+      </button>
+    </div>
+    <strong id="direction" role="status"></strong>
     <p id="measureHelp"></p>
-    <label
-      >Outer joist centres · overall width (mm, optional)<input
+    <label id="jjiSpan" hidden
+      >Supplier engineering span (mm)<input
         type="number"
-        id="width"
+        id="engineering"
         min="1"
-        max="50000"
-        placeholder="For quantities only"
     /></label>
     <label
       >Floor system<select id="system">
@@ -36,8 +78,8 @@
     <label>Floor build-up<select id="room"></select></label>
     <p id="summary"></p>
     <p id="example"></p>
-    <details>
-      <summary>What do the loads mean?</summary>
+    <details id="advanced">
+      <summary>Advanced · loads and assumptions</summary>
       <p>
         <b>Dead load</b> is permanent weight per square metre. Add the deck,
         finishes, ceiling and any other fixed layers. Follow the selected
@@ -59,9 +101,7 @@
         gives 45 kg/m², about 0.44 kN/m². Use verified product weights for your
         floor.
       </p>
-    </details>
-    <details id="advanced">
-      <summary>Advanced · loading</summary>
+
       <div class="pair">
         <label
           >Dead (kN/m²)<input
@@ -79,14 +119,13 @@
   <div class="card">
     <h2 id="status" role="status"></h2>
     <div id="view">
-      <div id="picks"></div>
       <div id="drawing"></div>
       <p id="reading"></p>
       <p id="takeoff"></p>
       <div class="scroll" tabindex="0">
         <table>
           <caption>
-            Choose a row to redraw · dimensions in mm
+            Select a row · finished size in mm, nominal trade size in inches
           </caption>
           <thead>
             <tr>
@@ -135,23 +174,19 @@
     </details>
   </div>
 </section>
-<details class="card notes" id="build">
-  <summary>Check an existing joist</summary>
+<section class="card notes" id="build">
+  <h2>Check an existing joist</h2>
   <p id="context"></p>
   <div class="pair">
-    <label>Section or series<select id="section"></select></label
+    <label
+      >Section or series<select id="section"></select
+      ><small id="trade"></small></label
     ><label>Centres (mm)<select id="centres"></select></label>
     <label
       >Verified grade<select id="grade">
         <option>Unknown · compare</option>
         <option>C16</option>
         <option>C24</option>
-      </select></label
-    >
-    <label
-      >Arrangement<select id="assembly">
-        <option>Single joist</option>
-        <option>Doubled joists</option>
       </select></label
     >
   </div>
@@ -161,7 +196,7 @@
     site. Unknown grade results are comparisons only. Do not infer a grade from
     size or appearance.
   </p>
-</details>
+</section>
 <section class="card notes">
   <h2>Table assumptions &amp; suppliers</h2>
   <p>

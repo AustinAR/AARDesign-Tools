@@ -32,7 +32,79 @@
       [67.6, 51.4, 44.5, 35.3, 23.7, 17, 12.7, 9.8, 7.8, 6.5, 5.2, 3.6],
     ],
   ];
+  // British Steel UB table: name, mass (kg/m), depth and width (mm), major I (cm4).
+  const sections = [
+    ["127 × 76 × 13", 13, 127, 76, 473],
+    ["152 × 89 × 16", 16, 152.4, 88.7, 834],
+    ["178 × 102 × 19", 19, 177.8, 101.2, 1356],
+    ["203 × 102 × 23", 23.1, 203.2, 101.8, 2105],
+    ["203 × 133 × 25", 25.1, 203.2, 133.2, 2340],
+    ["203 × 133 × 30", 30, 206.8, 133.9, 2896],
+    ["254 × 146 × 31", 31.1, 251.4, 146.1, 4413],
+    ["254 × 146 × 37", 37, 256, 146.4, 5537],
+    ["254 × 146 × 43", 43, 259.6, 147.3, 6544],
+    ["305 × 165 × 40", 40.3, 303.4, 165, 8503],
+    ["305 × 127 × 48", 48.1, 311, 125.3, 9575],
+  ];
+  function allowance(title, gap, bearing, line, breakdown, example) {
+    const span = gap + bearing,
+      ratio = +$("sag").value,
+      limit = span / ratio;
+    const trials = sections.map(([name, mass, d, b, I]) => {
+      const w = line + (mass * 9.81) / 1000;
+      return {
+        name,
+        w,
+        d,
+        b,
+        sag: (5 * w * span ** 4) / (384 * 210000 * I * 10000),
+      };
+    });
+    const r = trials.find((t) => t.sag <= limit);
+    title(
+      r
+        ? "Allow " + Math.ceil(r.d) + " mm for bare steel"
+        : "Beyond the listed beam range",
+    );
+    const intro =
+      "<p>CAD study only · one simply supported beam under even loading. " +
+      (example ? "Example weights in use. " : "") +
+      "Strength, lateral stability, point loads, bearings and connections are unchecked.</p>";
+    if (!r) {
+      $("output").innerHTML =
+        intro +
+        "<p>Even the deepest listed section exceeds the chosen sag limit. Review the opening or support arrangement before fixing headroom.</p>";
+      return;
+    }
+    const depth = Math.ceil(r.d);
+    $("output").innerHTML =
+      intro +
+      `<div class="candidate best"><div><strong>UB ${r.name}</strong><br>${r.d} mm deep × ${r.b} mm wide<br>${gap + 2 * bearing} mm overall with assumed ends</div><div>Sag estimate<br><b>${fmt(r.sag)} mm</b> of ${fmt(limit)} mm</div></div>
+ <svg viewBox="0 0 490 156" role="img" aria-label="Bare beam section and depth"><path d="M${110 - (54 * r.b) / r.d} 26h${(108 * r.b) / r.d}M110 26v104M${110 - (54 * r.b) / r.d} 130h${(108 * r.b) / r.d}" stroke="#438b8a" stroke-width="10"/><path stroke="currentColor" d="M184 21h20m-10 0v114m-10 0h20"/><g fill="currentColor" font-size="18"><text x="213" y="63">${depth} mm steel zone</text><text x="213" y="94">+ fire protection</text><text x="213" y="118">+ finishes</text></g></svg>
+ <p>Add space for plates, packing, fire protection and finishes. A cavity wall may need more than one beam or a wider support. This sketch does not establish what supports each leaf.</p>
+ <details><summary>How the depth was estimated</summary><p>${breakdown} Applied load ${fmt(line)} kN/m plus ${fmt(r.w - line)} kN/m steel self-weight.</p><p>${gap} mm clear opening + ${bearing} mm for support centres = ${span} mm calculation span. Assumes ${bearing} mm bearing each end. The first listed section meeting the span ÷ ${ratio} sag target is shown. This is a stiffness comparison only. Final steelwork may be deeper.</p></details>`;
+  }
+
   function compare(rev, title) {
+    const scope = $("scope").value,
+      explicit = $("type").selectedIndex === 1;
+    const cad = explicit || ["old", "outside", "other"].includes(scope);
+    $("scopeLabel").hidden = explicit;
+    $("internalOnly").hidden = cad;
+    $("reverse").parentElement.hidden =
+      $("material").parentElement.hidden =
+      $("sizeLimits").hidden =
+      $("sizeHelp").hidden =
+        cad;
+    $("sag").parentElement.hidden = $("cadHelp").hidden = !cad;
+    $("cadHelp").textContent =
+      "Steel CAD estimate · include all wall leaves carried by the beam. For roofs or additional loads, enter the complete uniform load per metre. Enter loads excluding the steel itself. No point loads.";
+    if (cad) rev = false;
+    for (const option of document.querySelectorAll("[data-beam]"))
+      option.disabled = option.hidden = !cad;
+    if (!cad && $("masonry").selectedOptions[0].disabled)
+      $("masonry").value = "";
+
     const n = (id) => +$(id).value,
       method = n("method"),
       wallMode = method === 2 || method === 3;
@@ -43,15 +115,25 @@
     const masonry = $("masonry").value,
       custom = masonry === "custom",
       customFloor = $("floorType").value === "custom";
+    const unitWeight =
+      {
+        brick: 2.5,
+        double: (2.2 * 215) / 102.5 + 0.3,
+        cavity: 3.4,
+        denseCavity: 4.7,
+      }[masonry] ?? +masonry;
     $("assumed").textContent = custom
-      ? "Include mortar and finishes on both faces."
+      ? "Include all supported leaves, mortar and finishes."
       : masonry
-        ? "Example only · " +
-          masonry +
-          " kN/m² including finishes. Confirm the actual wall weight."
-        : "Measure the full height above the lintel. Use verified weights for your project.";
+        ? "Example · " +
+          fmt(unitWeight) +
+          " kN/m² including finishes. " +
+          (masonry === "brick" && !cad
+            ? "Check actual 102.5 mm leaf support with the 100 mm lintel supplier."
+            : "Verify actual wall weight.")
+        : "Measure the full height above the opening.";
     $("floorNote").hidden = customFloor;
-    $("floorType").parentElement.hidden = !$("use").value;
+
     for (const [id, hide] of Object.entries({
       opening: rev,
       stock: !rev,
@@ -61,39 +143,36 @@
       area: !customFloor,
     }))
       $(id).parentElement.hidden = !!hide;
-    const scope = $("scope").value;
-    $("loads").hidden = scope !== "new";
-    if (scope !== "new") {
-      title(
-        scope
-          ? "Project-specific design needed"
-          : "Choose the wall to continue",
-      );
-      $("output").innerHTML = scope
-        ? "<p>These tables cover only new internal 100 mm masonry walls. For an extension opening, ask a structural engineer to check the existing structure, both wall leaves, loads and supports before sizing or removing anything.</p><p>Send a marked-up plan and section with the opening, wall build-up, available piers, floor and roof directions and any loads above. Agree temporary support separately.</p><a href='https://www.istructe.org/find-an-engineer/'>Find a structural engineer →</a>"
-        : "<p>For a new internal doorway, measure between the masonry faces, excluding the frame. An opening through the original rear wall needs an engineer, even if it will become internal.</p>";
+    $("loads").hidden = !cad && scope !== "new";
+    if ($("loads").hidden) {
+      title("Choose the wall to continue");
+      $("output").textContent =
+        "Measure the clear gap between masonry faces, excluding the frame. Existing or external openings use a steel depth estimate for CAD. New internal walls use the standard lintel tables.";
       return;
     }
     const bearing = n("bearing"),
       gap = rev ? n("stock") - 2 * bearing : n("opening");
     if (!(
-      $("high").validity.valid &&
-      $("wide").validity.valid &&
+      (cad || ($("high").validity.valid && $("wide").validity.valid)) &&
       $("bearing").validity.valid &&
       bearing >= 150
     ))
       return title("Check advanced limits · minimum bearing 150 mm");
-    if (!(gap >= 150 && gap <= 4500 && Number.isInteger(gap)))
+    if (!(gap >= 150 && gap <= (cad ? 12000 : 4500) && Number.isInteger(gap)))
       return title("Check the opening and bearings.");
     const need = gap + 2 * bearing;
     const geometry = `<p>${gap} mm opening + ${bearing} mm minimum bearing at each end</p>
  <svg viewBox="0 0 520 122" role="img" aria-label="Opening with end bearings, schematic"><path fill="#829ba5" d="M32 105V48h52v57m352 0V48h52v57"/><rect x="32" y="20" width="456" height="28" fill="#579e9c"/><path stroke="currentColor" d="M94 74h332m-326 -6 -6 6 6 6m320 -12 6 6 -6 6" fill="none"/><text x="260" y="102" fill="currentColor" text-anchor="middle" font-size="20">${gap} mm clear</text></svg>`;
-    title("Minimum length · " + need + " mm");
+    title(
+      cad
+        ? "Steel depth study · " + gap + " mm clear"
+        : "Minimum length · " + need + " mm",
+    );
     const guide = (t) =>
       ($("output").innerHTML = geometry + "<p>" + t + "</p>");
     if (method === 4)
       return guide(
-        "Ask a structural engineer to establish the loads and supports. No lintel has been selected.",
+        "For an evenly distributed roof reaction, choose the known load per metre and include the wall and floor as well. Individual beam reactions need a separate point-load check.",
       );
     const ids = [
       ["working"],
@@ -102,10 +181,6 @@
       ["height", "first", ...(both ? ["second"] : [])],
     ][method];
     if (wallMode && custom) ids.push("weight");
-    if (method === 3 && !$("use").value)
-      return guide(
-        "Confirm the room use and any unusual loads with the designer or engineer before comparing lintels.",
-      );
     if (method === 3 && !n("sides"))
       return guide("Choose whether the floor bears on one side or both.");
     if (method === 3 && customFloor) ids.push("area");
@@ -118,7 +193,7 @@
           ? "Complete the wall and any floor details to see an indicative lintel size."
           : "Enter the known load to see an indicative lintel size.",
       );
-    const wall = (n("height") / 1000) * (custom ? n("weight") : +masonry);
+    const wall = (n("height") / 1000) * (custom ? n("weight") : unitWeight);
     const floor =
       method === 3
         ? ((n("first") + (both ? n("second") : 0)) / 2000) *
@@ -132,6 +207,20 @@
     const total = method === 0 ? n("working") : (line * gap) / 1000;
     if (!Number.isFinite(total) || !Number.isFinite(line) || total <= 0)
       return guide("Check the load values.");
+    if (cad)
+      return allowance(
+        title,
+        gap,
+        bearing,
+        line,
+        wallMode
+          ? `Wall · ${fmt(n("height") / 1000)} m × ${fmt(custom ? n("weight") : unitWeight)} kN/m² = ${fmt(wall)} kN/m. ` +
+              (method === 3
+                ? `Floor · half of ${fmt((n("first") + (both ? n("second") : 0)) / 1000)} m × ${fmt(customFloor ? n("area") : n("floorType"))} kN/m² = ${fmt(floor)} kN/m. `
+                : "")
+          : "Uniform load entered directly.",
+        wallMode && (!custom || (method === 3 && !customFloor)),
+      );
     const rows = [];
     function add(material, code, length, depth, limit) {
       if ((n("wide") && n("wide") < 100) || (n("high") && depth > n("high")))
@@ -201,7 +290,7 @@
       `<details><summary>How the load was worked out</summary><p>${wallMode ? "Wall " + fmt(wall) + " kN/m" + (method === 3 ? " + floor " + fmt(floor) + " kN/m" : "") + ". " : ""}${fmt(line)} kN per metre × ${fmt(gap / 1000)} m opening = ${fmt(total)} kN total.</p><p>All comparisons use the same opening. Concrete limits per metre are multiplied by the clear opening in metres. Steel limits already cover the whole opening. The table limit is the published allowance for this comparison, not the load required.</p></details>`;
   }
   function update() {
-    const lintel = !$("type").selectedIndex,
+    const lintel = $("type").selectedIndex !== 2,
       mode = $("solve").selectedIndex,
       rev = $("reverse").selectedIndex;
     $("lintelInputs").hidden = !lintel;
@@ -216,22 +305,6 @@
     $("output").replaceChildren();
     const title = (t) => ($("answer").textContent = t);
     if (lintel) return compare(rev, title);
-    if (["old", "outside", "other"].includes($("scope").value)) {
-      title("Beam sizing needs a separate design");
-      $("output").textContent =
-        "A simple sag calculation cannot size this opening. Start an independent check only for a known, evenly loaded beam.";
-      $("beamInputs").hidden = true;
-      const button = document.createElement("button");
-      button.textContent = "Start a separate beam check";
-      button.onclick = () => {
-        $("scope").value = "";
-
-        $("length").value = $("load").value = "";
-        update();
-      };
-      $("output").append(button);
-      return;
-    }
     const fields = ["inertia", "ratio", "length", "load", "elastic"];
     const values = fields.map((id, i) => {
       const el = $(id),
@@ -294,9 +367,12 @@
  <dl>${items.map(([key, value]) => `<dt>${key}</dt><dd>${value}</dd>`).join("")}</dl><p>${note}</p>`;
   }
   $("inputs").oninput = (e) => {
-    if (["opening", "reverse", "stock"].includes(e.target.id)) {
+    if (
+      ["reverse", "stock"].includes(e.target.id) ||
+      (e.target.id === "opening" && $("type").selectedIndex === 0)
+    ) {
       $("scope").value = "";
-      $("use").selectedIndex = 0;
+
       $("floorType").selectedIndex = 0;
       for (const id of ["working", "line", "height", "weight", "first", "area"])
         $(id).value = "";

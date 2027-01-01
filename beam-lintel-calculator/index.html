@@ -10,8 +10,9 @@
     <h2>Design brief</h2>
     <label
       >Application<select id="type">
-        <option>Lintel over an opening</option>
-        <option>Beam · sag estimate only</option>
+        <option>Opening · lintel or beam</option>
+        <option>Steel beam · CAD allowance</option>
+        <option>Advanced beam calculations</option>
       </select></label
     >
     <div id="beamInputs" hidden>
@@ -95,17 +96,17 @@
           id="opening"
           type="number"
           min="150"
-          max="4500"
+          max="12000"
           value="1800"
       /></label>
       <label>Lintel length (mm)<select id="stock"></select></label>
-      <label
+      <label id="scopeLabel"
         >Which wall is this?<select id="scope">
           <option value="">Choose the wall</option>
           <option value="new">New internal · 100 mm masonry</option>
           <option value="old">Opening up an existing wall</option>
           <option value="outside">External or cavity wall</option>
-          <option value="other">Other or unsure</option>
+          <option value="other">Other · model assumed loads</option>
         </select></label
       >
       <div id="loads" hidden>
@@ -120,7 +121,7 @@
         >
         <div id="wall">
           <label
-            >Height of wall above lintel (mm)<input
+            >Height of wall above opening (mm)<input
               id="height"
               type="number"
               min="1"
@@ -131,6 +132,14 @@
               <option value="">Choose a build-up</option>
               <option value="1.2">Light blockwork · example</option>
               <option value="2.5">Dense blockwork · example</option>
+              <option value="brick">Single brick leaf · 102.5 mm</option>
+              <option value="double" data-beam>Solid brick · 215 mm</option>
+              <option value="cavity" data-beam>
+                Brick and light block cavity wall
+              </option>
+              <option value="denseCavity" data-beam>
+                Brick and dense block cavity wall
+              </option>
               <option value="custom">Enter finished wall weight</option>
             </select></label
           >
@@ -204,13 +213,14 @@
             min="0.001"
             step="any"
         /></label>
-        <p>
+        <p id="internalOnly">
           For 100 mm internal masonry with evenly spread loads only. Excludes
           cavity walls, individual beams and concentrated loads.
         </p>
       </div>
+      <p id="cadHelp" hidden></p>
       <details id="limits">
-        <summary>Advanced · material, bearings and size</summary>
+        <summary>Advanced · size and supports</summary>
         <label
           >Find<select id="reverse">
             <option>Lintel for an opening</option>
@@ -230,7 +240,14 @@
             min="150"
             value="150"
         /></label>
-        <div class="pair">
+        <label
+          >CAD sag target<select id="sag">
+            <option value="500">Span ÷ 500 · example</option>
+            <option value="360">Span ÷ 360</option>
+            <option value="600">Span ÷ 600</option>
+          </select></label
+        >
+        <div id="sizeLimits" class="pair">
           <label
             >Max nominal width (mm)<input
               id="wide"
@@ -246,7 +263,7 @@
               placeholder="Any"
           /></label>
         </div>
-        <p>
+        <p id="sizeHelp">
           Width runs across the wall. Depth is vertical. A longer bearing
           changes stock length only. No extra capacity is assumed.
         </p>
@@ -290,6 +307,21 @@
     >, published UDL. Selected lengths only. First listed length covering both
     bearings or exact stock for reverse lookup. Assumes centred installation. No
     interpolation. 100 mm represents the nominal wall category for steel.
+  </p>
+  <p>
+    Brickwork examples use
+    <a
+      href="https://www.harvey-steel-lintels.co.uk/galv_cat/2.Brick%20slip%20lintel%20catalogue.pdf#page=7"
+      >2.2 kN/m² for a 102.5 mm leaf</a
+    >, scaled by thickness for solid brick, plus an illustrative 0.3 kN/m² for
+    finishes. Cavity examples sum both leaves and one finishes allowance. Verify
+    actual product densities and how loads are transferred.
+  </p>
+  <p>
+    CAD estimates use British Steel major-axis properties, E = 210 GPa and the
+    elastic deflection formula above. The target ratio is an editable design
+    assumption. Include all supported loads. Local reactions and temporary works
+    require separate design.
   </p>
   <p>
     Estimated line load = wall area weight × full height + floor service load ×
