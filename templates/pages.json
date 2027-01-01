@@ -59,11 +59,11 @@
   },
   "beam": {
     "path": "beam-lintel-calculator/index.html",
-    "heading": "Lintel &amp; beam calculator",
-    "intro": "Compare standard lintels or estimate a steel beam depth for an early CAD model.",
-    "label": "Lintel &amp; beam",
-    "title": "Lintel &amp; beam calculator | AARDesigns",
-    "description": "Compare standard lintels or estimate a steel beam depth for an early CAD model. Indicative design only.",
+    "heading": "Basic Beam &amp; Lintel Calculator",
+    "intro": "Find a lintel or estimate the steel depth for an opening.",
+    "label": "Basic Beam &amp; Lintel",
+    "title": "Basic Beam &amp; Lintel Calculator | AARDesigns",
+    "description": "Find a lintel or estimate the steel depth for an opening. Indicative design only.",
     "version": "1",
     "script": "/assets/beam.js"
   }

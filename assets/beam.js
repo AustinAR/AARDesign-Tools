@@ -184,6 +184,34 @@
  <details><summary>How the depth was estimated</summary><p>${breakdown} Applied load ${fmt(line)} kN/m plus ${fmt(r.w - line)} kN/m UB self-weight.${uc ? " UC self-weight " + fmt(uc.w - line) + " kN/m." : ""}</p><p>${gap} mm clear opening + ${bearing} mm for support centres = ${span} mm calculation span. Assumes ${bearing} mm bearing each end. The first listed section meeting the span ÷ ${ratio} sag target is shown. This is a stiffness comparison only. Final steelwork may be deeper.</p></details>`;
   }
 
+  // Schematic cut ends, projected along a common axis. No fabrication detail.
+  function lintelIcon(r, width) {
+    const concrete = r.material === "Concrete";
+    const cavity = r.code.startsWith("CG");
+    const material = concrete ? "Concrete" : cavity ? "Cavity steel" : "Box steel";
+    const scale = Math.min(36 / width, 48 / r.depth);
+    const w = width * scale, h = r.depth * scale;
+    const holes = Array.from({length: 8}, (_, i) =>
+      `<path d="M${5 + i * 7} 5V${h - 3}" stroke="#204855" stroke-width="2" stroke-dasharray="1 5"/>`
+    ).join("");
+    const profile = cavity
+      ? `<path fill="#82afb3" d="M2 51l47 -23h54L56 51Z"/>
+         <path fill="#325967" d="M21 49V16L68 -7v33Z"/>
+         <path fill="#659599" d="M21 16L68 -7l18 21L39 37Z"/>
+         <path fill="#355b67" d="M39 37l47 -23v14L39 51Z"/>
+         <path fill="#d4e6df" d="M21 51V16L39 37V51Z"/>
+         <path d="M2 51h19V16L39 37v14h17" fill="none" stroke-width="2.5"/>`
+      : `<g transform="translate(${(46-w)/2} ${38-h/2})">
+         <path fill="${concrete?"#ced9dc":"#94c9c9"}" d="M0 0l56 -24h${w}L${w} 0Z"/>
+         <g transform="translate(${w} 0) skewY(-23.2)">
+           <rect width="56" height="${h}" fill="${concrete?"#8299a3":"#558a93"}"/>
+           ${concrete?"":holes}
+         </g>
+         <rect width="${w}" height="${h}" fill="${concrete?"#b0c2c9":"#203e4b"}" stroke-width="2"/>
+         ${concrete?`<g fill="#4f6874" stroke="none"><circle cx="5" cy="${h-5}" r="1.6"/><circle cx="${w-5}" cy="${h-5}" r="1.6"/></g>`:`<path d="M1 1h${w-2}v${h-2}H1Z" stroke="#94c9c9" stroke-width="2" fill="none"/>`}
+         </g>`;
+    return `<div class="profile"><svg viewBox="-2 -13 110 82" aria-hidden="true" stroke="#233f50" stroke-linejoin="round">${profile}</svg>${material}</div>`;
+  }
   function compare(rev, title) {
     const scope = $("scope").value,
       explicit = $("type").selectedIndex === 1;
@@ -285,7 +313,7 @@
     if ($("loads").hidden) {
       title("Choose the wall to continue");
       $("output").textContent =
-        "Choose the construction at the opening. The same tables apply to new and existing walls when the support and loading assumptions hold.";
+        "Enter the clear opening and choose the wall type to compare sizes.";
       return;
     }
     const bearing = n("bearing"),
@@ -524,16 +552,16 @@
         : "No listed lintel fit · " + beamTitle,
     );
     const card = (r) =>
-      `<div class="candidate ${r === best ? "best" : ""}"><div><strong>${label(r)}</strong><br>${r.material === "Concrete" ? width + " mm wide · " : ""}${r.length} mm long · ${r.depth} mm deep<br>Allow ${Math.ceil((r.length - gap) / 2)} mm each side if centred</div><div>Table limit<br><b>${fmt(r.capacity)} kN total</b></div></div>`;
+      `<div class="candidate lintel ${r === best ? "best" : ""}">${lintelIcon(r,width)}<div><strong>${label(r)}</strong><br>${r.material === "Concrete" ? width + " mm wide · " : ""}${r.length} mm long · ${r.depth} mm deep<br>Allow ${Math.ceil((r.length - gap) / 2)} mm each side if centred</div><div>Load limit<br><b>${fmt(r.capacity)} kN total</b></div></div>`;
     $("output").innerHTML =
-      geometry +
+      (best ? "" : geometry) +
       (example
         ? "<p><b>Example weights in use.</b> Verify these before relying on the estimate.</p>"
         : "") +
-      `<p>Load across the opening · <b>${fmt(total)} kN</b></p>` +
+      `<p>Load across the ${gap} mm opening · <b>${fmt(total)} kN</b></p>` +
       (note ? "<p>" + note + "</p>" : "") +
       (best
-        ? "<p>Shallowest match per material · evenly spread load</p>" +
+        ? "<p>Shallowest matches · illustrative profiles</p>" +
           picks.map(card).join("")
         : "<p>No standard " +
           (material ? material.toLowerCase() + " " : "") +
@@ -544,7 +572,7 @@
       (best
         ? `<details><summary>Compare steel beams · UB and UC</summary>${beams}</details>`
         : beams) +
-      `<details><summary>How the load was worked out</summary><p>${breakdown} ${fmt(line)} kN per metre × ${fmt(gap / 1000)} m opening = ${fmt(total)} kN total.</p><p>All comparisons use the same opening. Concrete limits per metre are multiplied by the clear opening in metres. Steel limits already cover the whole opening. The table limit is the published allowance for this comparison, not the load required.</p></details>`;
+      `<details><summary>Opening and load calculation</summary>${best ? geometry : ""}<p>${breakdown} ${fmt(line)} kN per metre × ${fmt(gap / 1000)} m opening = ${fmt(total)} kN total.</p><p>All comparisons use the same opening. Concrete limits per metre are multiplied by the clear opening in metres. Steel limits already cover the whole opening. The table limit is the published allowance for this comparison, not the load required.</p></details>`;
   }
   function update() {
     const lintel = $("type").selectedIndex !== 2,

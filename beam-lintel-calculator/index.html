@@ -7,11 +7,11 @@
 <noscript>Enable JavaScript to calculate locally.</noscript>
 <section class="study">
   <div class="card" id="inputs">
-    <h2>Design brief</h2>
+    <h2>Your project</h2>
     <label
-      >Application<select id="type">
-        <option>Opening · lintel or beam</option>
-        <option>Steel beam · CAD allowance</option>
+      >Calculation<select id="type">
+        <option>Compare lintels and beams</option>
+        <option>Estimate steel depth</option>
         <option>Advanced beam calculations</option>
       </select></label
     >
@@ -92,7 +92,7 @@
     </div>
     <div id="lintelInputs">
       <label
-        >Clear opening between supports (mm)<input
+        >Clear opening (mm)<input
           id="opening"
           type="number"
           min="150"
@@ -101,7 +101,7 @@
       /></label>
       <label>Lintel length (mm)<select id="stock"></select></label>
       <label id="scopeLabel"
-        >Which wall is this?<select id="scope">
+        >Wall type<select id="scope">
           <option value="">Choose the wall</option>
           <option value="100">100 mm internal masonry</option>
           <option value="140">140 mm internal masonry</option>

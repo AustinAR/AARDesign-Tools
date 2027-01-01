@@ -31,3 +31,26 @@
 #output svg {
   margin-bottom: 12px;
 }
+.candidate.lintel {
+  display: grid;
+  grid-template-columns: 100px minmax(0, 1fr) auto;
+}
+.profile {
+  text-align: center;
+  font-weight: 600;
+  font-size: 12px;
+}
+#output .profile svg {
+  background: transparent;
+  border-radius: 0;
+  margin: 0 auto;
+  max-width: 94px;
+}
+#output { container-type: inline-size; }
+@container (max-width: 460px) {
+  .candidate.lintel { grid-template-columns: 72px minmax(0, 1fr); }
+  .profile { grid-row: span 2; }
+  .lintel > div:last-child { grid-column: 2; }
+  .lintel > div:last-child br { display: none; }
+  .lintel > div:last-child b { margin-left: 4px; }
+}

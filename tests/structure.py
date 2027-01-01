@@ -72,7 +72,9 @@ with sync_playwright() as pw:
    for w in [320,1300]:
     p.set_viewport_size(dict(width=w,height=720))
     fill('working',3.5)
-    has('Stressline R15A')
+    has('Stressline R15A');has('Box steel')
+    assert p.locator('.profile svg:visible').count()==2
+    assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
     assert 'Catnic' in p.inner_text('#output') and '100 × 100' not in p.inner_text('#output')
     assert not p.locator('#alternatives').evaluate('el=>el.open')
     assert p.locator('.candidate:visible').count()==2
@@ -85,7 +87,7 @@ with sync_playwright() as pw:
    fill('working',19.01);has('No standard steel')
    sel('scope',2);fill('working',3.78);has('140 × 65');has('BSD1402100');fill('working',3.79);has('Stressline R15');assert '140 × 65' not in p.inner_text('#output')
    sel('scope',3);has('215 × 65');fill('working',10);has('R22');fill('working',13);has('RW22')
-   sel('scope',4);fill('working',18);fill('outer',2.5);has('CG90/100')
+   sel('scope',4);fill('working',18);fill('outer',2.5);has('CG90/100');has('Cavity steel')
    fill('outer',2.49);has('outside that range');has('UB ');has('UC ')
    fill('outer',5);fill('cavity',120);has('CG110/100')
    fill('cavity',150);has('CG150/100');fill('cavity',130);has('Listed Catnic')
