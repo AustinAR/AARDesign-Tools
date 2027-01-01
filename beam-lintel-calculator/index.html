@@ -10,44 +10,36 @@
     <h2>Design brief</h2>
     <label
       >Application<select id="type">
-        <option>Internal lintel</option>
-        <option>Simply supported beam</option>
+        <option>Lintel over an opening</option>
+        <option>Beam · sag estimate only</option>
       </select></label
     >
     <div id="beamInputs" hidden>
       <label
         >Find<select id="solve">
-          <option>Required second moment of area</option>
-          <option>Deflection at midspan</option>
-          <option>Span at deflection limit</option>
-          <option>Line load at deflection limit</option>
+          <option>Which steel sizes limit sag?</option>
+          <option>How much will it sag?</option>
+          <option>Span for a given sag limit</option>
+          <option>Load for a given sag limit</option>
         </select></label
       >
       <label
-        >Support centre span (mm)<input
+        >Between support centres (mm)<input
           id="length"
           type="number"
           min="1"
-          value="4000"
+          placeholder="e.g. 4000"
       /></label>
       <label
-        >Total service line load (kN/m)<input
+        >Load per metre including beam (kN/m)<input
           id="load"
           type="number"
           step="any"
           min="0.001"
-          value="8"
+          placeholder="e.g. 8"
       /></label>
       <label
-        >Elastic modulus E (GPa)<input
-          id="elastic"
-          type="number"
-          min="0.001"
-          step="any"
-          value="210"
-      /></label>
-      <label
-        >Major-axis section<select id="ub">
+        >Beam size<select id="ub">
           <option value="">Custom</option>
           <option value="473">UB 127 × 76 × 13</option>
           <option value="834">UB 152 × 89 × 16</option>
@@ -57,21 +49,40 @@
           <option value="4413">UB 254 × 146 × 31</option>
         </select></label
       >
-      <label
-        >Second moment I (cm⁴)<input
-          id="inertia"
-          type="number"
-          min="0.001"
-          step="any"
-          value="1200"
-      /></label>
-      <label
-        >Target deflection · span divided by<input
-          id="ratio"
-          type="number"
-          min="1"
-          value="360"
-      /></label>
+      <p>
+        Use the full evenly spread load including the beam’s own weight. For
+        example, 32 kN over 4 m is 8 kN/m. This estimates sag only.
+      </p>
+      <details id="properties">
+        <summary>Advanced · stiffness and sag limit</summary>
+        <label
+          >Elastic modulus E (GPa)<input
+            id="elastic"
+            type="number"
+            min="0.001"
+            step="any"
+            value="210"
+        /></label>
+        <label
+          >Second moment I (cm⁴)<input
+            id="inertia"
+            type="number"
+            min="0.001"
+            step="any"
+            placeholder="Enter section property"
+        /></label>
+        <label
+          >Maximum sag · span divided by<input
+            id="ratio"
+            type="number"
+            min="1"
+            value="360"
+        /></label>
+        <p>
+          For a 4 m beam, a limit of span divided by 360 means 11.1 mm of sag. E
+          describes the material stiffness and I describes the section geometry.
+        </p>
+      </details>
       <p>
         Example values only. Enter the full uniform service load including
         self-weight and your own stiffness criterion. No section strength or
@@ -80,86 +91,136 @@
     </div>
     <div id="lintelInputs">
       <label
-        >Find<select id="reverse">
-          <option>Stock length for opening</option>
-          <option>Maximum opening for stock length</option>
-        </select></label
-      >
-      <label
-        >Clear opening (mm)<input
+        >Clear opening between supports (mm)<input
           id="opening"
           type="number"
-          min="1"
+          min="150"
           max="4500"
           value="1800"
       /></label>
-      <label>Stock length (mm)<select id="stock"></select></label>
+      <label>Lintel length (mm)<select id="stock"></select></label>
       <label
-        >Working load<select id="method">
-          <option>Enter total (kN)</option>
-          <option>Enter line load (kN/m)</option>
-          <option>Wall only</option>
-          <option>Wall and floor</option>
+        >Which wall is this?<select id="scope">
+          <option value="">Choose the wall</option>
+          <option value="new">New internal · 100 mm masonry</option>
+          <option value="old">Opening up an existing wall</option>
+          <option value="outside">External or cavity wall</option>
+          <option value="other">Other or unsure</option>
         </select></label
       >
-      <label
-        >Total working load (kN across opening)<input
-          type="number"
-          id="working"
-          min="0.001"
-          step="any"
-          placeholder="Enter verified total"
-      /></label>
-      <label
-        >Uniform line load (kN/m)<input
-          id="line"
-          type="number"
-          step="any"
-          min="0.001"
-      /></label>
-      <div id="wall">
+      <div id="loads" hidden>
         <label
-          >Wall height above opening (m)<input
-            id="height"
+          >What sits above the opening?<select id="method">
+            <option value="2">Wall only</option>
+            <option value="3">Wall supporting a floor</option>
+            <option value="0">I know the total load</option>
+            <option value="1">I know the load per metre</option>
+            <option value="4">Roof, beam or other loads</option>
+          </select></label
+        >
+        <div id="wall">
+          <label
+            >Height of wall above lintel (mm)<input
+              id="height"
+              type="number"
+              min="1"
+              placeholder="e.g. 600"
+          /></label>
+          <label
+            >Wall construction<select id="masonry">
+              <option value="">Choose a build-up</option>
+              <option value="1.2">Light blockwork · example</option>
+              <option value="2.5">Dense blockwork · example</option>
+              <option value="custom">Enter finished wall weight</option>
+            </select></label
+          >
+          <label
+            >Finished wall weight (kN/m²)<input
+              id="weight"
+              type="number"
+              min="0.001"
+              step="any"
+          /></label>
+          <p id="assumed"></p>
+        </div>
+        <div id="floor">
+          <label
+            >Which sides bear on this wall?<select id="sides">
+              <option value="">Choose the floor arrangement</option>
+              <option value="1">One side</option>
+              <option value="2">Both sides</option>
+            </select></label
+          >
+          <label
+            >Floor span on first side (mm)<input
+              id="first"
+              type="number"
+              min="1"
+          /></label>
+          <label
+            >Floor span on other side (mm)<input
+              id="second"
+              type="number"
+              min="1"
+          /></label>
+          <p>
+            Measure from this wall to the next support. Include each span that
+            bears on this wall. Only for simply supported floors spreading their
+            load evenly along this wall.
+          </p>
+          <label
+            >Floor above<select id="floorType">
+              <option value="2.25">Domestic timber · example</option>
+              <option value="custom">Enter floor weight and use load</option>
+            </select></label
+          >
+          <label
+            >Combined floor load (kN/m²)<input
+              id="area"
+              type="number"
+              step="any"
+              min="0.001"
+          /></label>
+          <p id="floorNote">
+            Example per square metre includes 0.75 kN for the floor and 1.50 kN
+            for people and furniture. Verify the actual build-up.
+          </p>
+        </div>
+        <label
+          >Total across the whole opening (kN)<input
             type="number"
+            id="working"
             min="0.001"
             step="any"
+            placeholder="From your engineer"
         /></label>
         <label
-          >Wall weight incl. finishes (kN/m²)<input
-            id="weight"
+          >Load on each metre of opening (kN/m)<input
             type="number"
-            min="0.001"
-            step="any"
-        /></label>
-      </div>
-      <div id="floor">
-        <label
-          >Floor service load (kN/m²)<input
-            id="area"
-            type="number"
-            min="0.001"
-            step="any"
-        /></label>
-        <label
-          >Tributary width (m)<input
-            id="tributary"
-            type="number"
+            id="line"
             min="0.001"
             step="any"
         /></label>
         <p>
-          Include dead and imposed loads. For uniformly loaded simple spans
-          perpendicular to the wall, add half the span on each supported side.
-          Only use where the reaction is uniformly distributed.
+          For 100 mm internal masonry with evenly spread loads only. Excludes
+          cavity walls, individual beams and concentrated loads.
         </p>
       </div>
-      <p>
-        100 mm internal masonry leaf only. Uniform loading throughout. Exclude
-        point loads, cavities and eccentric loads.
-      </p>
       <details id="limits">
-        <summary>Advanced · bearings and size</summary>
+        <summary>Advanced · material, bearings and size</summary>
+        <label
+          >Find<select id="reverse">
+            <option>Lintel for an opening</option>
+            <option>Opening for a stock length</option>
+          </select></label
+        >
+        <label
+          >Material<select id="material">
+            <option>Concrete first</option>
+            <option>Concrete only</option>
+            <option>Steel only</option>
+          </select></label
+        >
         <label
           >Minimum bearing each end (mm)<input
             id="bearing"
@@ -195,8 +256,8 @@
     <div id="output"></div>
   </div>
 </section>
-<section class="card notes">
-  <h2>Method &amp; limits</h2>
+<details class="card notes">
+  <summary>Method, sources and limits</summary>
   <p>
     <a href="https://bsteel.uk/hh/assets/british-steel-sections-datasheets.pdf"
       >British Steel UB properties</a
@@ -216,6 +277,10 @@
   </p>
   <p>
     Lintels ·
+    <a
+      href="https://fpmccann.co.uk/wp-content/uploads/2021/06/BP-Quick-Ref-Guide_2023-L_R.pdf#page=4"
+      >FP McCann 2023 p. 4, 100 × 100 service loads</a
+    >.
     <a href="https://catnic.com/assets/datasheets/uk/lintels/bsd100.pdf"
       >Catnic BSD100</a
     >
@@ -233,8 +298,10 @@
   </p>
   <p>
     Estimated line load = wall area weight × full height + floor service load ×
-    tributary width. Multiply by clear opening in metres for total. Only use for
-    uniform reactions with no other loads. Verify the working load
+    half the sum of supported floor spans. Light and dense examples assume 0.9
+    or 2.2 kN/m² masonry plus 0.3 kN/m² finishes. These are illustrative inputs,
+    not product ratings. Multiply by clear opening in metres for total. Only use
+    for uniform reactions with no other loads. Verify the working load
     independently. Rounded display only.
   </p>
   <p>
@@ -243,7 +310,9 @@
     vibration or long-term checks. Do not use for removing walls or temporary
     works.
   </p>
+</details>
+<p>
   <a href="https://www.istructe.org/find-an-engineer/"
     >Find a structural engineer →</a
   >
-</section>
+</p>

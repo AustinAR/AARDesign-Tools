@@ -16,6 +16,19 @@
       [750, 900, 1050, 1200, 1350, 1500, 1650, 1800, 2100],
       [23.9, 13.8, 8.9, 6.5, 5.3, 4.1, 3.2, 2.6, 1.8],
     ],
+    // FP McCann p. 4, serviceability UDL for 100 mm square lintels
+    [
+      "FP McCann",
+      100,
+      [
+        750, 900, 1050, 1200, 1350, 1500, 1650, 1800, 2100, 2400, 2700, 3000,
+        3300, 3600,
+      ],
+      [
+        22.91, 14.66, 10.18, 7.48, 5.73, 4.53, 3.67, 3.03, 2.17, 1.63, 1.27,
+        1.02, 0.83, 0.69,
+      ],
+    ],
     [
       "R15A",
       140,
@@ -33,29 +46,48 @@
     ],
   ];
   function compare(rev, title) {
-    const n = (id) => +$(id).value;
-    const method = $("method").selectedIndex;
-    $("wall").hidden = method < 2;
+    const n = (id) => +$(id).value,
+      method = n("method"),
+      wallMode = method === 2 || method === 3;
+    $("wall").hidden = !wallMode;
     $("floor").hidden = method !== 3;
+    const both = n("sides") === 2;
+    $("second").parentElement.hidden = !both;
+    const masonry = $("masonry").value,
+      custom = masonry === "custom",
+      customFloor = $("floorType").value === "custom";
+    $("assumed").textContent = custom
+      ? "Include mortar and finishes on both faces."
+      : masonry
+        ? "Example only · " +
+          masonry +
+          " kN/m² including finishes. Confirm the actual wall weight."
+        : "Measure the full height above the lintel. Use verified weights for your project.";
+    $("floorNote").hidden = customFloor;
     for (const [id, hide] of Object.entries({
       opening: rev,
       stock: !rev,
       line: method !== 1,
       working: method !== 0,
+      weight: !custom,
+      area: !customFloor,
     }))
       $(id).parentElement.hidden = !!hide;
+    const scope = $("scope").value;
+    $("loads").hidden = scope !== "new";
+    if (scope !== "new") {
+      title(
+        scope
+          ? "Project-specific design needed"
+          : "Choose the wall to continue",
+      );
+      $("output").innerHTML = scope
+        ? "<p>These tables cover only new internal 100 mm masonry walls. For an extension opening, ask a structural engineer to check the existing structure, both wall leaves, loads and supports before sizing or removing anything.</p><p>Send a marked-up plan and section with the opening, wall build-up, available piers, floor and roof directions and any loads above. Agree temporary support separately.</p><a href='https://www.istructe.org/find-an-engineer/'>Find a structural engineer →</a>"
+        : "<p>For a new internal doorway, measure between the masonry faces, excluding the frame. An opening through the original rear wall needs an engineer, even if it will become internal.</p>";
+      return;
+    }
     const bearing = n("bearing"),
       gap = rev ? n("stock") - 2 * bearing : n("opening");
-    const ids = [
-      "bearing",
-      rev ? "stock" : "opening",
-      ...[
-        ["working"],
-        ["line"],
-        ["height", "weight"],
-        ["height", "weight", "area", "tributary"],
-      ][method],
-    ];
     if (!(
       $("high").validity.valid &&
       $("wide").validity.valid &&
@@ -63,38 +95,64 @@
       bearing >= 150
     ))
       return title("Check advanced limits · minimum bearing 150 mm");
-    if (!(gap > 0 && gap <= 4500 && Number.isInteger(gap)))
+    if (!(gap >= 150 && gap <= 4500 && Number.isInteger(gap)))
       return title("Check the opening and bearings.");
     const need = gap + 2 * bearing;
-    const valid = ids.every((id) => $(id).validity.valid && n(id) > 0);
-    const wall = n("height") * n("weight"),
-      floor = method === 3 ? n("area") * n("tributary") : 0;
-    const total = [
-      n("working"),
-      (n("line") * gap) / 1000,
-      ((wall + floor) * gap) / 1000,
-      ((wall + floor) * gap) / 1000,
+    const geometry = `<p>${gap} mm opening + ${bearing} mm minimum bearing at each end</p>
+ <svg viewBox="0 0 520 122" role="img" aria-label="Opening with end bearings, schematic"><path fill="#829ba5" d="M32 105V48h52v57m352 0V48h52v57"/><rect x="32" y="20" width="456" height="28" fill="#579e9c"/><path stroke="currentColor" d="M94 74h332m-326 -6 -6 6 6 6m320 -12 6 6 -6 6" fill="none"/><text x="260" y="102" fill="currentColor" text-anchor="middle" font-size="20">${gap} mm clear</text></svg>`;
+    title("Minimum length · " + need + " mm");
+    const guide = (t) =>
+      ($("output").innerHTML = geometry + "<p>" + t + "</p>");
+    if (method === 4)
+      return guide(
+        "Ask a structural engineer to establish the loads and supports. No lintel has been selected.",
+      );
+    const ids = [
+      ["working"],
+      ["line"],
+      ["height"],
+      ["height", "first", ...(both ? ["second"] : [])],
     ][method];
-    const line = (total * 1000) / gap;
-    if (!Number.isFinite(line)) return title("Check the load values.");
-    title(
-      valid
-        ? fmt(total) + " kN total · " + fmt(line) + " kN/m"
-        : "Enter the loading to compare capacities",
-    );
+    if (wallMode && custom) ids.push("weight");
+    if (method === 3 && !n("sides"))
+      return guide("Choose whether the floor bears on one side or both.");
+    if (method === 3 && customFloor) ids.push("area");
+    if (
+      !ids.every((id) => $(id).value !== "" && $(id).validity.valid) ||
+      (wallMode && !masonry)
+    )
+      return guide(
+        wallMode
+          ? "Complete the wall and any floor details to see an indicative lintel size."
+          : "Enter the known load to see an indicative lintel size.",
+      );
+    const wall = (n("height") / 1000) * (custom ? n("weight") : +masonry);
+    const floor =
+      method === 3
+        ? ((n("first") + (both ? n("second") : 0)) / 2000) *
+          (customFloor ? n("area") : n("floorType"))
+        : 0;
+    const line = wallMode
+      ? wall + floor
+      : method === 1
+        ? n("line")
+        : (n("working") * 1000) / gap;
+    const total = method === 0 ? n("working") : (line * gap) / 1000;
+    if (!Number.isFinite(total) || !Number.isFinite(line) || total <= 0)
+      return guide("Check the load values.");
     const rows = [];
     function add(material, code, length, depth, limit) {
       if ((n("wide") && n("wide") < 100) || (n("high") && depth > n("high")))
         return;
       const steel = material === "Steel";
-      const ok = valid && (steel ? total <= limit : line <= limit);
+      const capacity = steel ? limit : (limit * gap) / 1000;
       rows.push({
         material,
         code,
         length,
         depth,
-        ok,
-        rating: limit + (steel ? " kN" : " kN/m"),
+        capacity,
+        ok: steel ? total <= limit : line <= limit,
       });
     }
     const len = lengths.find((v) => v >= need);
@@ -119,35 +177,61 @@
       const i = stock.findIndex((v) => (rev ? v === need : v >= need));
       if (i >= 0) add("Concrete", code, stock[i], d, values[i]);
     }
+    const preference = $("material").selectedIndex;
     const fit = rows
-      .filter((r) => r.ok)
-      .sort((a, b) => a.depth - b.depth || a.length - b.length);
-    const best = fit[0];
-    const group = (material, name) => {
-      const list = rows.filter((r) => r.material === material);
-      return (
-        "<h3>" +
-        name +
-        "</h3>" +
-        (list.length
-          ? list
-              .map(
-                (r) =>
-                  `<div class="candidate ${r === best ? "best" : ""}"><div><strong>${r.code}</strong><br>${r.length} long · 100 wide × ${r.depth} deep<br>${(r.length - gap) / 2} mm each end</div><div>${r.rating}<br><b>${!valid ? "Load needed" : !r.ok ? "Exceeded" : r === best ? "Shallowest fit" : "Within table"}</b></div></div>`,
-              )
-              .join("")
-          : "<p>No listed size for these dimensions.</p>")
+      .filter(
+        (r) =>
+          r.ok &&
+          (!preference ||
+            r.material === (preference === 1 ? "Concrete" : "Steel")),
+      )
+      .sort(
+        (a, b) =>
+          a.material.localeCompare(b.material) ||
+          a.depth - b.depth ||
+          a.capacity - b.capacity,
       );
-    };
+    const best = fit[0];
+    const example = wallMode && (!custom || (method === 3 && !customFloor));
+    const label = (r) =>
+      r.material === "Steel"
+        ? "Catnic " + r.code
+        : r.depth === 100
+          ? "FP McCann 100 × 100"
+          : "Stressline " + r.code;
+    title(
+      best
+        ? best.material +
+            " lintel · " +
+            best.depth +
+            " mm deep · " +
+            best.length +
+            " mm long"
+        : "No listed fit",
+    );
+    const card = (r) =>
+      `<div class="candidate ${r === best ? "best" : ""}"><div><strong>${label(r)}</strong><br>${r.length} mm long · ${r.depth} mm deep<br>Allow ${Math.ceil((r.length - gap) / 2)} mm each side if centred</div><div>Table limit<br><b>${fmt(r.capacity)} kN total</b></div></div>`;
     $("output").innerHTML =
-      `<p>${gap} mm clear + 2 × ${bearing} mm bearing · minimum length ${need} mm</p>
- ${valid && method >= 2 ? "<p>Wall " + fmt(wall) + " + floor " + fmt(floor) + " kN/m, applied over " + fmt(gap / 1000) + " m.</p>" : ""}
- <svg viewBox="0 0 520 122" role="img" aria-label="Opening with end bearings, schematic"><path fill="#829ba5" d="M32 105V48h52v57m352 0V48h52v57"/><rect x="32" y="20" width="456" height="28" fill="#579e9c"/><path stroke="currentColor" d="M94 74h332m-326 -6 -6 6 6 6m320 -12 6 6 -6 6" fill="none"/><text x="260" y="102" fill="currentColor" text-anchor="middle" font-size="20">${gap} mm clear</text></svg>
- <strong>${best ? "Shallowest listed fit · " + best.code + " · " + best.length + " mm" : !rows.length ? "No listed geometry. Review dimensions." : valid ? "No listed rating covers this load. Seek a bespoke design." : "Geometry only · enter load before selection"}</strong>
- ${group("Steel", "Catnic · steel")}${group("Concrete", "Stressline · prestressed concrete")}
- <p>Dimensions in mm. Shortlist by lowest depth, then shortest stock. Ratings use total kN for steel and kN/m for concrete. Confirm current data, actual dimensions and support details with the supplier.</p>`;
+      geometry +
+      (example
+        ? "<p><b>Example weights in use.</b> Verify these before relying on the estimate.</p>"
+        : "") +
+      `<p>Load across the opening · <b>${fmt(total)} kN</b></p>` +
+      (best
+        ? card(best) +
+          "<p>Indicative allowance only · engineer to confirm. Check the available masonry each side, especially near corners. 100 mm wall · " +
+          (preference
+            ? "Shallowest listed match for the selected material."
+            : best.material === "Concrete"
+              ? "Shallowest matching concrete size."
+              : "No listed concrete size meets these inputs.") +
+          "</p>"
+        : "<p>No match for these loads and dimensions. Check material and size limits or seek a specific design.</p>") +
+      (fit.length > 1
+        ? `<details id="alternatives"><summary>Other matching sizes (${fit.length - 1})</summary>${fit.slice(1).map(card).join("")}</details>`
+        : "") +
+      `<details><summary>How the load was worked out</summary><p>${wallMode ? "Wall " + fmt(wall) + " kN/m" + (method === 3 ? " + floor " + fmt(floor) + " kN/m" : "") + ". " : ""}${fmt(line)} kN per metre × ${fmt(gap / 1000)} m opening = ${fmt(total)} kN total.</p><p>All comparisons use the same opening. Concrete limits per metre are multiplied by the clear opening in metres. Steel limits already cover the whole opening. The table limit is the published allowance for this comparison, not the load required.</p></details>`;
   }
-
   function update() {
     const lintel = !$("type").selectedIndex,
       mode = $("solve").selectedIndex,
@@ -164,6 +248,21 @@
     $("output").replaceChildren();
     const title = (t) => ($("answer").textContent = t);
     if (lintel) return compare(rev, title);
+    if (["old", "outside", "other"].includes($("scope").value)) {
+      title("Beam sizing needs a separate design");
+      $("output").textContent =
+        "A simple sag calculation cannot size this opening. Start an independent check only for a known, evenly loaded beam.";
+      $("beamInputs").hidden = true;
+      const button = document.createElement("button");
+      button.textContent = "Start a separate beam check";
+      button.onclick = () => {
+        $("scope").value = "";
+        $("length").value = $("load").value = "";
+        update();
+      };
+      $("output").append(button);
+      return;
+    }
     const fields = ["inertia", "ratio", "length", "load", "elastic"];
     const values = fields.map((id, i) => {
       const el = $(id),
@@ -172,7 +271,7 @@
       return off ? null : el.validity.valid && +el.value > 0 ? +el.value : NaN;
     });
     if (values.some(Number.isNaN))
-      return title("Enter positive values within the field limits.");
+      return title("Enter the beam details to estimate sag.");
     let caption, items, summary, note;
     {
       let [I, r, L, w, E] = values;
@@ -194,6 +293,9 @@
       ][mode];
       caption = fmt(L) + " mm · " + fmt(w) + " kN/m";
       items = [
+        ...(mode === 0
+          ? [["Required stiffness property I", fmt(I / 10000) + " cm⁴"]]
+          : []),
         ["Total service load", fmt((w * L) / 1000) + " kN"],
         ["Each reaction", fmt((w * L) / 2000) + " kN"],
         ["Peak moment", fmt((w * L ** 2) / 8e6) + " kNm"],
@@ -203,8 +305,11 @@
         const matches = Array.from($("ub").options).filter(
           (o) => +o.value >= I / 10000,
         );
-        for (const o of matches.slice(0, 3))
-          items.push([o.textContent, o.value + " cm⁴"]);
+        summary = matches.length
+          ? matches[0].textContent + " · stiffness only"
+          : "No listed size reaches the target";
+        for (const o of matches.slice(0, 1))
+          items.push([o.textContent, fmt(+o.value) + " cm⁴"]);
         if (!matches.length)
           items.push(["Listed UB stiffness", "None reach target"]);
       }
@@ -219,6 +324,29 @@
  <text x="260" y="168" font-size="19" text-anchor="middle" fill="currentColor">${caption}</text></svg>
  <dl>${items.map(([key, value]) => `<dt>${key}</dt><dd>${value}</dd>`).join("")}</dl><p>${note}</p>`;
   }
-  $("inputs").oninput = update;
+  $("inputs").oninput = (e) => {
+    if (["opening", "reverse", "stock"].includes(e.target.id)) {
+      $("scope").value = "";
+      for (const id of ["working", "line", "height", "weight", "first", "area"])
+        $(id).value = "";
+      $("second").value = $("sides").value = "";
+      $("method").selectedIndex = $("masonry").selectedIndex = 0;
+    }
+    if (
+      ["solve", "ub"].includes(e.target.id) &&
+      $("solve").selectedIndex &&
+      !$("ub").value
+    )
+      $("properties").open = true;
+    update();
+  };
+  for (const input of document.querySelectorAll("#inputs input")) {
+    input.enterKeyHint = "done";
+    input.addEventListener("keydown", (event) => {
+      if (event.key !== "Enter" || event.isComposing) return;
+      event.preventDefault();
+      event.stopPropagation();
+    });
+  }
   update();
 })();

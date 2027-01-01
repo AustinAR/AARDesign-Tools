@@ -15,6 +15,15 @@
         min="1"
         value="3700"
     /></label>
+    <p id="measureHelp"></p>
+    <label
+      >Outer joist centres · overall width (mm, optional)<input
+        type="number"
+        id="width"
+        min="1"
+        max="50000"
+        placeholder="For quantities only"
+    /></label>
     <label
       >Floor system<select id="system">
         <option>Solid timber · BSW</option>
@@ -50,7 +59,7 @@
       </p>
     </details>
     <details id="advanced">
-      <summary>Advanced · loading and floor width</summary>
+      <summary>Advanced · loading</summary>
       <div class="pair">
         <label
           >Dead (kN/m²)<input
@@ -63,16 +72,6 @@
         /></label>
       </div>
       <p id="basis"></p>
-      <div class="pair">
-        <label
-          >Floor width between outer joist axes (mm)<input
-            id="width"
-            type="number"
-            min="1"
-            max="50000"
-            value="4000"
-        /></label>
-      </div>
     </details>
   </div>
   <div class="card">
@@ -80,6 +79,7 @@
     <div id="view">
       <div id="picks"></div>
       <div id="drawing"></div>
+      <p id="reading"></p>
       <p id="takeoff"></p>
       <div class="scroll" tabindex="0">
         <table>

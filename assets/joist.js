@@ -252,6 +252,10 @@
         ][s],
       );
       loads();
+      $("measureHelp").textContent =
+        s === 1
+          ? "Use the engineering span confirmed by your JJI supplier. Do not reuse a clear opening or order length."
+          : "Measure along the joists between the inside faces of the supports. Exclude the length resting on each support.";
       $("measure").textContent = s === 1 ? "Engineering span" : "Clear span";
     }
     const names =
@@ -282,6 +286,8 @@
     [4300, 4060, 3933, 3523, 3898, 3678, 3563, 3188],
     [4616, 4438, 4343, 4028, 4317, 4149, 4059, 3752],
   ];
+  const key = (x) => [x.name, x.c, x.grade].join("|");
+  let selectedKey = "";
   let expanded = false,
     sortKey = "max",
     direction = 1;
@@ -357,7 +363,7 @@
           c,
           max,
           L,
-          count: Math.ceil(n("width") / c) + 1,
+          count: Math.ceil((n("width") || 4000) / c) + 1,
         });
       });
     }
@@ -394,35 +400,51 @@
       g.toFixed(2) + " dead + " + q.toFixed(2) + " imposed (kN/m²)";
     existing(data, L);
     const validSpan = $("span").validity.valid && L > 0;
-    if (!validSpan) return fail("Check the span in mm.");
-    if (!(
-      $("width").validity.valid &&
-      n("width") > 0 &&
-      $("depth").validity.valid
-    ))
+    if (!validSpan)
+      return fail(
+        "Check the span in mm. Enter the " +
+          $("measure").textContent.toLowerCase() +
+          " for this system.",
+      );
+    if (!($("width").validity.valid && $("depth").validity.valid))
       return fail("Check the advanced layout values.");
-    const pool = data
+    if (n("width") < 150)
+      return fail("Check overall width in mm between outer joist centres.");
+    const matches = data
       .filter(
         (x) =>
           x.max >= L &&
-          x.max * 100 <= L * 115 &&
           !(x.d > n("depth")) &&
           (!idx("pitch") || x.c === +$("pitch").value) &&
           (!idx("filterGrade") || x.grade === $("filterGrade").value) &&
           (!idx("thick") || parseInt(x.name) === +$("thick").value),
       )
       .sort((a, b) => a.max - b.max);
-    if (!pool.length)
+    const pool = matches.filter((x) => x.max * 100 <= L * 115);
+    if (!pool.length) {
+      if (matches.length)
+        return fail(
+          "Longer spans are available. The nearest listed maximum is " +
+            matches[0].max +
+            " mm, beyond the shortlist limit of " +
+            Math.floor((L * 115) / 100) +
+            " mm. Compare individual sizes in ‘Check an existing joist’ below.",
+        );
+      if (data.some((x) => x.max >= L))
+        return fail(
+          "No listed joist meets the filters. Clear filters below to compare other sizes.",
+        );
       return fail(
-        "No listed joist in the shortlist range. Review the filters or check a specific section below.",
+        "This span exceeds the longest entry for this floor. Try a different system or discuss an intermediate support with an engineer.",
       );
+    }
     const best = (fn) => pool.reduce((a, b) => (fn(a) <= fn(b) ? a : b));
     const tags = new Map();
     for (const [title, x] of [
       ["Shallowest", best((x) => x.d)],
       ["Widest centres", best((x) => -x.c)],
       ["Closest span", pool[0]],
-      ...(s
+      ...(s || !n("width")
         ? []
         : [["Least timber", best((x) => parseInt(x.name) * x.d * x.count)]]),
     ]) {
@@ -431,6 +453,8 @@
     data = expanded
       ? pool
       : [...new Set([...tags.keys(), ...pool])].slice(0, 6);
+    const selected = pool.find((x) => key(x) === selectedKey);
+    if (selected && !data.includes(selected)) data[data.length - 1] = selected;
     data.sort(
       (a, b) =>
         direction *
@@ -469,9 +493,10 @@
           `<button data-i="${data.indexOf(x)}">${t.join(" · ")}<small>${x.name} · ${x.grade} @ ${x.c}</small></button>`,
       )
       .join("");
-    draw(0);
+    draw(selected ? data.indexOf(selected) : 0);
   }
   function draw(i) {
+    selectedKey = key(data[i]);
     $("picks")
       .querySelectorAll("button")
       .forEach((b) => b.setAttribute("aria-pressed", +b.dataset.i === i));
@@ -479,7 +504,7 @@
       .querySelectorAll("#rows button")
       .forEach((b, j) => b.setAttribute("aria-pressed", j === i));
     const { L, d, name, c, count, grade } = data[i],
-      w = n("width"),
+      w = n("width") || 4000,
       s = idx("system"),
       v = 0;
     const quantity = !s
@@ -487,15 +512,23 @@
         ((count * parseInt(name) * d * L) / 1e9).toFixed(3) +
         " m³ clear-run timber"
       : "";
-    $("takeoff").textContent =
-      count +
-      " joist lines · " +
-      (count - 1) +
-      " bays at up to " +
+    $("reading").textContent =
+      (s
+        ? name + " · " + d + " mm deep"
+        : parseInt(name) + " mm wide × " + d + " mm deep") +
+      " · " +
       c +
-      " mm" +
-      quantity +
-      ". Excludes bearings, trimming, doubling and waste. Last bay may be shorter. Schematic, profile simplified.";
+      " mm table centres. Check that the chosen deck can span this spacing.";
+    $("takeoff").textContent = !$("width").value
+      ? "Example drawing across 4 m. Enter the distance between the first and last joist centres for quantities."
+      : count +
+        " joist lines · " +
+        (count - 1) +
+        " equal bays at approximately " +
+        +(w / (count - 1)).toFixed(2) +
+        " mm centres" +
+        quantity +
+        ". Excludes bearings, trimming, doubling and waste. Check sheet joints and edge support. Schematic only.";
     const dx = v === 0 ? 0.55 : v === 1 ? 0 : 1,
       dy = v === 0 ? 0.52 : v === 1 ? 1 : 0;
     const run = v === 2 ? 0 : L,
@@ -525,7 +558,7 @@
       }
     }
     for (let j = count - 1; j >= 0; j--) {
-      const y = Math.min(j * c, w),
+      const y = (j * w) / (count - 1),
         b = s === 2 ? 36 : s ? 22.5 : parseInt(name) / 2;
       const a = pt(0, y - b, 0),
         e = pt(run, y - b, 0),
@@ -567,7 +600,7 @@
       shapes += `<path stroke="currentColor" d="M${left} ${dimY}H${right}m-4 5 8 -10M${left - 4} ${dimY + 5}l8 -10"/><text x="300" y="${dimY + 21}" fill="currentColor" font-size="16" text-anchor="middle">${w} mm axis to axis</text>`;
     }
     $("drawing").innerHTML =
-      `<svg viewBox="0 0 600 316" role="img" aria-label="${count} joist lines across ${w} mm"><g fill="currentColor" text-anchor="middle" font-size="19"><text x="300" y="27">${name} · ${grade} · ${c} mm centres</text>${shapes}<text x="300" y="301">${L} span × ${w} across · ${d} deep (mm)</text></g></svg>`;
+      `<svg viewBox="0 0 600 316" role="img" aria-label="${count} joist lines across ${w} mm"><g fill="currentColor" text-anchor="middle" font-size="19"><text x="300" y="27">${name} · ${grade} · ${c} mm table centres</text>${shapes}<text x="300" y="301">${L} span × ${w} across${$("width").value ? "" : " (example)"} · ${d} deep (mm)</text></g></svg>`;
   }
   $("rows").onclick = (e) => {
     const b = e.target.closest("tr")?.querySelector("button");
@@ -583,7 +616,14 @@
   };
   $("inputs").oninput = (e) => {
     expanded = false;
-    if (e.target.id === "system") configure(true);
+    if (e.target.id === "system") {
+      if (
+        ($("measure").textContent === "Engineering span") !==
+        (idx("system") === 1)
+      )
+        $("span").value = "";
+      configure(true);
+    }
     if (e.target.id === "room") loads();
     calculate();
   };
