@@ -1,0 +1,158 @@
+<link rel="stylesheet" href="/assets/structure.css" />
+<div class="warning">
+  <strong>Indicative design only</strong> · UK preliminary studies. Have a
+  structural engineer or the supplier verify loads, supports and the full design
+  before specification, ordering or construction.
+</div>
+<noscript>Enable JavaScript to calculate locally.</noscript>
+<section class="study">
+  <div class="card" id="inputs">
+    <h2>Floor brief</h2>
+    <label
+      >Find<select id="mode">
+        <option>Joist options</option>
+        <option>Maximum span</option>
+        <option>Centres</option>
+        <option>Lowest listed grade</option>
+      </select></label
+    >
+    <label
+      >Floor system<select id="system">
+        <option>Solid timber · BSW</option>
+        <option>I-joist · JJI</option>
+        <option>Metal web · SpaceJoist</option>
+      </select></label
+    >
+    <label>Use and loading<select id="room"></select></label>
+    <div class="pair">
+      <label
+        >Dead (kN/m²)<input
+          type="number"
+          id="dead"
+          min="0"
+          step="0.01" /></label
+      ><label
+        >Imposed (kN/m²)<input type="number" id="live" min="0.01" step="0.01"
+      /></label>
+    </div>
+    <p id="basis"></p>
+    <label
+      ><span id="measure"></span> (mm)<input
+        type="number"
+        id="span"
+        min="1"
+        value="3700"
+    /></label>
+    <label>Section (mm) or series<select id="section"></select></label>
+    <div class="pair">
+      <label
+        >Grade<select id="grade">
+          <option>Both</option>
+          <option>C16</option>
+          <option>C24</option>
+        </select></label
+      >
+      <label>Centres (mm)<select id="centres"></select></label>
+    </div>
+    <details open>
+      <summary>Layout limits</summary>
+      <div class="pair">
+        <label
+          >Max joist depth (mm)<input
+            id="depth"
+            type="number"
+            min="1"
+            placeholder="Any"
+        /></label>
+        <label
+          >Floor width between outer joist axes (mm)<input
+            id="width"
+            type="number"
+            min="1"
+            max="50000"
+            value="4000"
+        /></label>
+      </div>
+    </details>
+  </div>
+  <div class="card">
+    <h2 id="status" role="status"></h2>
+    <div id="view">
+      <div class="pair">
+        <label
+          >Drawing<select id="camera">
+            <option>Axonometric</option>
+            <option>Plan</option>
+            <option>Section</option>
+          </select></label
+        >
+        <label
+          >Prioritise<select id="sort">
+            <option>Least depth</option>
+            <option>Widest centres</option>
+            <option>Longest span</option>
+            <option>Least solid timber</option>
+          </select></label
+        >
+      </div>
+      <div id="drawing"></div>
+      <p id="takeoff"></p>
+      <div class="scroll" tabindex="0">
+        <table>
+          <caption>
+            Choose a row to redraw · dimensions in mm
+          </caption>
+          <thead>
+            <tr>
+              <th>Section</th>
+              <th>Grade</th>
+              <th>Centres</th>
+              <th>Max span</th>
+              <th>Spare span</th>
+            </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="card notes">
+  <h2>Table assumptions &amp; suppliers</h2>
+  <p>
+    Single simply supported bays with uniform loads only. Stop for openings,
+    point loads, supporting walls or partitions outside the stated allowances.
+    Verify bearing, restraint, deck span, vibration, fire and acoustics
+    separately. Selected sizes only. No interpolation. Spare span is a length
+    difference, not reserve strength.
+  </p>
+  <p>
+    <a
+      href="https://www.bsw.co.uk/wp-content/uploads/2022/10/Span_Table_2022.pdf"
+      >BSW 2022 · C16 and C24</a
+    >
+    — 45 mm finished width, BS EN 336, service class 1 or 2. Custom loads use
+    the applicable dead load band and the full 1.5 kN/m² imposed limit.
+  </p>
+  <p>
+    <a
+      href="https://www.acorntimberengineering.co.uk/wp-content/uploads/2025/06/12-james-jones-jji-i-joist-technical-manual.pdf#page=15"
+      >James Jones · Table 16</a
+    >
+    — service class 1, 22 mm chipboard and 15 mm plasterboard, shared loading, 4
+    m floor width assumed for vibration. Check all notes including partition
+    limits, web stiffeners and bearing details with the distributor.
+  </p>
+  <p>
+    <a
+      href="https://www.trusstecltd.co.uk/wp-content/uploads/2023/05/Joist-Span-Tables-2023.pdf"
+      >SpaceJoist · domestic table p. 19</a
+    >
+    — TR26, 47 × 72 mm chords. Uses the detailed loading table on p. 19. The
+    overview chart differs at 600 mm centres. Confirm these spans with the
+    fabricator. Do not substitute a different metal web system.
+  </p>
+  <a href="https://www.istructe.org/find-an-engineer/"
+    >Find a structural engineer →</a
+  >
+</section>

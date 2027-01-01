@@ -1,0 +1,154 @@
+<link rel="stylesheet" href="/assets/structure.css" />
+<div class="warning">
+  <strong>Indicative design only</strong> · UK preliminary studies. Have a
+  structural engineer or the supplier verify loads, supports and the full design
+  before specification, ordering or construction.
+</div>
+<noscript>Enable JavaScript to calculate locally.</noscript>
+<section class="study">
+  <div class="card" id="inputs">
+    <h2>Design brief</h2>
+    <label
+      >Application<select id="type">
+        <option>Simply supported beam</option>
+        <option>Internal lintel · BSD100</option>
+      </select></label
+    >
+    <div id="beamInputs">
+      <label
+        >Find<select id="solve">
+          <option>Required second moment of area</option>
+          <option>Deflection at midspan</option>
+          <option>Span at deflection limit</option>
+          <option>Line load at deflection limit</option>
+        </select></label
+      >
+      <label
+        >Support centre span (mm)<input
+          id="length"
+          type="number"
+          min="1"
+          value="4000"
+      /></label>
+      <label
+        >Total service line load (kN/m)<input
+          id="load"
+          type="number"
+          step="any"
+          min="0.001"
+          value="8"
+      /></label>
+      <label
+        >Elastic modulus E (GPa)<input
+          id="elastic"
+          type="number"
+          min="0.001"
+          step="any"
+          value="210"
+      /></label>
+      <label
+        >Major-axis section<select id="ub">
+          <option value="">Custom</option>
+          <option value="473">UB 127 × 76 × 13</option>
+          <option value="834">UB 152 × 89 × 16</option>
+          <option value="1356">UB 178 × 102 × 19</option>
+          <option value="2105">UB 203 × 102 × 23</option>
+          <option value="2841">UB 254 × 102 × 22</option>
+          <option value="4413">UB 254 × 146 × 31</option>
+        </select></label
+      >
+      <label
+        >Second moment I (cm⁴)<input
+          id="inertia"
+          type="number"
+          min="0.001"
+          step="any"
+          value="1200"
+      /></label>
+      <label
+        >Target deflection · span divided by<input
+          id="ratio"
+          type="number"
+          min="1"
+          value="360"
+      /></label>
+      <p>
+        Example values only. Enter the full uniform service load including
+        self-weight and your own stiffness criterion. No section strength or
+        stability check.
+      </p>
+    </div>
+    <div id="lintelInputs" hidden>
+      <label
+        >Find<select id="reverse">
+          <option>Stock length for opening</option>
+          <option>Maximum opening for stock length</option>
+        </select></label
+      >
+      <label
+        >Clear opening (mm)<input
+          id="opening"
+          type="number"
+          min="1"
+          max="4500"
+          value="1800"
+      /></label>
+      <label>Stock length (mm)<select id="stock"></select></label>
+      <label
+        >Total working load (kN across opening)<input
+          type="number"
+          id="working"
+          min="0.001"
+          step="any"
+          placeholder="Enter verified total"
+      /></label>
+      <p>
+        100 mm internal masonry leaf only. Uniformly distributed load (UDL), 150
+        mm bearing each end. Exclude point loads, cavity walls and eccentric
+        loads.
+      </p>
+    </div>
+  </div>
+  <div class="card">
+    <h2 id="answer" role="status"></h2>
+    <div id="output"></div>
+  </div>
+</section>
+<section class="card notes">
+  <h2>Method &amp; limits</h2>
+  <p>
+    <a href="https://bsteel.uk/hh/assets/british-steel-sections-datasheets.pdf"
+      >British Steel UB properties</a
+    >
+    · selected strong-axis values only. Check actual section, load including its
+    weight and restraint with an engineer.
+  </p>
+  <p>
+    Beam · Linear elastic, constant section, full-span UDL w. Each reaction =
+    wL/2, peak moment = wL²/8 and midspan displacement = 5wL⁴/(384EI). Reverse
+    modes solve for displacement equal to L divided by the target ratio.
+    Calculated in N and mm. Display rounded.
+    <a
+      href="https://courses.grainger.illinois.edu/tam251/fa2016/BeamDeflectionTables.pdf"
+      >Beam formula reference</a
+    >.
+  </p>
+  <p>
+    Lintel ·
+    <a href="https://catnic.com/assets/datasheets/uk/lintels/bsd100.pdf"
+      >Catnic BSD100 UK specification, page 1</a
+    >. First stock length covering the opening plus 300 mm. Compare total
+    working load with the published safe working load at maximum opening. No
+    capacity increase for shorter spans. Confirm installation, actual bearings
+    and load distribution with Catnic.
+  </p>
+  <p>
+    Both modes require an independently established load. No load combinations,
+    masonry arching, local crushing, lateral restraint, shear deformation, fire,
+    vibration or long-term checks. Do not use for removing walls or temporary
+    works.
+  </p>
+  <a href="https://www.istructe.org/find-an-engineer/"
+    >Find a structural engineer →</a
+  >
+</section>

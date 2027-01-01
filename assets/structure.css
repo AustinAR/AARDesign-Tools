@@ -1,0 +1,105 @@
+body {
+  font: 15px/1.5 var(--font);
+}
+main {
+  width: min(1080px, 94%);
+  margin: 24px auto;
+}
+.study,
+.pair {
+  display: grid;
+  grid-template-columns: minmax(0, 330px) minmax(0, 1fr);
+  gap: 18px;
+}
+.pair {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.study > * {
+  min-width: 0;
+}
+.card,
+.warning {
+  background: var(--surface, white);
+  padding: 20px;
+  border-radius: 14px;
+  border: 1px solid var(--edge, #ccdadd);
+}
+.warning {
+  background: light-dark(#fff2d3, #49371c);
+  border-left: 5px solid #bd8420;
+  margin-bottom: 18px;
+}
+.notes {
+  margin-top: 18px;
+}
+main h2 {
+  font-size: 19px;
+  margin: 0 0 12px;
+}
+main label,
+main summary {
+  display: block;
+  font-weight: 600;
+  font-size: 14px;
+  margin: 10px 0;
+}
+main summary {
+  cursor: pointer;
+  display: list-item;
+  padding: 6px;
+}
+main :is(input, select, button) {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px;
+  border: 1px solid #839ba5;
+  border-radius: 8px;
+  color: inherit;
+  font: inherit;
+  background: var(--paper);
+  margin-top: 4px;
+}
+main :is(button, select) {
+  cursor: pointer;
+}
+main p,
+caption {
+  color: var(--muted);
+  font-size: 14px;
+}
+main [hidden] {
+  display: none !important;
+}
+main svg {
+  display: block;
+  width: 100%;
+  background: var(--paper);
+  border-radius: 12px;
+}
+main :focus-visible {
+  outline: 3px solid #cf812d;
+  outline-offset: 1px;
+}
+@media (max-width: 800px) {
+  .study {
+    grid-template-columns: 100%;
+  }
+  .card {
+    padding: 12px;
+  }
+}
+@media print {
+  .study {
+    display: block;
+  }
+  .card {
+    break-inside: avoid;
+  }
+  .scroll {
+    max-height: none !important;
+  }
+  main svg {
+    max-height: 230px;
+  }
+}

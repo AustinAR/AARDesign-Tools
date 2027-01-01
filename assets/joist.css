@@ -1,0 +1,41 @@
+.scroll {
+  overflow: auto;
+  max-height: 410px;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+  font-size: 14px;
+}
+caption {
+  text-align: left;
+  padding: 10px 0;
+}
+td,
+th {
+  text-align: right;
+  padding: 6px;
+  border-bottom: 1px solid #8299a455;
+}
+th {
+  position: sticky;
+  top: 0;
+  background: var(--paper);
+}
+td:first-child,
+th:first-child {
+  text-align: left;
+  white-space: nowrap;
+}
+#rows tr {
+  cursor: pointer;
+}
+#rows tr:hover,
+#rows tr:has([aria-pressed="true"]) {
+  background: #34999022;
+}
+#rows button[aria-pressed="true"] {
+  background: #146b70;
+  color: white;
+}
