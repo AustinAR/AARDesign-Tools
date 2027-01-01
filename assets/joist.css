@@ -64,3 +64,31 @@ th:first-child {
 #build summary {
   font-size: 16px;
 }
+#filters {
+  margin-top: 14px;
+}
+th button {
+  font-size: 13px;
+  background: transparent;
+  text-align: inherit;
+  border: none;
+  padding: 3px;
+}
+th[aria-sort="ascending"] button::after {
+  content: " ↑";
+}
+th[aria-sort="descending"] button::after {
+  content: " ↓";
+}
+#check > div {
+  padding: 12px;
+  background: var(--paper);
+  margin: 8px 0;
+  border-left: 3px solid #39928a;
+}
+#check p {
+  margin: 4px 0;
+}
+#summary {
+  font-weight: 600;
+}

@@ -22,10 +22,35 @@
         <option>Metal web · SpaceJoist</option>
       </select></label
     >
-    <label>Use and loading<select id="room"></select></label>
+    <label>Floor build-up<select id="room"></select></label>
     <p id="summary"></p>
+    <p id="example"></p>
+    <details>
+      <summary>What do the loads mean?</summary>
+      <p>
+        <b>Dead load</b> is permanent weight per square metre. Add the deck,
+        finishes, ceiling and any other fixed layers. Follow the selected
+        table’s rules for joist weight and partitions.
+      </p>
+      <p>
+        <b>Imposed load</b> represents use, including people and movable
+        furniture. The domestic tables here use 1.5 kN/m². Bedrooms and living
+        rooms can share that allowance on either level.
+      </p>
+      <p>
+        An intermediate floor separates storeys. A suspended ground floor often
+        has no ceiling beneath. Select by actual weight. A tiled bathroom may
+        have a heavier build-up, and a filled bath needs a separate local load
+        check.
+      </p>
+      <p>
+        For example, 20 kg/m² of decking plus 15 of ceiling and 10 of finishes
+        gives 45 kg/m², about 0.44 kN/m². Use verified product weights for your
+        floor.
+      </p>
+    </details>
     <details id="advanced">
-      <summary>Advanced · loads and layout</summary>
+      <summary>Advanced · loading and floor width</summary>
       <div class="pair">
         <label
           >Dead (kN/m²)<input
@@ -39,13 +64,6 @@
       </div>
       <p id="basis"></p>
       <div class="pair">
-        <label
-          >Max joist depth (mm)<input
-            id="depth"
-            type="number"
-            min="1"
-            placeholder="Any"
-        /></label>
         <label
           >Floor width between outer joist axes (mm)<input
             id="width"
@@ -70,11 +88,10 @@
           </caption>
           <thead>
             <tr>
-              <th>Section</th>
-              <th>Grade</th>
-              <th>Centres</th>
-              <th>Max span</th>
-              <th>Spare span</th>
+              <th scope="col"><button data-sort="d">Section</button></th>
+              <th scope="col"><button data-sort="grade">Grade</button></th>
+              <th scope="col"><button data-sort="c">Centres</button></th>
+              <th scope="col"><button data-sort="max">Max span</button></th>
             </tr>
           </thead>
           <tbody id="rows"></tbody>
@@ -82,33 +99,66 @@
       </div>
     </div>
     <button id="more" hidden></button>
+    <details id="filters">
+      <summary>Advanced · filter joists</summary>
+      <div class="pair">
+        <label
+          >Max joist depth (mm)<input
+            id="depth"
+            type="number"
+            min="1"
+            placeholder="Any"
+        /></label>
+        <label>Centres (mm)<select id="pitch"></select></label>
+        <label
+          >Grade<select id="filterGrade">
+            <option>Any</option>
+            <option>C16</option>
+            <option>C24</option>
+          </select></label
+        >
+        <label
+          >Width (mm)<select id="thick">
+            <option>Any</option>
+            <option>45</option>
+            <option>72</option>
+          </select></label
+        >
+      </div>
+      <p>
+        Shortlist includes table spans from the required span up to 15% longer.
+        Expand to see the remaining options within that range.
+      </p>
+      <button id="reset">Clear filters</button>
+    </details>
   </div>
 </section>
 <details class="card notes" id="build">
-  <summary>Check an existing joist · span, centres or grade</summary>
-  <p>
-    Uses the floor system and loads above. Centres and grade checks use the
-    entered span. The depth limit only filters the shortlist.
-  </p>
-  <label
-    >Find<select id="mode">
-      <option>Maximum span</option>
-      <option>Centres</option>
-      <option>Lowest listed grade</option>
-    </select></label
-  >
-  <label>Section (mm) or series<select id="section"></select></label>
+  <summary>Check an existing joist</summary>
+  <p id="context"></p>
   <div class="pair">
+    <label>Section or series<select id="section"></select></label
+    ><label>Centres (mm)<select id="centres"></select></label>
     <label
-      >Grade<select id="grade">
-        <option>Both</option>
+      >Verified grade<select id="grade">
+        <option>Unknown · compare</option>
         <option>C16</option>
         <option>C24</option>
       </select></label
     >
-    <label>Centres (mm)<select id="centres"></select></label>
+    <label
+      >Arrangement<select id="assembly">
+        <option>Single joist</option>
+        <option>Doubled joists</option>
+      </select></label
+    >
   </div>
-  <strong role="status" id="check"></strong>
+  <div id="check" role="status"></div>
+  <p>
+    Check the grade stamp, actual finished section, bearing and condition on
+    site. Unknown grade results are comparisons only. Do not infer a grade from
+    size or appearance.
+  </p>
 </details>
 <section class="card notes">
   <h2>Table assumptions &amp; suppliers</h2>
@@ -116,16 +166,17 @@
     Single simply supported bays with uniform loads only. Stop for openings,
     point loads, supporting walls or partitions outside the stated allowances.
     Verify bearing, restraint, deck span, vibration, fire and acoustics
-    separately. Selected sizes only. No interpolation. Spare span is a length
-    difference, not reserve strength.
+    separately. Selected sizes only. No interpolation. Doubled members need a
+    specific connection and load-sharing design.
   </p>
   <p>
     <a
       href="https://www.bsw.co.uk/wp-content/uploads/2022/10/Span_Table_2022.pdf"
       >BSW 2022 · C16 and C24</a
     >
-    — 45 mm finished width, BS EN 336, service class 1 or 2. Custom loads use
-    the applicable dead load band and the full 1.5 kN/m² imposed limit.
+    — 45 and 72 mm finished widths, BS EN 336, service class 1 or 2. Custom
+    loads use the applicable dead load band and the full 1.5 kN/m² imposed
+    limit.
   </p>
   <p>
     <a

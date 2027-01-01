@@ -36,10 +36,173 @@
     [400, 600],
   ];
   let data = [];
+  // BSW 72 mm sections, four load bands at 400/450/480/600 centres.
+  const wide = [
+    [
+      145,
+      "C16",
+      3651,
+      3513,
+      3440,
+      3196,
+      3495,
+      3363,
+      3292,
+      3057,
+      3363,
+      3234,
+      3166,
+      2938,
+      3147,
+      3026,
+      2960,
+      2731,
+    ],
+    [
+      170,
+      "C16",
+      4267,
+      4108,
+      4023,
+      3739,
+      4087,
+      3933,
+      3852,
+      3577,
+      3933,
+      3784,
+      3704,
+      3439,
+      3682,
+      3541,
+      3465,
+      3167,
+    ],
+    [
+      195,
+      "C16",
+      4822,
+      4700,
+      4603,
+      4280,
+      4676,
+      4501,
+      4407,
+      4096,
+      4501,
+      4332,
+      4241,
+      3938,
+      4215,
+      4055,
+      3968,
+      3599,
+    ],
+    [
+      220,
+      "C16",
+      5265,
+      5119,
+      5041,
+      4775,
+      5100,
+      4957,
+      4880,
+      4612,
+      4957,
+      4818,
+      4742,
+      4439,
+      4721,
+      4566,
+      4487,
+      4025,
+    ],
+    [
+      145,
+      "C24",
+      3904,
+      3760,
+      3681,
+      3423,
+      3740,
+      3600,
+      3524,
+      3274,
+      3600,
+      3464,
+      3390,
+      3148,
+      3370,
+      3241,
+      3172,
+      2942,
+    ],
+    [
+      170,
+      "C24",
+      4563,
+      4394,
+      4304,
+      4003,
+      4372,
+      4209,
+      4122,
+      3831,
+      4209,
+      4051,
+      3966,
+      3684,
+      3942,
+      3792,
+      3712,
+      3444,
+    ],
+    [
+      195,
+      "C24",
+      5068,
+      4928,
+      4852,
+      4581,
+      4910,
+      4773,
+      4699,
+      4386,
+      4773,
+      4635,
+      4540,
+      4218,
+      4513,
+      4341,
+      4249,
+      3945,
+    ],
+    [
+      220,
+      "C24",
+      5532,
+      5381,
+      5299,
+      5023,
+      5362,
+      5213,
+      5132,
+      4862,
+      5213,
+      5068,
+      4989,
+      4724,
+      4967,
+      4826,
+      4750,
+      4445,
+    ],
+  ];
   function loads() {
     const s = idx("system"),
       r = idx("room"),
-      custom = !s && r === 5;
+      custom = !s && r === 4;
     $("dead").readOnly = $("live").readOnly = !custom;
     $("dead").value =
       s === 2
@@ -48,9 +211,21 @@
           ? r
             ? 1.35
             : 0.75
-          : [0.5, 0.5, 0.24, 0.75, 1.25, 0.5][r];
+          : [0.5, 0.24, 0.75, 1.25, 0.5][r];
     $("live").value = 1.5;
     if (custom) $("advanced").open = true;
+    $("example").textContent =
+      s === 1
+        ? "Intermediate floor only. Includes an allowance for partitions. Check the limits below."
+        : s === 2
+          ? "TR26 chords with 0.55 kN/m² above and 0.20 below. Includes self-weight and partition allowance."
+          : [
+              "Deck, finishes and ceiling. Use this band for 0.25 to 0.50 kN/m² excluding joists.",
+              "For a verified build-up below 0.25 kN/m² excluding joists, such as a lightweight suspended floor without a ceiling.",
+              "Extra layers such as tile backing or additional plasterboard may bring the total above 0.50 and up to 0.75 kN/m² excluding joists.",
+              "Acoustic layers or dense finishes may bring the total above 0.75 and up to 1.25 kN/m² excluding joists.",
+              "Enter the permanent weight excluding joists and the domestic imposed load in Advanced.",
+            ][r];
     $("basis").textContent = [
       "Exclude joist weight. Presets use example build-ups, not measured loads. Confirm actual build-up. Use Custom to edit.",
       "Engineering span as defined by the supplier. Includes partition allowance. Floor self-weight limit " +
@@ -66,11 +241,10 @@
         "room",
         [
           [
-            "Intermediate · bedroom",
-            "Intermediate · living room",
-            "Suspended ground · light",
-            "Intermediate · heavier build-up",
-            "Flat · acoustic build-up",
+            "Deck and ceiling · ≤ 0.50",
+            "Light deck · < 0.25",
+            "Additional layers · ≤ 0.75",
+            "Dense layers · ≤ 1.25",
             "Custom · domestic",
           ],
           ["House · intermediate", "Apartment · intermediate"],
@@ -79,17 +253,23 @@
       );
       loads();
       $("measure").textContent = s === 1 ? "Engineering span" : "Clear span";
-      $("mode").selectedIndex = 0;
-      $("mode").options[2].disabled = !!s;
     }
-    const names = [
-      ["45 × 145", "45 × 170", "45 × 195", "45 × 220"],
-      jji.map((x) => "JJI " + x[0]),
-      sj.map((x) => x[0] + " · " + x[1]),
-    ][s];
+    const names =
+      s === 1
+        ? jji.map((x) => "JJI " + x[0])
+        : s === 2
+          ? sj.map((x) => x[0] + " · " + x[1])
+          : [45, 72].flatMap((w) =>
+              [145, 170, 195, 220].map((d) => w + " × " + d),
+            );
     options("section", names);
     if (!s) $("section").selectedIndex = 2;
-    options("centres", ["Any", ...pitches[s]]);
+    options("centres", pitches[s]);
+    options("pitch", ["Any", ...pitches[s]]);
+    for (const id of ["grade", "filterGrade", "thick"]) {
+      $(id).parentElement.hidden = !!s;
+      $(id).selectedIndex = 0;
+    }
   }
   // BSW additional dead load bands up to 0.75 and 1.25 kN/m², in bsw row order
   const heavy = [
@@ -102,15 +282,52 @@
     [4300, 4060, 3933, 3523, 3898, 3678, 3563, 3188],
     [4616, 4438, 4343, 4028, 4317, 4149, 4059, 3752],
   ];
-  let expanded = false;
+  let expanded = false,
+    sortKey = "max",
+    direction = 1;
+  function existing(list, L) {
+    const s = idx("system"),
+      name = $("section").value,
+      c = +$("centres").value;
+    $("context").textContent =
+      $("system").value +
+      " · " +
+      $("measure").textContent +
+      " " +
+      (L > 0 ? L + " mm" : "not entered") +
+      " · " +
+      $("room").value +
+      ". Uses loads above, independent of shortlist filters.";
+    const box = $("check");
+    if (idx("assembly")) {
+      box.textContent =
+        "Outside the single-joist tables. Check how the pair is supported, fixed together and loaded with a structural engineer. Do not double the listed span or treat two pieces as one wider joist.";
+      return;
+    }
+    const family = list.filter((x) => x.name === name);
+    const exact = family.filter((x) => x.c === c);
+    const viable = exact.find((x) => x.max >= L);
+    const valid = L > 0 && $("span").validity.valid;
+    box.innerHTML =
+      exact
+        .filter((x) => s || !idx("grade") || x.grade === $("grade").value)
+        .map((x) => {
+          const widest = family
+            .filter((y) => y.grade === x.grade && y.max >= L)
+            .at(-1);
+          return `<div><b>${x.grade} · maximum span ${x.max} mm</b><p>${!valid ? "Enter a whole span in mm above." : (x.max >= L ? "Within the table at " + c + " mm centres." : "Entered span exceeds the table at " + c + " mm centres.") + " " + (widest ? "Widest listed centres for this span · " + widest.c + " mm." : "No listed spacing reaches this span.")}</p></div>`;
+        })
+        .join("") +
+      (!s && valid
+        ? `<strong>${viable ? "Lowest listed grade at " + c + " mm centres · " + viable.grade : "Neither listed grade reaches this span at these centres."}</strong>`
+        : "");
+  }
   function calculate() {
     const s = idx("system"),
-      m = idx("mode"),
       g = n("dead"),
       q = n("live"),
       L = n("span");
-    $("grade").parentElement.hidden = !!s || m === 2;
-    $("centres").parentElement.hidden = m === 1;
+    $("context").textContent = "";
     $("check").textContent = "Check the floor loads above.";
     $("summary").textContent = "";
     $("more").hidden = true;
@@ -154,6 +371,14 @@
             ? heavy[i].slice(g > 0.75 ? 4 : 0)
             : a.slice(g < 0.25 ? 0 : 4),
         );
+    if (!s)
+      for (const [d, grade, ...a] of wide)
+        add(
+          "72 × " + d,
+          d,
+          grade,
+          a.slice(g < 0.25 ? 0 : g <= 0.5 ? 4 : g <= 0.75 ? 8 : 12),
+        );
     if (s === 1)
       for (const [name, ...a] of jji)
         add("JJI " + name, parseInt(name), "JJI", a.slice(idx("room") ? 0 : 3));
@@ -166,31 +391,9 @@
           a.map((v) => v - 200),
         );
     $("summary").textContent =
-      g +
-      " dead + " +
-      q +
-      " imposed (kN/m²)" +
-      (n("depth") ? " · " + n("depth") + " mm depth limit" : "");
+      g.toFixed(2) + " dead + " + q.toFixed(2) + " imposed (kN/m²)";
+    existing(data, L);
     const validSpan = $("span").validity.valid && L > 0;
-    const chosen = data.filter(
-      (x) =>
-        x.name === $("section").value &&
-        (m === 0 || (validSpan && x.max >= L)) &&
-        (s || m === 2 || !idx("grade") || x.grade === $("grade").value) &&
-        (m === 1 || !idx("centres") || x.c === +$("centres").value),
-    );
-    $("check").textContent = chosen.length
-      ? chosen
-          .sort((a, b) => (m === 0 ? b.max - a.max : b.c - a.c))
-          .map((x) => x.grade + " at " + x.c + " mm · max " + x.max + " mm")
-          .join("  /  ")
-      : "No listed combination. Check the span and section.";
-    if (m === 2 && chosen.length)
-      $("check").textContent =
-        "Lowest listed grade · " +
-        (chosen.some((x) => x.grade === "C16") ? "C16" : "C24") +
-        " — " +
-        $("check").textContent;
     if (!validSpan) return fail("Check the span in mm.");
     if (!(
       $("width").validity.valid &&
@@ -198,40 +401,66 @@
       $("depth").validity.valid
     ))
       return fail("Check the advanced layout values.");
-    const all = data
-      .filter((x) => x.max >= L && !(x.d > n("depth")))
+    const pool = data
+      .filter(
+        (x) =>
+          x.max >= L &&
+          x.max * 100 <= L * 115 &&
+          !(x.d > n("depth")) &&
+          (!idx("pitch") || x.c === +$("pitch").value) &&
+          (!idx("filterGrade") || x.grade === $("filterGrade").value) &&
+          (!idx("thick") || parseInt(x.name) === +$("thick").value),
+      )
       .sort((a, b) => a.max - b.max);
-    if (!all.length)
+    if (!pool.length)
       return fail(
-        "No listed section within these limits. Check the span and depth.",
+        "No listed joist in the shortlist range. Review the filters or check a specific section below.",
       );
-    const near = all.filter((x) => x.max * 100 <= L * 115);
-    const pool = expanded ? all : near.length ? near : all.slice(0, 3);
     const best = (fn) => pool.reduce((a, b) => (fn(a) <= fn(b) ? a : b));
     const tags = new Map();
     for (const [title, x] of [
       ["Shallowest", best((x) => x.d)],
       ["Widest centres", best((x) => -x.c)],
       ["Closest span", pool[0]],
-      ...(s ? [] : [["Least timber", best((x) => x.d * x.count)]]),
+      ...(s
+        ? []
+        : [["Least timber", best((x) => parseInt(x.name) * x.d * x.count)]]),
     ]) {
       tags.set(x, [...(tags.get(x) || []), title]);
     }
-    data = expanded ? all : [...new Set([...tags.keys(), ...pool])].slice(0, 6);
-    $("status").textContent = expanded
-      ? "All matching joists"
-      : near.length
-        ? "Joists within 15% of span"
-        : "Closest options · over 15% spare";
-    $("more").hidden = data.length === all.length && !expanded;
+    data = expanded
+      ? pool
+      : [...new Set([...tags.keys(), ...pool])].slice(0, 6);
+    data.sort(
+      (a, b) =>
+        direction *
+        (sortKey === "grade"
+          ? a.grade.localeCompare(b.grade)
+          : a[sortKey] - b[sortKey] ||
+            (sortKey === "d" ? a.name.localeCompare(b.name) : 0)),
+    );
+    document
+      .querySelectorAll("[data-sort]")
+      .forEach((btn) =>
+        btn.parentElement.setAttribute(
+          "aria-sort",
+          btn.dataset.sort === sortKey
+            ? direction === 1
+              ? "ascending"
+              : "descending"
+            : "none",
+        ),
+      );
+    $("status").textContent = "Joist options";
+    $("more").hidden = pool.length <= 6;
     $("more").textContent = expanded
       ? "Show shortlist"
-      : "Show all " + all.length + " matches";
+      : "Show all " + pool.length + " in range";
     $("view").hidden = false;
     $("rows").innerHTML = data
       .map(
         (x, i) =>
-          `<tr><td><button data-i="${i}" aria-label="View ${x.name} ${x.grade} at ${x.c} centres">${x.name}</button></td><td>${x.grade}</td><td>${x.c}</td><td>${x.max}</td><td>+${x.max - L}</td></tr>`,
+          `<tr><td><button data-i="${i}" aria-label="View ${x.name} ${x.grade} at ${x.c} centres">${x.name}</button></td><td>${x.grade}</td><td>${x.c}</td><td>${x.max}</td></tr>`,
       )
       .join("");
     $("picks").innerHTML = [...tags]
@@ -254,7 +483,9 @@
       s = idx("system"),
       v = 0;
     const quantity = !s
-      ? " · " + ((count * 45 * d * L) / 1e9).toFixed(3) + " m³ clear-run timber"
+      ? " · " +
+        ((count * parseInt(name) * d * L) / 1e9).toFixed(3) +
+        " m³ clear-run timber"
       : "";
     $("takeoff").textContent =
       count +
@@ -295,7 +526,7 @@
     }
     for (let j = count - 1; j >= 0; j--) {
       const y = Math.min(j * c, w),
-        b = s === 2 ? 36 : 22.5;
+        b = s === 2 ? 36 : s ? 22.5 : parseInt(name) / 2;
       const a = pt(0, y - b, 0),
         e = pt(run, y - b, 0),
         f = pt(run, y + b, 0),
@@ -354,6 +585,24 @@
     expanded = false;
     if (e.target.id === "system") configure(true);
     if (e.target.id === "room") loads();
+    calculate();
+  };
+  document.querySelectorAll("[data-sort]").forEach(
+    (btn) =>
+      (btn.onclick = () => {
+        direction = sortKey === btn.dataset.sort ? -direction : 1;
+        sortKey = btn.dataset.sort;
+        calculate();
+      }),
+  );
+  $("filters").oninput = () => {
+    expanded = false;
+    calculate();
+  };
+  $("reset").onclick = () => {
+    $("depth").value = "";
+    for (const id of ["pitch", "filterGrade", "thick"]) $(id).selectedIndex = 0;
+    expanded = false;
     calculate();
   };
   $("build").oninput = calculate;
