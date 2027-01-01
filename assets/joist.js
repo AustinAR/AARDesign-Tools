@@ -220,7 +220,7 @@
         : s === 2
           ? "TR26 chords with 0.55 kN/m² above and 0.20 below. Includes self-weight and partition allowance."
           : [
-              "Deck, finishes and ceiling. Use this band for 0.25 to 0.50 kN/m² excluding joists.",
+              "Example for a boarded floor with a ceiling below. Check that all permanent layers excluding joists total 0.25–0.50 kN/m².",
               "For a verified build-up below 0.25 kN/m² excluding joists, such as a lightweight suspended floor without a ceiling.",
               "Extra layers such as tile backing or additional plasterboard may bring the total above 0.50 and up to 0.75 kN/m² excluding joists.",
               "Acoustic layers or dense finishes may bring the total above 0.75 and up to 1.25 kN/m² excluding joists.",
@@ -241,10 +241,10 @@
         "room",
         [
           [
-            "Deck and ceiling · ≤ 0.50",
-            "Light deck · < 0.25",
-            "Additional layers · ≤ 0.75",
-            "Dense layers · ≤ 1.25",
+            "Boards, finishes and ceiling",
+            "Light deck without ceiling",
+            "Extra layers or tile backing",
+            "Dense acoustic layers",
             "Custom · domestic",
           ],
           ["House · intermediate", "Apartment · intermediate"],
@@ -342,6 +342,10 @@
       $("view").hidden = true;
       $("rows").replaceChildren();
     };
+    if (!$("use").value)
+      return fail(
+        "These domestic tables cannot establish a size for unknown, heavy or concentrated loads. Ask an engineer to confirm the loading.",
+      );
     for (const id of ["dead", "live"]) {
       if (!Number.isFinite(n(id)) || !$(id).validity.valid)
         return fail(
@@ -397,7 +401,7 @@
           a.map((v) => v - 200),
         );
     $("summary").textContent =
-      g.toFixed(2) + " dead + " + q.toFixed(2) + " imposed (kN/m²)";
+      "Floor layers " + g.toFixed(2) + " · room use " + q.toFixed(2) + " kN/m²";
     existing(data, L);
     const validSpan = $("span").validity.valid && L > 0;
     if (!validSpan)

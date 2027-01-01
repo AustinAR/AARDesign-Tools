@@ -25,6 +25,9 @@ with sync_playwright() as pw:
   has('Indicative design only')
   if page.startswith('j'):
    has('Widest centres')
+   sel('use',2);has('filled bath');has('1.50 kN/m²')
+   sel('use',3);assert not p.locator('#rows tr').count()
+   sel('use',0)
    assert p.locator('#rows tr').count()<=6
    p.locator('#rows button').first.focus()
    p.keyboard.press('Enter')
@@ -62,7 +65,8 @@ with sync_playwright() as pw:
    for w in [320,1300]:
     p.set_viewport_size(dict(width=w,height=720))
     fill('working',3.5)
-    has('FP McCann 100 × 100')
+    has('Stressline R15A')
+    assert 'Catnic' not in p.inner_text('#output') and '100 × 100' not in p.inner_text('#output')
     assert not p.locator('#alternatives').evaluate('el=>el.open')
     assert p.locator('.candidate:visible').count()==1
     y=p.evaluate('scrollY')
@@ -70,14 +74,16 @@ with sync_playwright() as pw:
     p.wait_for_timeout(150)
     assert y==p.evaluate('scrollY') and p.evaluate('document.activeElement.id')=='working'
    fill('working',19);has('Concrete lintel · 215 mm deep')
-   p.click('#limits summary');sel('material',2);has('BSD1002100')
-   fill('working',19.01);has('BHD1002100')
+   p.click('#limits summary');sel('material',1);has('BSD1002100')
+   fill('working',19.01);has('No standard steel')
    fill('opening',3000);assert p.input_value('#scope')==''
    sel('scope',2);has('Project-specific design needed')
    sel('type',1);assert not p.locator('#output svg').count()
    sel('type',0);fill('opening',1801);sel('scope',1);sel('method',2);fill('working',19.01);has('BSD1002250')
    sel('reverse',1);sel('stock',21);sel('scope',1);sel('method',2);fill('working',19.01);has('4500 mm');has('27 kN')
    sel('reverse',0);sel('material',0);fill('opening',1800);sel('scope',1);sel('method',1)
+   sel('use',3);has('Confirm the room use')
+   sel('use',1);has('2.25 kN/m²')
    sel('sides',1);sel('masonry',3);sel('floorType',1)
    for k,v in [('height',2000),('weight',2),('area',2),('first',2000)]:fill(k,v)
    has('10.8 kN');has('Stressline R15A')

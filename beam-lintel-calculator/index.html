@@ -168,10 +168,12 @@
             bears on this wall. Only for simply supported floors spreading their
             load evenly along this wall.
           </p>
+          <div id="roomGuide"></div>
+          <script defer src="/assets/room-use.js"></script>
           <label
             >Floor above<select id="floorType">
-              <option value="2.25">Domestic timber · example</option>
-              <option value="custom">Enter floor weight and use load</option>
+              <option value="2.25">Timber floor with ceiling · example</option>
+              <option value="custom">Use a verified combined load</option>
             </select></label
           >
           <label
@@ -182,8 +184,9 @@
               min="0.001"
           /></label>
           <p id="floorNote">
-            Example per square metre includes 0.75 kN for the floor and 1.50 kN
-            for people and furniture. Verify the actual build-up.
+            The example allows 0.75 kN/m² for the whole floor, including joists,
+            and 1.50 kN/m² for people and furniture. That gives 2.25 kN/m².
+            Check the actual layers before using it.
           </p>
         </div>
         <label
@@ -216,9 +219,8 @@
         >
         <label
           >Material<select id="material">
-            <option>Concrete first</option>
-            <option>Concrete only</option>
-            <option>Steel only</option>
+            <option value="Concrete">Standard concrete</option>
+            <option value="Steel">Standard-duty steel</option>
           </select></label
         >
         <label
@@ -276,17 +278,10 @@
     >.
   </p>
   <p>
-    Lintels ·
-    <a
-      href="https://fpmccann.co.uk/wp-content/uploads/2021/06/BP-Quick-Ref-Guide_2023-L_R.pdf#page=4"
-      >FP McCann 2023 p. 4, 100 × 100 service loads</a
-    >.
+    Standard 100 mm-wide concrete lintels only (65, 140 or 215 mm deep).
+    Standard-duty steel is available separately under Advanced.
     <a href="https://catnic.com/assets/datasheets/uk/lintels/bsd100.pdf"
       >Catnic BSD100</a
-    >
-    and
-    <a href="https://catnic.com/assets/datasheets/uk/lintels/bhd100.pdf"
-      >BHD100</a
     >
     UK sheets p. 1, total SWL at maximum opening.
     <a

@@ -16,19 +16,6 @@
       [750, 900, 1050, 1200, 1350, 1500, 1650, 1800, 2100],
       [23.9, 13.8, 8.9, 6.5, 5.3, 4.1, 3.2, 2.6, 1.8],
     ],
-    // FP McCann p. 4, serviceability UDL for 100 mm square lintels
-    [
-      "FP McCann",
-      100,
-      [
-        750, 900, 1050, 1200, 1350, 1500, 1650, 1800, 2100, 2400, 2700, 3000,
-        3300, 3600,
-      ],
-      [
-        22.91, 14.66, 10.18, 7.48, 5.73, 4.53, 3.67, 3.03, 2.17, 1.63, 1.27,
-        1.02, 0.83, 0.69,
-      ],
-    ],
     [
       "R15A",
       140,
@@ -64,6 +51,7 @@
           " kN/m² including finishes. Confirm the actual wall weight."
         : "Measure the full height above the lintel. Use verified weights for your project.";
     $("floorNote").hidden = customFloor;
+    $("floorType").parentElement.hidden = !$("use").value;
     for (const [id, hide] of Object.entries({
       opening: rev,
       stock: !rev,
@@ -114,6 +102,10 @@
       ["height", "first", ...(both ? ["second"] : [])],
     ][method];
     if (wallMode && custom) ids.push("weight");
+    if (method === 3 && !$("use").value)
+      return guide(
+        "Confirm the room use and any unusual loads with the designer or engineer before comparing lintels.",
+      );
     if (method === 3 && !n("sides"))
       return guide("Choose whether the floor bears on one side or both.");
     if (method === 3 && customFloor) ids.push("area");
@@ -165,40 +157,19 @@
         len < 2850 ? 143 : 219,
         len <= 2100 ? 19 : len <= 2700 ? 20 : len === 4800 ? 27 : 29,
       );
-      add(
-        "Steel",
-        "BHD100" + ref,
-        len,
-        len <= 2100 ? 143 : len <= 3600 ? 219 : 295,
-        len <= 1500 ? 29 : len <= 2700 ? 39 : 51,
-      );
     }
     for (const [code, d, stock, values] of concrete) {
       const i = stock.findIndex((v) => (rev ? v === need : v >= need));
       if (i >= 0) add("Concrete", code, stock[i], d, values[i]);
     }
-    const preference = $("material").selectedIndex;
+    const material = $("material").value;
     const fit = rows
-      .filter(
-        (r) =>
-          r.ok &&
-          (!preference ||
-            r.material === (preference === 1 ? "Concrete" : "Steel")),
-      )
-      .sort(
-        (a, b) =>
-          a.material.localeCompare(b.material) ||
-          a.depth - b.depth ||
-          a.capacity - b.capacity,
-      );
+      .filter((r) => r.ok && r.material === material)
+      .sort((a, b) => a.depth - b.depth || a.capacity - b.capacity);
     const best = fit[0];
     const example = wallMode && (!custom || (method === 3 && !customFloor));
     const label = (r) =>
-      r.material === "Steel"
-        ? "Catnic " + r.code
-        : r.depth === 100
-          ? "FP McCann 100 × 100"
-          : "Stressline " + r.code;
+      r.material === "Steel" ? "Catnic " + r.code : "Stressline " + r.code;
     title(
       best
         ? best.material +
@@ -220,13 +191,10 @@
       (best
         ? card(best) +
           "<p>Indicative allowance only · engineer to confirm. Check the available masonry each side, especially near corners. 100 mm wall · " +
-          (preference
-            ? "Shallowest listed match for the selected material."
-            : best.material === "Concrete"
-              ? "Shallowest matching concrete size."
-              : "No listed concrete size meets these inputs.") +
-          "</p>"
-        : "<p>No match for these loads and dimensions. Check material and size limits or seek a specific design.</p>") +
+          "Shallowest matching standard size.</p>"
+        : "<p>No standard " +
+          material.toLowerCase() +
+          " lintel in this selection covers the opening, size limits and load. Ask the supplier or an engineer for a project-specific design.</p>") +
       (fit.length > 1
         ? `<details id="alternatives"><summary>Other matching sizes (${fit.length - 1})</summary>${fit.slice(1).map(card).join("")}</details>`
         : "") +
@@ -257,6 +225,7 @@
       button.textContent = "Start a separate beam check";
       button.onclick = () => {
         $("scope").value = "";
+
         $("length").value = $("load").value = "";
         update();
       };
@@ -327,6 +296,8 @@
   $("inputs").oninput = (e) => {
     if (["opening", "reverse", "stock"].includes(e.target.id)) {
       $("scope").value = "";
+      $("use").selectedIndex = 0;
+      $("floorType").selectedIndex = 0;
       for (const id of ["working", "line", "height", "weight", "first", "area"])
         $(id).value = "";
       $("second").value = $("sides").value = "";
