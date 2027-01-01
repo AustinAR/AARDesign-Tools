@@ -54,17 +54,17 @@
     "label": "Joist",
     "title": "Joist calculator | AARDesigns",
     "description": "Compare domestic floor joist depths, centres and spans using selected UK supplier tables. Indicative design only.",
-    "version": "1.0",
+    "version": "1.1",
     "script": "/assets/joist.js"
   },
   "beam": {
     "path": "beam-lintel-calculator/index.html",
-    "heading": "Beam &amp; lintel calculator",
-    "intro": "Estimate simply supported beam actions or compare an internal lintel with a published working load.",
-    "label": "Beam &amp; lintel",
-    "title": "Beam &amp; lintel calculator | AARDesigns",
-    "description": "Estimate simply supported beam actions or compare an internal lintel with a published working load. Indicative design only.",
-    "version": "1.0",
+    "heading": "Lintel &amp; beam calculator",
+    "intro": "Compare steel and concrete lintels for a 100 mm internal wall or check beam deflection.",
+    "label": "Lintel &amp; beam",
+    "title": "Lintel &amp; beam calculator | AARDesigns",
+    "description": "Compare steel and concrete lintels for a 100 mm internal wall or check beam deflection. Indicative design only.",
+    "version": "1.1",
     "script": "/assets/beam.js"
   }
 }

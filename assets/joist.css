@@ -1,6 +1,6 @@
 .scroll {
   overflow: auto;
-  max-height: 410px;
+  max-height: 530px;
 }
 table {
   border-collapse: collapse;
@@ -38,4 +38,29 @@ th:first-child {
 #rows button[aria-pressed="true"] {
   background: #146b70;
   color: white;
+}
+#picks {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 145px), 1fr));
+  gap: 6px;
+  margin-bottom: 12px;
+}
+#picks button {
+  font-size: 13px;
+  background: var(--paper);
+  padding: 8px 4px;
+}
+#picks small {
+  display: block;
+  font-size: 12px;
+}
+#picks button[aria-pressed="true"] {
+  background: #146b70;
+  color: white;
+}
+#drawing svg {
+  max-height: 255px;
+}
+#build summary {
+  font-size: 16px;
 }

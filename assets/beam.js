@@ -8,8 +8,148 @@
     x > 0 && x < 0.01
       ? x.toPrecision(3)
       : x.toLocaleString("en-GB", { maximumFractionDigits: 2 });
+  // Stressline 2020 standard concrete, UDL in kN/m keyed by stock length.
+  const concrete = [
+    [
+      "100 × 65",
+      65,
+      [750, 900, 1050, 1200, 1350, 1500, 1650, 1800, 2100],
+      [23.9, 13.8, 8.9, 6.5, 5.3, 4.1, 3.2, 2.6, 1.8],
+    ],
+    [
+      "R15A",
+      140,
+      [
+        1050, 1200, 1350, 1500, 1650, 1800, 2100, 2400, 2700, 3000, 3300, 3600,
+        4200,
+      ],
+      [40.2, 28.2, 21.8, 17, 13.6, 11.1, 7.8, 5.7, 4.4, 3.4, 2.7, 2.2, 1.5],
+    ],
+    [
+      "R22A",
+      215,
+      [900, 1200, 1350, 1500, 1800, 2100, 2400, 2700, 3000, 3300, 3600, 4200],
+      [67.6, 51.4, 44.5, 35.3, 23.7, 17, 12.7, 9.8, 7.8, 6.5, 5.2, 3.6],
+    ],
+  ];
+  function compare(rev, title) {
+    const n = (id) => +$(id).value;
+    const method = $("method").selectedIndex;
+    $("wall").hidden = method < 2;
+    $("floor").hidden = method !== 3;
+    for (const [id, hide] of Object.entries({
+      opening: rev,
+      stock: !rev,
+      line: method !== 1,
+      working: method !== 0,
+    }))
+      $(id).parentElement.hidden = !!hide;
+    const bearing = n("bearing"),
+      gap = rev ? n("stock") - 2 * bearing : n("opening");
+    const ids = [
+      "bearing",
+      rev ? "stock" : "opening",
+      ...[
+        ["working"],
+        ["line"],
+        ["height", "weight"],
+        ["height", "weight", "area", "tributary"],
+      ][method],
+    ];
+    if (!(
+      $("high").validity.valid &&
+      $("wide").validity.valid &&
+      $("bearing").validity.valid &&
+      bearing >= 150
+    ))
+      return title("Check advanced limits · minimum bearing 150 mm");
+    if (!(gap > 0 && gap <= 4500 && Number.isInteger(gap)))
+      return title("Check the opening and bearings.");
+    const need = gap + 2 * bearing;
+    const valid = ids.every((id) => $(id).validity.valid && n(id) > 0);
+    const wall = n("height") * n("weight"),
+      floor = method === 3 ? n("area") * n("tributary") : 0;
+    const total = [
+      n("working"),
+      (n("line") * gap) / 1000,
+      ((wall + floor) * gap) / 1000,
+      ((wall + floor) * gap) / 1000,
+    ][method];
+    const line = (total * 1000) / gap;
+    if (!Number.isFinite(line)) return title("Check the load values.");
+    title(
+      valid
+        ? fmt(total) + " kN total · " + fmt(line) + " kN/m"
+        : "Enter the loading to compare capacities",
+    );
+    const rows = [];
+    function add(material, code, length, depth, limit) {
+      if ((n("wide") && n("wide") < 100) || (n("high") && depth > n("high")))
+        return;
+      const steel = material === "Steel";
+      const ok = valid && (steel ? total <= limit : line <= limit);
+      rows.push({
+        material,
+        code,
+        length,
+        depth,
+        ok,
+        rating: limit + (steel ? " kN" : " kN/m"),
+      });
+    }
+    const len = lengths.find((v) => v >= need);
+    if (len) {
+      const ref = String(len).padStart(4, "0");
+      add(
+        "Steel",
+        "BSD100" + ref,
+        len,
+        len < 2850 ? 143 : 219,
+        len <= 2100 ? 19 : len <= 2700 ? 20 : len === 4800 ? 27 : 29,
+      );
+      add(
+        "Steel",
+        "BHD100" + ref,
+        len,
+        len <= 2100 ? 143 : len <= 3600 ? 219 : 295,
+        len <= 1500 ? 29 : len <= 2700 ? 39 : 51,
+      );
+    }
+    for (const [code, d, stock, values] of concrete) {
+      const i = stock.findIndex((v) => (rev ? v === need : v >= need));
+      if (i >= 0) add("Concrete", code, stock[i], d, values[i]);
+    }
+    const fit = rows
+      .filter((r) => r.ok)
+      .sort((a, b) => a.depth - b.depth || a.length - b.length);
+    const best = fit[0];
+    const group = (material, name) => {
+      const list = rows.filter((r) => r.material === material);
+      return (
+        "<h3>" +
+        name +
+        "</h3>" +
+        (list.length
+          ? list
+              .map(
+                (r) =>
+                  `<div class="candidate ${r === best ? "best" : ""}"><div><strong>${r.code}</strong><br>${r.length} long · 100 wide × ${r.depth} deep<br>${(r.length - gap) / 2} mm each end</div><div>${r.rating}<br><b>${!valid ? "Load needed" : !r.ok ? "Exceeded" : r === best ? "Shallowest fit" : "Within table"}</b></div></div>`,
+              )
+              .join("")
+          : "<p>No listed size for these dimensions.</p>")
+      );
+    };
+    $("output").innerHTML =
+      `<p>${gap} mm clear + 2 × ${bearing} mm bearing · minimum length ${need} mm</p>
+ ${valid && method >= 2 ? "<p>Wall " + fmt(wall) + " + floor " + fmt(floor) + " kN/m, applied over " + fmt(gap / 1000) + " m.</p>" : ""}
+ <svg viewBox="0 0 520 122" role="img" aria-label="Opening with end bearings, schematic"><path fill="#829ba5" d="M32 105V48h52v57m352 0V48h52v57"/><rect x="32" y="20" width="456" height="28" fill="#579e9c"/><path stroke="currentColor" d="M94 74h332m-326 -6 -6 6 6 6m320 -12 6 6 -6 6" fill="none"/><text x="260" y="102" fill="currentColor" text-anchor="middle" font-size="20">${gap} mm clear</text></svg>
+ <strong>${best ? "Shallowest listed fit · " + best.code + " · " + best.length + " mm" : !rows.length ? "No listed geometry. Review dimensions." : valid ? "No listed rating covers this load. Seek a bespoke design." : "Geometry only · enter load before selection"}</strong>
+ ${group("Steel", "Catnic · steel")}${group("Concrete", "Stressline · prestressed concrete")}
+ <p>Dimensions in mm. Shortlist by lowest depth, then shortest stock. Ratings use total kN for steel and kN/m for concrete. Confirm current data, actual dimensions and support details with the supplier.</p>`;
+  }
+
   function update() {
-    const lintel = $("type").selectedIndex,
+    const lintel = !$("type").selectedIndex,
       mode = $("solve").selectedIndex,
       rev = $("reverse").selectedIndex;
     $("lintelInputs").hidden = !lintel;
@@ -23,39 +163,18 @@
     }
     $("output").replaceChildren();
     const title = (t) => ($("answer").textContent = t);
-    const fields = lintel
-      ? ["opening", "stock", "working"]
-      : ["inertia", "ratio", "length", "load", "elastic"];
+    if (lintel) return compare(rev, title);
+    const fields = ["inertia", "ratio", "length", "load", "elastic"];
     const values = fields.map((id, i) => {
       const el = $(id),
-        off = lintel ? i === 1 - rev : i === mode;
+        off = i === mode;
       el.parentElement.hidden = off;
       return off ? null : el.validity.valid && +el.value > 0 ? +el.value : NaN;
     });
     if (values.some(Number.isNaN))
       return title("Enter positive values within the field limits.");
     let caption, items, summary, note;
-    if (lintel) {
-      const [opening, stock, total] = values;
-      const size = rev ? stock : lengths.find((l) => l >= opening + 300);
-      const limit =
-        size <= 2100 ? 19 : size <= 2700 ? 20 : size === 4800 ? 27 : 29;
-      const gap = rev ? size - 300 : opening;
-      caption = gap + " mm clear · " + size + " mm overall";
-      summary =
-        total > limit
-          ? "Exceeds listed working load"
-          : "Within listed UDL only";
-      items = [
-        ["Catnic reference", "BSD100" + String(size).padStart(4, "0")],
-        ["Maximum opening", size - 300 + " mm"],
-        ["Nominal height", (size < 2850 ? 143 : 219) + " mm"],
-        ["Published total SWL", limit + " kN"],
-        ["Entered total", fmt(total) + " kN"],
-      ];
-      note =
-        "Confirm at least 150 mm bearing each end. Stock selection is geometric only. Check the complete specification with Catnic.";
-    } else {
+    {
       let [I, r, L, w, E] = values;
       E *= 1000;
       I *= 10000;
@@ -96,7 +215,7 @@
     $("output").innerHTML =
       `<svg viewBox="0 0 520 190" role="img" aria-label="Uniform loading, ${caption}"><g stroke="currentColor" fill="none" stroke-width="2"><path d="M50 28H470"/>${Array.from({ length: 11 }, (_, i) => `<path d="M${50 + i * 42} 28v48l-5 -8m5 8 5 -8"/>`).join("")}
  <rect x="32" y="82" width="456" height="20" fill="#579e9c"/>
- ${lintel ? '<path d="M32 137v-35h36v35m384 0v-35h36v35"/>' : '<path d="M50 102l-15 23h30zM470 102l-15 23h30zM450 131h40"/><path d="M50 103Q260 155 470 103" stroke-dasharray="5 5"/>'}</g>
+ <path d="M50 102l-15 23h30zM470 102l-15 23h30zM450 131h40"/><path d="M50 103Q260 155 470 103" stroke-dasharray="5 5"/></g>
  <text x="260" y="168" font-size="19" text-anchor="middle" fill="currentColor">${caption}</text></svg>
  <dl>${items.map(([key, value]) => `<dt>${key}</dt><dd>${value}</dd>`).join("")}</dl><p>${note}</p>`;
   }

@@ -10,11 +10,11 @@
     <h2>Design brief</h2>
     <label
       >Application<select id="type">
+        <option>Internal lintel</option>
         <option>Simply supported beam</option>
-        <option>Internal lintel · BSD100</option>
       </select></label
     >
-    <div id="beamInputs">
+    <div id="beamInputs" hidden>
       <label
         >Find<select id="solve">
           <option>Required second moment of area</option>
@@ -78,7 +78,7 @@
         stability check.
       </p>
     </div>
-    <div id="lintelInputs" hidden>
+    <div id="lintelInputs">
       <label
         >Find<select id="reverse">
           <option>Stock length for opening</option>
@@ -95,6 +95,14 @@
       /></label>
       <label>Stock length (mm)<select id="stock"></select></label>
       <label
+        >Working load<select id="method">
+          <option>Enter total (kN)</option>
+          <option>Enter line load (kN/m)</option>
+          <option>Wall only</option>
+          <option>Wall and floor</option>
+        </select></label
+      >
+      <label
         >Total working load (kN across opening)<input
           type="number"
           id="working"
@@ -102,11 +110,84 @@
           step="any"
           placeholder="Enter verified total"
       /></label>
+      <label
+        >Uniform line load (kN/m)<input
+          id="line"
+          type="number"
+          step="any"
+          min="0.001"
+      /></label>
+      <div id="wall">
+        <label
+          >Wall height above opening (m)<input
+            id="height"
+            type="number"
+            min="0.001"
+            step="any"
+        /></label>
+        <label
+          >Wall weight incl. finishes (kN/m²)<input
+            id="weight"
+            type="number"
+            min="0.001"
+            step="any"
+        /></label>
+      </div>
+      <div id="floor">
+        <label
+          >Floor service load (kN/m²)<input
+            id="area"
+            type="number"
+            min="0.001"
+            step="any"
+        /></label>
+        <label
+          >Tributary width (m)<input
+            id="tributary"
+            type="number"
+            min="0.001"
+            step="any"
+        /></label>
+        <p>
+          Include dead and imposed loads. For uniformly loaded simple spans
+          perpendicular to the wall, add half the span on each supported side.
+          Only use where the reaction is uniformly distributed.
+        </p>
+      </div>
       <p>
-        100 mm internal masonry leaf only. Uniformly distributed load (UDL), 150
-        mm bearing each end. Exclude point loads, cavity walls and eccentric
-        loads.
+        100 mm internal masonry leaf only. Uniform loading throughout. Exclude
+        point loads, cavities and eccentric loads.
       </p>
+      <details id="limits">
+        <summary>Advanced · bearings and size</summary>
+        <label
+          >Minimum bearing each end (mm)<input
+            id="bearing"
+            type="number"
+            min="150"
+            value="150"
+        /></label>
+        <div class="pair">
+          <label
+            >Max nominal width (mm)<input
+              id="wide"
+              type="number"
+              min="1"
+              placeholder="Any"
+          /></label>
+          <label
+            >Max depth (mm)<input
+              id="high"
+              type="number"
+              min="1"
+              placeholder="Any"
+          /></label>
+        </div>
+        <p>
+          Width runs across the wall. Depth is vertical. A longer bearing
+          changes stock length only. No extra capacity is assumed.
+        </p>
+      </details>
     </div>
   </div>
   <div class="card">
@@ -134,13 +215,27 @@
     >.
   </p>
   <p>
-    Lintel ·
+    Lintels ·
     <a href="https://catnic.com/assets/datasheets/uk/lintels/bsd100.pdf"
-      >Catnic BSD100 UK specification, page 1</a
-    >. First stock length covering the opening plus 300 mm. Compare total
-    working load with the published safe working load at maximum opening. No
-    capacity increase for shorter spans. Confirm installation, actual bearings
-    and load distribution with Catnic.
+      >Catnic BSD100</a
+    >
+    and
+    <a href="https://catnic.com/assets/datasheets/uk/lintels/bhd100.pdf"
+      >BHD100</a
+    >
+    UK sheets p. 1, total SWL at maximum opening.
+    <a
+      href="https://www.stressline.net/wp-content/uploads/2020/02/Stressline_Lintel_Guide_2020_Digital_Version-compressed.pdf#page=50"
+      >Stressline 2020 standard concrete tables</a
+    >, published UDL. Selected lengths only. First listed length covering both
+    bearings or exact stock for reverse lookup. Assumes centred installation. No
+    interpolation. 100 mm represents the nominal wall category for steel.
+  </p>
+  <p>
+    Estimated line load = wall area weight × full height + floor service load ×
+    tributary width. Multiply by clear opening in metres for total. Only use for
+    uniform reactions with no other loads. Verify the working load
+    independently. Rounded display only.
   </p>
   <p>
     Both modes require an independently established load. No load combinations,

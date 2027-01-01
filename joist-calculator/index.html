@@ -9,13 +9,12 @@
   <div class="card" id="inputs">
     <h2>Floor brief</h2>
     <label
-      >Find<select id="mode">
-        <option>Joist options</option>
-        <option>Maximum span</option>
-        <option>Centres</option>
-        <option>Lowest listed grade</option>
-      </select></label
-    >
+      ><span id="measure"></span> (mm)<input
+        type="number"
+        id="span"
+        min="1"
+        value="3700"
+    /></label>
     <label
       >Floor system<select id="system">
         <option>Solid timber · BSW</option>
@@ -24,38 +23,21 @@
       </select></label
     >
     <label>Use and loading<select id="room"></select></label>
-    <div class="pair">
-      <label
-        >Dead (kN/m²)<input
-          type="number"
-          id="dead"
-          min="0"
-          step="0.01" /></label
-      ><label
-        >Imposed (kN/m²)<input type="number" id="live" min="0.01" step="0.01"
-      /></label>
-    </div>
-    <p id="basis"></p>
-    <label
-      ><span id="measure"></span> (mm)<input
-        type="number"
-        id="span"
-        min="1"
-        value="3700"
-    /></label>
-    <label>Section (mm) or series<select id="section"></select></label>
-    <div class="pair">
-      <label
-        >Grade<select id="grade">
-          <option>Both</option>
-          <option>C16</option>
-          <option>C24</option>
-        </select></label
-      >
-      <label>Centres (mm)<select id="centres"></select></label>
-    </div>
-    <details open>
-      <summary>Layout limits</summary>
+    <p id="summary"></p>
+    <details id="advanced">
+      <summary>Advanced · loads and layout</summary>
+      <div class="pair">
+        <label
+          >Dead (kN/m²)<input
+            type="number"
+            id="dead"
+            min="0"
+            step="0.01" /></label
+        ><label
+          >Imposed (kN/m²)<input type="number" id="live" min="0.01" step="0.01"
+        /></label>
+      </div>
+      <p id="basis"></p>
       <div class="pair">
         <label
           >Max joist depth (mm)<input
@@ -78,23 +60,7 @@
   <div class="card">
     <h2 id="status" role="status"></h2>
     <div id="view">
-      <div class="pair">
-        <label
-          >Drawing<select id="camera">
-            <option>Axonometric</option>
-            <option>Plan</option>
-            <option>Section</option>
-          </select></label
-        >
-        <label
-          >Prioritise<select id="sort">
-            <option>Least depth</option>
-            <option>Widest centres</option>
-            <option>Longest span</option>
-            <option>Least solid timber</option>
-          </select></label
-        >
-      </div>
+      <div id="picks"></div>
       <div id="drawing"></div>
       <p id="takeoff"></p>
       <div class="scroll" tabindex="0">
@@ -115,8 +81,35 @@
         </table>
       </div>
     </div>
+    <button id="more" hidden></button>
   </div>
 </section>
+<details class="card notes" id="build">
+  <summary>Check an existing joist · span, centres or grade</summary>
+  <p>
+    Uses the floor system and loads above. Centres and grade checks use the
+    entered span. The depth limit only filters the shortlist.
+  </p>
+  <label
+    >Find<select id="mode">
+      <option>Maximum span</option>
+      <option>Centres</option>
+      <option>Lowest listed grade</option>
+    </select></label
+  >
+  <label>Section (mm) or series<select id="section"></select></label>
+  <div class="pair">
+    <label
+      >Grade<select id="grade">
+        <option>Both</option>
+        <option>C16</option>
+        <option>C24</option>
+      </select></label
+    >
+    <label>Centres (mm)<select id="centres"></select></label>
+  </div>
+  <strong role="status" id="check"></strong>
+</details>
 <section class="card notes">
   <h2>Table assumptions &amp; suppliers</h2>
   <p>

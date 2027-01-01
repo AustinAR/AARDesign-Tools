@@ -12,3 +12,22 @@
   padding: 8px 0;
   border-bottom: 1px solid #8197a355;
 }
+.candidate {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 12px;
+  border: 1px solid #8299a455;
+  border-radius: 10px;
+  font-size: 14px;
+  margin-bottom: 7px;
+}
+.candidate.best {
+  background: #329c9322;
+  border: 2px solid #39928a;
+}
+#output svg {
+  margin-bottom: 12px;
+}
